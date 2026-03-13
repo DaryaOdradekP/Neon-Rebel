@@ -1,0 +1,13 @@
+package cz.cvut.fel.pjv.impl.unit.ability;
+
+import cz.cvut.fel.pjv.impl.unit.GameUnit;
+
+public class ChainLighting extends Attack {
+    public ChainLighting(int damage, int reach, int width) {
+        super(damage, reach, width);
+    }
+
+    public void onAttack(GameUnit unit) {
+        
+    }
+}

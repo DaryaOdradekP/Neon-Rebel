@@ -41,5 +41,9 @@ public abstract class GameUnit {
         return hitBox;
     }
 
+    public Attack getAttack() {
+        return attack;
+    }
+
     public abstract void onAttack(GameUnit unit);
 }

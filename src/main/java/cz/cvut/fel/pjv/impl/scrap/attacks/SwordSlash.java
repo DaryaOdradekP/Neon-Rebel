@@ -1,10 +1,10 @@
-package cz.cvut.fel.pjv.impl.unit.ability.attacks;
+package cz.cvut.fel.pjv.impl.scrap.attacks;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
-public class Punkture implements Attack {
+public class SwordSlash implements Attack {
     private final int damage = 5, width = 5, reach = 5;
 
     @Override
@@ -25,7 +25,7 @@ public class Punkture implements Attack {
     public void onAttack(GameUnit unit) {
         GameUnit[] unitsHurt = LevelUnitPositions.idxOnAttackLine(unit);
         for (int i = 0; i < unitsHurt.length; i++) {
-            unitsHurt[i].incrementHealthBy(-damage);
+            unitsHurt[i].incrementHealthBy(damage);
         }
     }
 }
