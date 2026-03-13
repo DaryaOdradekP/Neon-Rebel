@@ -1,0 +1,45 @@
+package cz.cvut.fel.pjv.impl.unit;
+
+import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.ability.Skill;
+
+public abstract class GameUnit {
+    public int posX, posY;
+
+    private int health, concentrationPoints, cpRegen;
+    private int speed, reach;
+    private int coins;
+    private final Attack attack;
+    private final Skill skill;
+    private final UnitHitBox hitBox;
+    public int direction;
+
+    public GameUnit(int health, int concentrationPoints, int speed, int reach, int coins, Attack attack, Skill skill, UnitHitBox hitBox) {
+        this.health = health;
+        this.concentrationPoints = concentrationPoints;
+        this.speed = speed;
+        this.reach = reach;
+        this.coins = coins;
+        this.attack = attack;
+        this.skill = skill;
+        this.hitBox = hitBox;
+    }
+
+    public int getHealth() {
+        return health;
+    }
+
+    public void incrementHealthBy(int health) {
+        this.health -= health;
+    }
+
+    public int getAttackDamage() {
+        return attack.getDamage();
+    }
+
+    public UnitHitBox getHitBox() {
+        return hitBox;
+    }
+
+    public abstract void onAttack(GameUnit unit);
+}
