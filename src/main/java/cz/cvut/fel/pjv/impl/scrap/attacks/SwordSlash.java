@@ -23,7 +23,7 @@ public class SwordSlash implements Attack {
 
     @Override
     public void onAttack(GameUnit unit) {
-        GameUnit[] unitsHurt = LevelUnitPositions.idxOnAttackLine(unit);
+        GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(unit);
         for (int i = 0; i < unitsHurt.length; i++) {
             unitsHurt[i].incrementHealthBy(damage);
         }
