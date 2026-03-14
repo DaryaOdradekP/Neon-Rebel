@@ -1,9 +1,10 @@
 package cz.cvut.fel.pjv.impl.unit;
 
+import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 
-public abstract class GameUnit {
+public abstract class GameUnit{
     public int posX, posY;
 
     private int health, concentrationPoints, cpRegen;
@@ -29,8 +30,12 @@ public abstract class GameUnit {
         return health;
     }
 
-    public void incrementHealthBy(int health) {
-        this.health -= health;
+    public void incrementHealthBy(int increment) {
+        this.health -= increment;
+    }
+
+    public void incrementManaBy(int increment) {
+        this.concentrationPoints -= increment;
     }
 
     public int getAttackDamage() {
@@ -45,5 +50,7 @@ public abstract class GameUnit {
         return attack;
     }
 
-    public abstract void onAttack(GameUnit unit);
+    public abstract void onAttack();
+
+    public abstract void onHit();
 }

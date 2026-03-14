@@ -65,4 +65,26 @@ public class LevelUnitPositions {
         return Math.sqrt(Math.pow(unit1.posX - unit2.posX, 2)
                 + Math.pow(unit1.posY - unit2.posY, 2));
     }
+
+    public static GameUnit closestToCursor() {
+        GameUnit closest = units.getFirst();
+        GameUnit current;
+
+        double closestDist = toCursorDistance(closest);
+        for (int i = 0; i < units.size(); i++) {
+            current = units.get(i);
+            if (toCursorDistance(current) < closestDist) {
+                closestDist = toCursorDistance(current);
+                closest = current;
+            }
+        }
+        return closest;
+    }
+
+    public static double toCursorDistance(GameUnit gameUnit) {
+        //somehow get cursor position
+        int cursorX = 0, cursorY = 0;
+        return Math.sqrt(Math.pow(cursorX - gameUnit.posX, 2)
+                + Math.pow(cursorY - gameUnit.posY, 2));
+    }
 }

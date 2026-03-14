@@ -1,7 +1,14 @@
 package cz.cvut.fel.pjv.impl.unit.ability;
 
+import cz.cvut.fel.pjv.impl.unit.GameUnit;
+
 public class FireBall extends Attack {
     public FireBall(int damage, int reach, int width) {
         super(damage, reach, width);
+    }
+
+    @Override
+    public void onAttack(GameUnit unit) {
+        super.onAttack(unit);
     }
 }

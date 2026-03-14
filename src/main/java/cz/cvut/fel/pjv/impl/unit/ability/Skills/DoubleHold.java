@@ -1,4 +1,12 @@
 package cz.cvut.fel.pjv.impl.unit.ability.Skills;
 
-public class DoubleHold {
+import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.ability.Skill;
+
+public class DoubleHold implements Skill {
+
+    @Override
+    public void executeSkill(GameUnit unit) {
+        // Somehow make doublehold
+    }
 }
