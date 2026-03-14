@@ -18,6 +18,14 @@ public class LevelUnitPositions {
         return true;
     }
 
+    public static void reset() {
+        units.clear();
+    }
+
+    public static void set(GameUnit[] units) {
+        for (GameUnit unit : units) addUnit(unit);
+    }
+
     public static GameUnit[] unitsOnAttackLine(GameUnit gameUnit) {
         List<GameUnit> retVal = new LinkedList<>();
 
@@ -33,13 +41,14 @@ public class LevelUnitPositions {
 
     // я накидал, но хз или будет работать.
     private static boolean calculateInteraction(GameUnit target, GameUnit gameUnit) {
-        int hitBoxDist = Math.abs(target.posY + target.getHitBox().getRadius()
-                - calculateLine(gameUnit,target.posX + target.getHitBox().getRadius()));
-        return hitBoxDist  + Math.tan(gameUnit.direction) * gameUnit.getAttack().getWidth() <= target.getHitBox().getRadius();
+        double hitBoxDist = Math.abs(target.posY + target.getHitBox().getRadius()
+                - calculateLine(gameUnit,target.posX + target.getHitBox().getRadius())) * Math.sin(gameUnit.direction);
+
+        return hitBoxDist + gameUnit.getAttack().getWidth() <= target.getHitBox().getRadius();
     }
 
     private static int calculateLine(GameUnit gameUnit, int xProj) {
-        return gameUnit.posY - (int) Math.tan(xProj - gameUnit.posX);
+        return gameUnit.posY - (int) Math.tan(gameUnit.direction) * (xProj - gameUnit.posX);
     }
 
     public static void updateUnitStatus() {

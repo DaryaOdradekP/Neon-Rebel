@@ -7,6 +7,8 @@ import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 public abstract class GameUnit{
     public int posX, posY;
 
+    private final boolean ally;
+    private final int id;
     private int health, concentrationPoints, cpRegen;
     private int speed, reach;
     private int coins;
@@ -15,7 +17,9 @@ public abstract class GameUnit{
     private final UnitHitBox hitBox;
     public int direction;
 
-    public GameUnit(int health, int concentrationPoints, int speed, int reach, int coins, Attack attack, Skill skill, UnitHitBox hitBox) {
+    public GameUnit(boolean ally, int id, int health, int concentrationPoints, int speed, int reach, int coins, Attack attack, Skill skill, UnitHitBox hitBox) {
+        this.ally = ally;
+        this.id = id;
         this.health = health;
         this.concentrationPoints = concentrationPoints;
         this.speed = speed;
