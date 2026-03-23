@@ -30,6 +30,6 @@ public class   Attack {
         for (int i = 0; i < unitsHurt.length; i++) {
             unitsHurt[i].incrementHealthBy(damage);
         }
-        LevelUnitPositions.updateUnitStatus();
+        if (unitsHurt.length != 0) System.out.println("hit!");
     }
 }

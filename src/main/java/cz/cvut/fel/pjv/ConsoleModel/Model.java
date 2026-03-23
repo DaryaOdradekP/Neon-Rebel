@@ -1,0 +1,107 @@
+package cz.cvut.fel.pjv.ConsoleModel;
+
+import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
+import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+
+import java.util.Scanner;
+
+public class Model {
+     public static GameUnit charakter = new GameUnit(true, 1, 5,
+             5, 5, 100, 0,
+             new Attack(10, 10, 1), null, null ) {
+
+        @Override
+        public void onAttack() {
+            this.getAttack().onAttack(this);
+        }
+
+        @Override
+        public void onHit() {
+            return;
+        }
+     };
+    private static int lastId = 1;
+
+
+
+    public static void main() {
+
+
+        add0EnemyToLevel();
+        Scanner scn = new Scanner(System.in);
+        int opt = 0;
+
+        while (true) {
+            System.out.printf("option: ");
+            opt = scn.nextInt();
+
+            switch (opt) {
+                case 1:
+                    // set unitPosDirById
+                    System.out.printf("Input posX posY direction Id: ");
+                    setPosDirById(scn.nextInt(), scn.nextInt(), scn.nextInt(), scn.nextInt());
+                    break;
+                case 2:
+                    // Char attack
+                    charakter.onAttack();
+                    break;
+
+                case 3:
+                    // set char data
+                    System.out.printf("Input posX posY direction: ");
+                    setCharPosDir(scn.nextInt(), scn.nextInt(), scn.nextInt());
+
+                    break;
+                case 4:
+
+                    break;
+
+
+            }
+            if (opt == 4) break;
+        }
+
+
+    }
+
+    public static void add0EnemyToLevel() {
+        GameUnit unit = new GameUnit(false, ++lastId, 5, 5, 5, 100, 0,null, null, new UnitHitBox(5, 0, 0) ) {
+            @Override
+            public void onAttack() {
+                this.getAttack().onAttack(this);
+            }
+
+            @Override
+            public void onHit() {
+                return;
+            }
+        };
+
+        LevelUnitPositions.addUnit(unit);
+        System.out.printf("Unit with ID: %d has been added%n", lastId);
+    }
+
+    public static void clearLevel() {
+        LevelUnitPositions.reset();
+    }
+
+    public static void setPosDirById(int posX, int posY, int direction, int id) {
+        GameUnit unit = LevelUnitPositions.findById(id);
+        if (unit == null) {
+            System.out.printf("No unit with id %d%n", id);
+        }
+        unit.setPosX(posX);
+        unit.setPosY(posY);
+        unit.direction = direction;
+
+        System.out.printf("Position X: %d Y: %d Direction: %d     Set to unit ID %d: %n", posX, posY, direction, id);
+    }
+
+    public static void setCharPosDir(int posX, int posY, int direction) {
+        charakter.setPosX(posX);
+        charakter.setPosY(posY);
+        charakter.direction = direction;
+    }
+}

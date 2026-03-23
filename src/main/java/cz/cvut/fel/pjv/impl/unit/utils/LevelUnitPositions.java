@@ -8,6 +8,15 @@ import java.util.List;
 public class LevelUnitPositions {
     private static final List<GameUnit> units = new LinkedList<>();
 
+    public static List<GameUnit> get() {
+        return units;
+    }
+
+    public static GameUnit findById(int id) {
+        for (GameUnit unit : units) if (unit.getId() == id) return unit;
+        return null;
+    }
+
     public static void addUnit(GameUnit unit) {
         units.add(unit);
     }
@@ -41,14 +50,15 @@ public class LevelUnitPositions {
 
     // я накидал, но хз или будет работать.
     private static boolean calculateInteraction(GameUnit target, GameUnit gameUnit) {
-        double hitBoxDist = Math.abs(target.posY + target.getHitBox().getRadius()
-                - calculateLine(gameUnit,target.posX + target.getHitBox().getRadius())) * Math.sin(gameUnit.direction);
+        double hitBoxDist = Math.abs(target.posY + target.getHitBox().getyOffset()
+                - calculateProj(gameUnit,target.posX + target.getHitBox().getxOffset())) * Math.cos(gameUnit.direction);
 
-        return hitBoxDist + gameUnit.getAttack().getWidth() <= target.getHitBox().getRadius();
+
+        return  target.getHitBox().getRadius() + gameUnit.getAttack().getWidth() >= hitBoxDist;
     }
 
-    private static int calculateLine(GameUnit gameUnit, int xProj) {
-        return gameUnit.posY - (int) Math.tan(gameUnit.direction) * (xProj - gameUnit.posX);
+    private static int calculateProj(GameUnit gameUnit, int posX) {
+        return gameUnit.posY - (int) Math.tan(gameUnit.direction) * (posX - gameUnit.posX);
     }
 
     public static void updateUnitStatus() {
