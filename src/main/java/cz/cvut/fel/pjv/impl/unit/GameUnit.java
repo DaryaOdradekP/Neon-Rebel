@@ -15,7 +15,7 @@ public abstract class GameUnit{
     private final Attack attack;
     private final Skill skill;
     private final UnitHitBox hitBox;
-    public int direction;
+    public double direction;
 
     public GameUnit(boolean ally, int id, int health, int concentrationPoints, int speed, int reach, int coins, Attack attack, Skill skill, UnitHitBox hitBox) {
         this.ally = ally;
@@ -74,7 +74,7 @@ public abstract class GameUnit{
         this.posY = posY;
     }
 
-    public int getDirection() {
+    public double getDirection() {
         return direction;
     }
 

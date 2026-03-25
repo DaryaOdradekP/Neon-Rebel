@@ -36,12 +36,13 @@ public class Model {
         while (true) {
             System.out.printf("option: ");
             opt = scn.nextInt();
-
+            scn.nextLine();
             switch (opt) {
                 case 1:
                     // set unitPosDirById
-                    System.out.printf("Input posX posY direction Id: ");
-                    setPosDirById(scn.nextInt(), scn.nextInt(), scn.nextInt(), scn.nextInt());
+                    System.out.print("Input posX posY direction Id: ");
+
+                    setPosDirById(scn.nextInt(), scn.nextInt(), scn.nextDouble(), scn.nextInt());
                     break;
                 case 2:
                     // Char attack
@@ -50,8 +51,8 @@ public class Model {
 
                 case 3:
                     // set char data
-                    System.out.printf("Input posX posY direction: ");
-                    setCharPosDir(scn.nextInt(), scn.nextInt(), scn.nextInt());
+                    System.out.print("Input posX posY direction: ");
+                    setCharPosDir(scn.nextInt(), scn.nextInt(), scn.nextDouble());
 
                     break;
                 case 4:
@@ -87,7 +88,7 @@ public class Model {
         LevelUnitPositions.reset();
     }
 
-    public static void setPosDirById(int posX, int posY, int direction, int id) {
+    public static void setPosDirById(int posX, int posY, double direction, int id) {
         GameUnit unit = LevelUnitPositions.findById(id);
         if (unit == null) {
             System.out.printf("No unit with id %d%n", id);
@@ -96,10 +97,10 @@ public class Model {
         unit.setPosY(posY);
         unit.direction = direction;
 
-        System.out.printf("Position X: %d Y: %d Direction: %d     Set to unit ID %d: %n", posX, posY, direction, id);
+        System.out.printf("Position X: %d Y: %d Direction: %f    Set to unit ID %d: %n", posX, posY, direction, id);
     }
 
-    public static void setCharPosDir(int posX, int posY, int direction) {
+    public static void setCharPosDir(int posX, int posY, double direction) {
         charakter.setPosX(posX);
         charakter.setPosY(posY);
         charakter.direction = direction;

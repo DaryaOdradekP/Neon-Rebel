@@ -53,12 +53,28 @@ public class LevelUnitPositions {
         double hitBoxDist = Math.abs(target.posY + target.getHitBox().getyOffset()
                 - calculateProj(gameUnit,target.posX + target.getHitBox().getxOffset())) * Math.cos(gameUnit.direction);
 
+    /* three conditions:
+        1. distance between the attack line and the unit is less or equal to
+         hitbox radius + attack width
+        2. Target is within attack reach
+        3. target is in front of the unit and not behind
 
-        return  target.getHitBox().getRadius() + gameUnit.getAttack().getWidth() >= hitBoxDist;
+        **3. condition might be changed, since it doesn't account on a situation,
+            when the target is behind a unit, but a part it's the hitbox is in front of the unit
+     */
+        boolean hitBoxCond = target.getHitBox().getRadius() + gameUnit.getAttack().getWidth() >= hitBoxDist;
+        boolean reachCond = gameUnit.getAttack().getReach() >= Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2));
+        boolean dirCond = (gameUnit.direction + angleBetweenUnits(target, gameUnit) % Math.PI) <= Math.PI/2;
+
+        System.out.printf("Attack log: hitBoxCond %b reachCond %b dirCond %b%n", hitBoxCond, reachCond, dirCond);
+        System.out.printf("UDist: %f HDist: %f%n", unitDistance(gameUnit, target), hitBoxDist);
+        System.out.printf("Reach: %d Dist %f%n", gameUnit.getAttack().getReach(), Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2)));
+        return  hitBoxCond && reachCond && dirCond;
+
     }
 
-    private static int calculateProj(GameUnit gameUnit, int posX) {
-        return gameUnit.posY - (int) Math.tan(gameUnit.direction) * (posX - gameUnit.posX);
+    private static double calculateProj(GameUnit gameUnit, int posX) {
+        return (gameUnit.posY - Math.tan(gameUnit.direction) * (gameUnit.posX - posX));
     }
 
     public static void updateUnitStatus() {
@@ -70,8 +86,8 @@ public class LevelUnitPositions {
         GameUnit current;
 
         double closestDist = unitDistance(gameUnit, closest);
-        for (int i = 0; i < units.size(); i++) {
-            current = units.get(i);
+        for (GameUnit unit : units) {
+            current = unit;
             if (unitDistance(current, gameUnit) < closestDist && current != gameUnit) {
                 closestDist = unitDistance(current, gameUnit);
                 closest = current;
@@ -87,14 +103,12 @@ public class LevelUnitPositions {
 
     public static GameUnit closestToCursor() {
         GameUnit closest = units.getFirst();
-        GameUnit current;
 
         double closestDist = toCursorDistance(closest);
-        for (int i = 0; i < units.size(); i++) {
-            current = units.get(i);
-            if (toCursorDistance(current) < closestDist) {
-                closestDist = toCursorDistance(current);
-                closest = current;
+        for (GameUnit unit : units) {
+            if (toCursorDistance(unit) < closestDist) {
+                closestDist = toCursorDistance(unit);
+                closest = unit;
             }
         }
         return closest;
@@ -105,5 +119,9 @@ public class LevelUnitPositions {
         int cursorX = 0, cursorY = 0;
         return Math.sqrt(Math.pow(cursorX - gameUnit.posX, 2)
                 + Math.pow(cursorY - gameUnit.posY, 2));
+    }
+
+    public static double angleBetweenUnits(GameUnit unit1, GameUnit unit2) {
+        return Math.atan((double) (Math.abs(unit1.getPosX() - unit2.getPosX())) / Math.abs(unit1.getPosX() - unit2.getPosX()));
     }
 }
