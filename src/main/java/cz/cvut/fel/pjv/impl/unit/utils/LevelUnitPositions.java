@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.impl.unit.utils;
 
+import cz.cvut.fel.pjv.ConsoleModel.Cursor;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
 import java.util.LinkedList;
@@ -50,8 +51,8 @@ public class LevelUnitPositions {
 
     // я накидал, но хз или будет работать.
     private static boolean calculateInteraction(GameUnit target, GameUnit gameUnit) {
-        double hitBoxDist = Math.abs(target.posY + target.getHitBox().getyOffset()
-                - calculateProj(gameUnit,target.posX + target.getHitBox().getxOffset())) * Math.cos(gameUnit.direction);
+        double hitBoxDist = Math.abs(target.getPosY() + target.getHitBox().getyOffset()
+                - calculateProj(gameUnit, target.getPosX() + target.getHitBox().getxOffset())) * Math.cos(gameUnit.direction);
 
     /* three conditions:
         1. distance between the attack line and the unit is less or equal to
@@ -64,7 +65,7 @@ public class LevelUnitPositions {
      */
         boolean hitBoxCond = target.getHitBox().getRadius() + gameUnit.getAttack().getWidth() >= hitBoxDist;
         boolean reachCond = gameUnit.getAttack().getReach() >= Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2));
-        boolean dirCond = (gameUnit.direction + angleBetweenUnits(target, gameUnit) % Math.PI) <= Math.PI/2;
+        boolean dirCond = (Math.abs(gameUnit.direction - angleBetweenUnits(target, gameUnit)) % Math.PI) <= Math.PI/2;
 
         System.out.printf("Attack log: hitBoxCond %b reachCond %b dirCond %b%n", hitBoxCond, reachCond, dirCond);
         System.out.printf("UDist: %f HDist: %f%n", unitDistance(gameUnit, target), hitBoxDist);
@@ -73,8 +74,8 @@ public class LevelUnitPositions {
 
     }
 
-    private static double calculateProj(GameUnit gameUnit, int posX) {
-        return (gameUnit.posY - Math.tan(gameUnit.direction) * (gameUnit.posX - posX));
+    private static double calculateProj(GameUnit gameUnit, double posX) {
+        return (gameUnit.getPosY() - Math.tan(gameUnit.direction) * (gameUnit.getPosX() - posX));
     }
 
     public static void updateUnitStatus() {
@@ -97,8 +98,8 @@ public class LevelUnitPositions {
     }
 
     public static double unitDistance(GameUnit unit1, GameUnit unit2) {
-        return Math.sqrt(Math.pow(unit1.posX - unit2.posX, 2)
-                + Math.pow(unit1.posY - unit2.posY, 2));
+        return Math.sqrt(Math.pow(unit1.getPosX() - unit2.getPosX(), 2)
+                + Math.pow(unit1.getPosY() - unit2.getPosY(), 2));
     }
 
     public static GameUnit closestToCursor() {
@@ -117,11 +118,19 @@ public class LevelUnitPositions {
     public static double toCursorDistance(GameUnit gameUnit) {
         //somehow get cursor position
         int cursorX = 0, cursorY = 0;
-        return Math.sqrt(Math.pow(cursorX - gameUnit.posX, 2)
-                + Math.pow(cursorY - gameUnit.posY, 2));
+        return Math.sqrt(Math.pow(cursorX - gameUnit.getPosX(), 2)
+                + Math.pow(cursorY - gameUnit.getPosY(), 2));
     }
 
     public static double angleBetweenUnits(GameUnit unit1, GameUnit unit2) {
-        return Math.atan((double) (Math.abs(unit1.getPosX() - unit2.getPosX())) / Math.abs(unit1.getPosX() - unit2.getPosX()));
+        return Math.atan( Math.abs( (double) (unit1.getPosY() - unit2.getPosY()) / (unit1.getPosX() - unit2.getPosX())));
     }
+
+    public static boolean DirCond(GameUnit gameUnit, GameUnit target) {
+        return (Math.abs(gameUnit.direction - angleBetweenUnits(target, gameUnit)) % Math.PI) <= Math.PI/2;
+
+    }
+
+
+
 }

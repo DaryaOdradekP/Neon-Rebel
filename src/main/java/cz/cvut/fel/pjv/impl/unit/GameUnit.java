@@ -1,11 +1,14 @@
 package cz.cvut.fel.pjv.impl.unit;
 
+import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 
 public abstract class GameUnit{
-    public int posX, posY;
+    protected double posX, posY;
+//    protected final ImgId imgId;
+    protected double vx, vy;
 
     private final boolean ally;
     private final int id;
@@ -18,6 +21,7 @@ public abstract class GameUnit{
     public double direction;
 
     public GameUnit(boolean ally, int id, int health, int concentrationPoints, int speed, int reach, int coins, Attack attack, Skill skill, UnitHitBox hitBox) {
+//        this.imgId = imgId;
         this.ally = ally;
         this.id = id;
         this.health = health;
@@ -58,19 +62,19 @@ public abstract class GameUnit{
 
     public abstract void onHit();
 
-    public int getPosX() {
+    public double getPosX() {
         return posX;
     }
 
-    public void setPosX(int posX) {
+    public void setPosX(double posX) {
         this.posX = posX;
     }
 
-    public int getPosY() {
+    public double getPosY() {
         return posY;
     }
 
-    public void setPosY(int posY) {
+    public void setPosY(double posY) {
         this.posY = posY;
     }
 
@@ -84,5 +88,9 @@ public abstract class GameUnit{
 
     public int getId() {
         return id;
+    }
+
+    public boolean isAlly() {
+        return ally;
     }
 }

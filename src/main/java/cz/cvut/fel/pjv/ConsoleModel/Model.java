@@ -9,7 +9,7 @@ import java.util.Scanner;
 
 public class Model {
      public static GameUnit charakter = new GameUnit(true, 1, 5,
-             5, 5, 100, 0,
+             5, 5, 10, 0,
              new Attack(10, 10, 1), null, null ) {
 
         @Override
