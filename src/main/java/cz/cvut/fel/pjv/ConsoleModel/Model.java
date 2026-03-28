@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.ConsoleModel;
 
+import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
@@ -8,7 +9,7 @@ import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import java.util.Scanner;
 
 public class Model {
-     public static GameUnit charakter = new GameUnit(true, 1, 5,
+     public static GameUnit charakter = new GameUnit(ImgId.DETECTIVE, true, 1, 5,
              5, 5, 10, 0,
              new Attack(10, 10, 1), null, null ) {
 
@@ -68,7 +69,7 @@ public class Model {
     }
 
     public static void add0EnemyToLevel() {
-        GameUnit unit = new GameUnit(false, ++lastId, 5, 5, 5, 100, 0,null, null, new UnitHitBox(5, 0, 0) ) {
+        GameUnit unit = new GameUnit(ImgId.DETECTIVE, false, ++lastId, 5, 5, 5, 100, 0,null, null, new UnitHitBox(5, 0, 0) ) {
             @Override
             public void onAttack() {
                 this.getAttack().onAttack(this);

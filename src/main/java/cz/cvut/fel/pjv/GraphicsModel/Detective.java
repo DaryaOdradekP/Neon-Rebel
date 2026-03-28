@@ -1,12 +1,17 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
-public class Detective extends Sprite {
+import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+
+public class Detective extends GameUnit {
   public double vy, vx;
 
   public Detective(ImgId imgId, double x, double y) {
-    super(imgId, x, y);
+    super(imgId, true, 1, 1, 1, 1, 1, 1, new Attack(10, 10, 10), null, null);
     this.vy = 0;
     this.vx = 0;
+    this.setPosX(x);
+    this.setPosY(y);
   }
 
   public void update() {
@@ -14,11 +19,11 @@ public class Detective extends Sprite {
       vy/=1.41;
       vx/=1.41;
     }
-    if ((y >= 0 || vy >= 0) && (y <= 720 - imgId.getHeight() || vy <= 0)) {
-      y += vy;
+    if ((this.getPosY() >= 0 || vy >= 0) && (this.getPosY() <= 720 - imgId.getHeight() || vy <= 0)) {
+      this.setPosY(this.getPosY() + vy);
     }
-    if ((x >= 0 || vx >= 0) && (x <= 1010 - imgId.getWidth() || vx <= 0)) {
-      x += vx;
+    if ((this.getPosX() >= 0 || vx >= 0) && (this.getPosX() <= 1010 - imgId.getWidth() || vx <= 0)) {
+      this.setPosX(this.getPosX() + vx);
     }
   }
 
@@ -36,5 +41,15 @@ public class Detective extends Sprite {
 
   public void setVx(double vx) {
     this.vx = vx;
+  }
+
+  @Override
+  public void onAttack() {
+
+  }
+
+  @Override
+  public void onHit() {
+
   }
 }

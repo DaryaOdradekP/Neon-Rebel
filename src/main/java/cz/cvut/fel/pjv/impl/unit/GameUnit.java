@@ -7,7 +7,7 @@ import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 
 public abstract class GameUnit{
     protected double posX, posY;
-//    protected final ImgId imgId;
+    public final ImgId imgId;
     protected double vx, vy;
 
     private final boolean ally;
@@ -20,8 +20,8 @@ public abstract class GameUnit{
     private final UnitHitBox hitBox;
     public double direction;
 
-    public GameUnit(boolean ally, int id, int health, int concentrationPoints, int speed, int reach, int coins, Attack attack, Skill skill, UnitHitBox hitBox) {
-//        this.imgId = imgId;
+    public GameUnit(ImgId imgId, boolean ally, int id, int health, int concentrationPoints, int speed, int reach, int coins, Attack attack, Skill skill, UnitHitBox hitBox) {
+        this.imgId = imgId;
         this.ally = ally;
         this.id = id;
         this.health = health;

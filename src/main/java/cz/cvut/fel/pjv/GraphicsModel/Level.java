@@ -1,8 +1,8 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
-public class Bgr extends Sprite {
+public class Level extends Sprite {
 
-  public Bgr(ImgId imgId, double x, double y) {
+  public Level(ImgId imgId, double x, double y) {
     super(imgId, x, y);
   }
 

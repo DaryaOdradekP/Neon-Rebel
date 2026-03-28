@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
 
+import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.event.EventHandler;
@@ -10,6 +11,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 
@@ -20,14 +22,21 @@ public class NRApp extends Application{
     private final double windowWidth = 1010;
     private final double windowHeight = 720;
     private final Map<ImgId, Image> images = new HashMap<ImgId, Image>();
-    Bgr bgr = new Bgr(ImgId.BGR, 0, 0);
+    Level level = new Level(ImgId.BGR, 0, 0);
     Detective detective = new Detective(ImgId.DETECTIVE, 128, 128);
-    private final Model model = new Model(bgr, detective);
+    private final Model model = new Model(level, detective);
 
     @Override
     public void start(Stage stage) throws Exception {
         Canvas canvas = new Canvas(windowWidth, windowHeight);
         GraphicsContext gc = canvas.getGraphicsContext2D();
+
+        canvas.addEventHandler(MouseEvent.MOUSE_MOVED, mouseEvent -> {
+            Cursor.setCursorY(mouseEvent.getY());
+            Cursor.setCursorX(mouseEvent.getX());
+        });
+
+
 
         canvas.setFocusTraversable(true);
         canvas.setOnKeyPressed(new EventHandler<KeyEvent>() {
@@ -70,6 +79,11 @@ public class NRApp extends Application{
         AnimationTimer timer = new AnimationTimer() {
             @Override
             public void handle(long l) {
+//                System.out.println("Cursor at: " + Cursor.getCursorX() + " " + Cursor.getCursorY() );
+//                detective.setPosY(Cursor.getCursorY() - detective.imgId.getHeight()/2);
+//                detective.setPosX(Cursor.getCursorX() - detective.imgId.getWidth()/2);
+
+                System.out.println("Cursor angle is" + LevelUnitPositions.angleToCursor(detective));
                 // Model - update
                 model.update();
                 // View - draw

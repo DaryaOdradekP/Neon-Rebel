@@ -1,6 +1,6 @@
 package cz.cvut.fel.pjv.impl.unit.utils;
 
-import cz.cvut.fel.pjv.ConsoleModel.Cursor;
+import cz.cvut.fel.pjv.GraphicsModel.Cursor;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
 import java.util.LinkedList;
@@ -39,8 +39,7 @@ public class LevelUnitPositions {
     public static GameUnit[] unitsOnAttackLine(GameUnit gameUnit) {
         List<GameUnit> retVal = new LinkedList<>();
 
-        for (int i = 0; i < units.size(); i++) {
-            GameUnit target = units.get(i);
+        for (GameUnit target : units) {
             if (calculateInteraction(target, gameUnit)) {
                 // HIT
                 retVal.add(target);
@@ -65,11 +64,11 @@ public class LevelUnitPositions {
      */
         boolean hitBoxCond = target.getHitBox().getRadius() + gameUnit.getAttack().getWidth() >= hitBoxDist;
         boolean reachCond = gameUnit.getAttack().getReach() >= Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2));
-        boolean dirCond = (Math.abs(gameUnit.direction - angleBetweenUnits(target, gameUnit)) % Math.PI) <= Math.PI/2;
+        boolean dirCond = dirCond(gameUnit, target);
 
-        System.out.printf("Attack log: hitBoxCond %b reachCond %b dirCond %b%n", hitBoxCond, reachCond, dirCond);
-        System.out.printf("UDist: %f HDist: %f%n", unitDistance(gameUnit, target), hitBoxDist);
-        System.out.printf("Reach: %d Dist %f%n", gameUnit.getAttack().getReach(), Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2)));
+//        System.out.printf("Attack log: hitBoxCond %b reachCond %b dirCond %b%n", hitBoxCond, reachCond, dirCond);
+//        System.out.printf("UDist: %f HDist: %f%n", unitDistance(gameUnit, target), hitBoxDist);
+//        System.out.printf("Reach: %d Dist %f%n", gameUnit.getAttack().getReach(), Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2)));
         return  hitBoxCond && reachCond && dirCond;
 
     }
@@ -116,21 +115,38 @@ public class LevelUnitPositions {
     }
 
     public static double toCursorDistance(GameUnit gameUnit) {
-        //somehow get cursor position
-        int cursorX = 0, cursorY = 0;
-        return Math.sqrt(Math.pow(cursorX - gameUnit.getPosX(), 2)
-                + Math.pow(cursorY - gameUnit.getPosY(), 2));
+        return Math.sqrt(Math.pow(Cursor.getCursorX() - gameUnit.getPosX(), 2)
+                + Math.pow(Cursor.getCursorY() - gameUnit.getPosY(), 2));
     }
 
     public static double angleBetweenUnits(GameUnit unit1, GameUnit unit2) {
-        return Math.atan( Math.abs( (double) (unit1.getPosY() - unit2.getPosY()) / (unit1.getPosX() - unit2.getPosX())));
+        int mult = unit1.getPosY() <= unit2.getPosY() ? 1 : -1;
+        double A = unitDistance(unit1, unit2);
+        double B = 1;
+        double C = twoPointDist(unit1.getPosX() + B, unit1.getPosY(), unit2.getPosX(), unit2.getPosY());
+
+        double cosAngle = Math.acos((Math.pow(A, 2) + Math.pow(B, 2) - Math.pow(C, 2)) / 2);
+
+        return mult * cosAngle;
     }
 
-    public static boolean DirCond(GameUnit gameUnit, GameUnit target) {
-        return (Math.abs(gameUnit.direction - angleBetweenUnits(target, gameUnit)) % Math.PI) <= Math.PI/2;
+    public static double angleToCursor(GameUnit unit1) {
+        int mult = unit1.getPosY() <= Cursor.getCursorY() ? 1 : -1;
+        double A = toCursorDistance(unit1);
+        double B = 1;
+        double C = twoPointDist(unit1.getPosX() + B, unit1.getPosY(), Cursor.getCursorX(), Cursor.getCursorY());
+        double cosAngle = Math.acos((Math.pow(A, 2) + Math.pow(B, 2) - Math.pow(C, 2)) / (2 * A * B));
+
+        return mult * cosAngle;
+    }
+
+    public static boolean dirCond(GameUnit gameUnit, GameUnit target) {
+        return Math.abs((angleToCursor(gameUnit) - angleBetweenUnits(gameUnit, target)) % Math.PI * 2) <= Math.PI/2;
 
     }
 
-
+    public static double twoPointDist(double x1, double y1, double x2, double y2) {
+        return Math.sqrt(Math.pow(x1- x2, 2) + Math.pow(y1 - y2, 2));
+    }
 
 }
