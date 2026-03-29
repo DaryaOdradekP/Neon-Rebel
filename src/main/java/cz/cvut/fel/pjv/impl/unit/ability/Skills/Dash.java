@@ -5,6 +5,7 @@ import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 
 public class Dash implements Skill {
     private final int dashDistance;
+    private final int cPointsNeed = 2;
     private double CoursorX, CoursorY;
     private final int CD;
     public int CDTimer = 0;
@@ -17,9 +18,9 @@ public class Dash implements Skill {
 
     @Override
     public void executeSkill(GameUnit unit) {
-        System.out.println(CDTimer);
-        if (CDTimer > 0) return;
+        if (CDTimer > 0 || unit.getConcentrationPoints() >= cPointsNeed) return;
         else CDTimer = CD;
+        unit.setConcentrationPoints(unit.getConcentrationPoints() - cPointsNeed);
 
         double xIncrement = dashDistance * Math.cos(unit.direction);
         double yIncrement = dashDistance * Math.sin(unit.direction);

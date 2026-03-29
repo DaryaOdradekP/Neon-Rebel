@@ -1,14 +1,16 @@
-package cz.cvut.fel.pjv.GraphicsModel;
+package cz.cvut.fel.pjv.impl.unit.units;
 
+import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
 
-public class Detective extends GameUnit {
+public class DrWilliams extends GameUnit {
   public double vy, vx;
+  private boolean reactiveShield = false;
 
-  public Detective(ImgId imgId, double x, double y) {
+  public DrWilliams(ImgId imgId, double x, double y) {
     super(imgId, true, 1, 1, 1, 1, 1, 1, new Attack(10, 1000, 10, 5), new Dash(70, 120), new UnitHitBox(30, 64, 64));
     this.vy = 0;
     this.vx = 0;
@@ -60,6 +62,5 @@ public class Detective extends GameUnit {
   public void onHit() {
     this.setPosX(this.getPosX() - 50);
   }
-
 
 }

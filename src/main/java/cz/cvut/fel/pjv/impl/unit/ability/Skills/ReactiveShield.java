@@ -2,6 +2,7 @@ package cz.cvut.fel.pjv.impl.unit.ability.Skills;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
+import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class ReactiveShield implements Skill {
     private final int CD;
@@ -13,7 +14,8 @@ public class ReactiveShield implements Skill {
 
     @Override
     public void executeSkill(GameUnit unit) {
-        //somehow make this work
+        GameUnit target = LevelUnitPositions.closestToCursor();
+        // make this work
     }
 
     @Override

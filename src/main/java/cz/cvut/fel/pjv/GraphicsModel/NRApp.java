@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
 
+import cz.cvut.fel.pjv.impl.unit.units.Detective;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;

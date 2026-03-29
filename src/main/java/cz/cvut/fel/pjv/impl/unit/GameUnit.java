@@ -20,6 +20,9 @@ public abstract class GameUnit{
     private final UnitHitBox hitBox;
     public double direction;
 
+    private boolean doubleHold = false;
+    private boolean reactiveShield = false;
+
     public GameUnit(ImgId imgId, boolean ally, int id, int health, int concentrationPoints, int speed, int reach, int coins, Attack attack, Skill skill, UnitHitBox hitBox) {
         this.imgId = imgId;
         this.ally = ally;
@@ -106,5 +109,29 @@ public abstract class GameUnit{
 
     public boolean isAlly() {
         return ally;
+    }
+
+    public int getConcentrationPoints() {
+        return concentrationPoints;
+    }
+
+    public void setConcentrationPoints(int concentrationPoints) {
+        this.concentrationPoints = concentrationPoints;
+    }
+
+    public boolean isDoubleHold() {
+        return doubleHold;
+    }
+
+    public void setDoubleHold(boolean doubleHold) {
+        this.doubleHold = doubleHold;
+    }
+
+    public boolean isReactiveShield() {
+        return reactiveShield;
+    }
+
+    public void setReactiveShield(boolean reactiveShield) {
+        this.reactiveShield = reactiveShield;
     }
 }

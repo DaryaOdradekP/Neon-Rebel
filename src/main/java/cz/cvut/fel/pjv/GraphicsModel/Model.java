@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
+import cz.cvut.fel.pjv.impl.unit.units.Detective;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class Model {
