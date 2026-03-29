@@ -24,12 +24,16 @@ public class NRApp extends Application{
     private final Map<ImgId, Image> images = new HashMap<ImgId, Image>();
     Level level = new Level(ImgId.BGR, 0, 0);
     Detective detective = new Detective(ImgId.DETECTIVE, 128, 128);
-    private final Model model = new Model(level, detective);
+    Officer officer = new Officer(ImgId.DETECTIVE, 500, 500, 2);
+
+
+    private final Model model = new Model(level, detective, officer);
 
     @Override
     public void start(Stage stage) throws Exception {
         Canvas canvas = new Canvas(windowWidth, windowHeight);
         GraphicsContext gc = canvas.getGraphicsContext2D();
+        LevelUnitPositions.addUnit(officer);
 
         canvas.addEventHandler(MouseEvent.MOUSE_MOVED, mouseEvent -> {
             Cursor.setCursorY(mouseEvent.getY());
@@ -53,6 +57,14 @@ public class NRApp extends Application{
                 }
                 else if(keyEvent.getCode() == KeyCode.D) {
                     detective.vx = 5;
+                }
+
+                if (keyEvent.getCode() == KeyCode.SPACE) {
+                    detective.onAttack();
+                }
+
+                if (keyEvent.getCode() == KeyCode.Q) {
+                    detective.onSkill();
                 }
             }
         });
@@ -83,7 +95,7 @@ public class NRApp extends Application{
 //                detective.setPosY(Cursor.getCursorY() - detective.imgId.getHeight()/2);
 //                detective.setPosX(Cursor.getCursorX() - detective.imgId.getWidth()/2);
 
-                System.out.println("Cursor angle is" + LevelUnitPositions.angleToCursor(detective));
+//                System.out.println("Cursor angle is" + LevelUnitPositions.angleToCursor(detective));
                 // Model - update
                 model.update();
                 // View - draw

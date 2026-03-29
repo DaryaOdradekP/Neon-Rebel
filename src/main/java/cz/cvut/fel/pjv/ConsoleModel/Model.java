@@ -11,7 +11,7 @@ import java.util.Scanner;
 public class Model {
      public static GameUnit charakter = new GameUnit(ImgId.DETECTIVE, true, 1, 5,
              5, 5, 10, 0,
-             new Attack(10, 10, 1), null, null ) {
+             new Attack(10, 10, 1, 5), null, null ) {
 
         @Override
         public void onAttack() {
@@ -21,6 +21,11 @@ public class Model {
         @Override
         public void onHit() {
             return;
+        }
+
+        @Override
+        public void onSkill(){
+
         }
      };
     private static int lastId = 1;
@@ -78,6 +83,11 @@ public class Model {
             @Override
             public void onHit() {
                 return;
+            }
+
+            @Override
+            public void onSkill(){
+
             }
         };
 

@@ -4,13 +4,14 @@ import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class   Attack {
-    private final int damage, reach, width;
+    private final int damage, reach, width, CD;
 
 
-    public Attack(int damage, int reach, int width) {
+    public Attack(int damage, int reach, int width, int cd) {
         this.damage = damage;
         this.reach = reach;
         this.width = width;
+        CD = cd;
     }
 
     public int getDamage() {
@@ -26,10 +27,19 @@ public class   Attack {
     }
 
     public void onAttack(GameUnit unit) {
+        System.out.println("launch");
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(unit);
-        for (int i = 0; i < unitsHurt.length; i++) {
-            unitsHurt[i].incrementHealthBy(damage);
+        for (GameUnit gameUnit : unitsHurt) {
+            if (gameUnit.isAlly() != unit.isAlly()) {
+                gameUnit.incrementHealthBy(damage);
+                gameUnit.onHit();
+            }
         }
         if (unitsHurt.length != 0) System.out.println("hit!");
+//        LevelUnitPositions.updateUnitStatus();
+    }
+
+    public int getCD() {
+        return CD;
     }
 }

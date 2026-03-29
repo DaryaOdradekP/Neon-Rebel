@@ -58,7 +58,13 @@ public abstract class GameUnit{
         return attack;
     }
 
+    public Skill getSkill() {
+        return skill;
+    }
+
     public abstract void onAttack();
+
+    public abstract void onSkill();
 
     public abstract void onHit();
 
@@ -76,6 +82,14 @@ public abstract class GameUnit{
 
     public void setPosY(double posY) {
         this.posY = posY;
+    }
+
+    public void incrementX(double X) {
+        this.posX += X;
+    }
+
+    public void incrementY(double Y) {
+        this.posY += Y;
     }
 
     public double getDirection() {

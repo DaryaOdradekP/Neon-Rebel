@@ -3,8 +3,8 @@ package cz.cvut.fel.pjv.impl.unit.ability;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
 public class FireBall extends Attack {
-    public FireBall(int damage, int reach, int width) {
-        super(damage, reach, width);
+    public FireBall(int damage, int reach, int width, int cd) {
+        super(damage, reach, width, cd);
     }
 
     @Override

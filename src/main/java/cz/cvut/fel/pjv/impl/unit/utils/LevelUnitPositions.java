@@ -50,8 +50,8 @@ public class LevelUnitPositions {
 
     // я накидал, но хз или будет работать.
     private static boolean calculateInteraction(GameUnit target, GameUnit gameUnit) {
-        double hitBoxDist = Math.abs(target.getPosY() + target.getHitBox().getyOffset()
-                - calculateProj(gameUnit, target.getPosX() + target.getHitBox().getxOffset())) * Math.cos(gameUnit.direction);
+        double hitBoxDist = Math.abs((target.getPosY() + target.getHitBox().getyOffset()
+                - calculateProj(gameUnit, target.getPosX() + target.getHitBox().getxOffset())) * Math.cos(gameUnit.direction));
 
     /* three conditions:
         1. distance between the attack line and the unit is less or equal to
@@ -66,9 +66,9 @@ public class LevelUnitPositions {
         boolean reachCond = gameUnit.getAttack().getReach() >= Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2));
         boolean dirCond = dirCond(gameUnit, target);
 
-//        System.out.printf("Attack log: hitBoxCond %b reachCond %b dirCond %b%n", hitBoxCond, reachCond, dirCond);
-//        System.out.printf("UDist: %f HDist: %f%n", unitDistance(gameUnit, target), hitBoxDist);
-//        System.out.printf("Reach: %d Dist %f%n", gameUnit.getAttack().getReach(), Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2)));
+        System.out.printf("Attack log: hitBoxCond %b reachCond %b dirCond %b%n", hitBoxCond, reachCond, dirCond);
+        System.out.printf("UDist: %f HDist: %f%n", unitDistance(gameUnit, target), hitBoxDist);
+        System.out.printf("Reach: %d Dist %f%n", gameUnit.getAttack().getReach(), Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2)));
         return  hitBoxCond && reachCond && dirCond;
 
     }
@@ -125,7 +125,7 @@ public class LevelUnitPositions {
         double B = 1;
         double C = twoPointDist(unit1.getPosX() + B, unit1.getPosY(), unit2.getPosX(), unit2.getPosY());
 
-        double cosAngle = Math.acos((Math.pow(A, 2) + Math.pow(B, 2) - Math.pow(C, 2)) / 2);
+        double cosAngle = Math.acos((Math.pow(A, 2) + Math.pow(B, 2) - Math.pow(C, 2)) / (2 * A * B));
 
         return mult * cosAngle;
     }
@@ -141,7 +141,10 @@ public class LevelUnitPositions {
     }
 
     public static boolean dirCond(GameUnit gameUnit, GameUnit target) {
-        return Math.abs((angleToCursor(gameUnit) - angleBetweenUnits(gameUnit, target)) % Math.PI * 2) <= Math.PI/2;
+        System.out.println(angleToCursor(gameUnit));
+        System.out.println(angleBetweenUnits(gameUnit, target));
+
+        return Math.abs((angleToCursor(gameUnit) - angleBetweenUnits(gameUnit, target))) % (Math.PI * 2) <= Math.PI/2;
 
     }
 

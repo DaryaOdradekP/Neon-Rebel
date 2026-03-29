@@ -1,13 +1,15 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
 
 public class Detective extends GameUnit {
   public double vy, vx;
 
   public Detective(ImgId imgId, double x, double y) {
-    super(imgId, true, 1, 1, 1, 1, 1, 1, new Attack(10, 10, 10), null, null);
+    super(imgId, true, 1, 1, 1, 1, 1, 1, new Attack(10, 1000, 10, 5), new Dash(70, 120), new UnitHitBox(30, 64, 64));
     this.vy = 0;
     this.vx = 0;
     this.setPosX(x);
@@ -25,6 +27,7 @@ public class Detective extends GameUnit {
     if ((this.getPosX() >= 0 || vx >= 0) && (this.getPosX() <= 1010 - imgId.getWidth() || vx <= 0)) {
       this.setPosX(this.getPosX() + vx);
     }
+    this.getSkill().updateCD();
   }
 
   public double getVy() {
@@ -45,11 +48,18 @@ public class Detective extends GameUnit {
 
   @Override
   public void onAttack() {
+    this.getAttack().onAttack(this);
+  }
 
+  @Override
+  public void onSkill() {
+    this.getSkill().executeSkill(this);
   }
 
   @Override
   public void onHit() {
-
+    this.setPosX(this.getPosX() - 50);
   }
+
+
 }

@@ -6,13 +6,21 @@ import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class Heal implements Skill {
     private final int healPower;
+    private final int CD;
+    public int CDTimer = 0;
 
-    public Heal(int healPower) {
+    public Heal(int healPower, int cd) {
         this.healPower = healPower;
+        CD = cd;
     }
 
     @Override
     public void executeSkill(GameUnit unit) {
         LevelUnitPositions.closestToCursor().incrementHealthBy(-healPower);
+    }
+
+    @Override
+    public void updateCD() {
+        if (CDTimer > 0) this.CDTimer--;
     }
 }

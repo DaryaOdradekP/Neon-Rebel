@@ -6,14 +6,30 @@ import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 public class Dash implements Skill {
     private final int dashDistance;
     private double CoursorX, CoursorY;
+    private final int CD;
+    public int CDTimer = 0;
 
-    public Dash(int dashDistance) {
+    public Dash(int dashDistance, int cd) {
         this.dashDistance = dashDistance;
+        CD = cd;
     }
 
 
     @Override
     public void executeSkill(GameUnit unit) {
-//        unit.setPosY(unit.getPosY() + dashDistance * Math.atan(unit.getDirection()) * (LevelUnitPositions.DirCond(unit, CoursorX, CoursorY) ? 1 : -1));
+        System.out.println(CDTimer);
+        if (CDTimer > 0) return;
+        else CDTimer = CD;
+
+        double xIncrement = dashDistance * Math.cos(unit.direction);
+        double yIncrement = dashDistance * Math.sin(unit.direction);
+
+        unit.incrementX(xIncrement);
+        unit.incrementY(yIncrement);
+    }
+
+    @Override
+    public void updateCD() {
+        if (CDTimer > 0) this.CDTimer--;
     }
 }

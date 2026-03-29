@@ -5,4 +5,5 @@ import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public interface Skill {
     public void executeSkill(GameUnit unit);
+    public void updateCD();
 }
