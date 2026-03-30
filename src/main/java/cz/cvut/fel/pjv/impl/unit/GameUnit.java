@@ -13,6 +13,7 @@ public abstract class GameUnit{
     private final boolean ally;
     private final int id;
     private int health, concentrationPoints, cpRegen;
+    private int maxHealth;
     private int speed, reach;
     private int coins;
     private final Attack attack;
@@ -20,11 +21,12 @@ public abstract class GameUnit{
     private final UnitHitBox hitBox;
     public double direction;
 
-    public GameUnit(boolean ally, int id, int health, int concentrationPoints, int speed, int reach, int coins, Attack attack, Skill skill, UnitHitBox hitBox) {
+    public GameUnit(boolean ally, int id, int health, int maxHealth, int concentrationPoints, int speed, int reach, int coins, Attack attack, Skill skill, UnitHitBox hitBox) {
 //        this.imgId = imgId;
         this.ally = ally;
         this.id = id;
         this.health = health;
+        this.maxHealth = maxHealth;
         this.concentrationPoints = concentrationPoints;
         this.speed = speed;
         this.reach = reach;
@@ -36,6 +38,36 @@ public abstract class GameUnit{
 
     public int getHealth() {
         return health;
+    }
+
+    public int getCoins() {
+        return coins;
+    }
+
+    public int getMaxHealth() {
+        return maxHealth;
+    }
+
+    public boolean hasEnoughCoins(int amount) {
+        return coins >= amount;
+    }
+
+    public void spendCoins(int amount) {
+        if (amount > 0 && coins >= amount) {
+            coins -= amount;
+        }
+    }
+
+    public void heal(int amount) {
+        if (amount > 0) {
+            health = Math.min(health + amount, maxHealth);
+        }
+    }
+
+    public void increaseMaxHealth(int amount) {
+        if (amount > 0) {
+            maxHealth += amount;
+        }
     }
 
     public void incrementHealthBy(int increment) {

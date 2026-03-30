@@ -14,7 +14,7 @@ public class Trader extends GameItem implements Interactable{
     }
 
     @Override
-    public boolean onIntercation(GameUnit gameUnit) {
+    public boolean onInteraсtion(GameUnit gameUnit) {
         return false;
     }
 }
