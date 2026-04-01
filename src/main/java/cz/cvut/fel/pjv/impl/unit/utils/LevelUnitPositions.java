@@ -96,6 +96,32 @@ public class LevelUnitPositions {
         return closest;
     }
 
+    public static GameUnit findClosestToFromList(GameUnit gameUnit, GameUnit[] unitList) {
+        GameUnit closest = unitList[0];
+        GameUnit current;
+        double closestDist = unitDistance(gameUnit, closest);
+
+        for (GameUnit unit : unitList) {
+            current = unit;
+            if (unitDistance(current, gameUnit) < closestDist) {
+                closestDist = unitDistance(current, gameUnit);
+                closest = current;
+            }
+        }
+        return closest;
+    }
+
+    public static GameUnit[] findUnitsInRadius(double posX, double posY, int radius) {
+        List<GameUnit> unitsInRadius = new LinkedList<>();
+
+        for (GameUnit unit : units) {
+            if (twoPointDist(posX, posY, unit.getPosX(), unit.getPosY()) <= radius) {
+                unitsInRadius.add(unit);
+            }
+        }
+        return unitsInRadius.toArray(new GameUnit[0]);
+    }
+
     public static double unitDistance(GameUnit unit1, GameUnit unit2) {
         return Math.sqrt(Math.pow(unit1.getPosX() - unit2.getPosX(), 2)
                 + Math.pow(unit1.getPosY() - unit2.getPosY(), 2));

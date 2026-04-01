@@ -51,9 +51,9 @@ public class Detective extends GameUnit {
 
   @Override
   public void onAttack() {
-    this.getAttack().onAttack(this);
+    this.getAttack().onAttack();
     if (doubleHold) {
-      this.getAttack().onAttack(this);
+      this.getAttack().onAttack();
     }
   }
 

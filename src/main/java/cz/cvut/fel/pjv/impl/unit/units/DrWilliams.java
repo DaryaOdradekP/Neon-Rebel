@@ -50,7 +50,7 @@ public class DrWilliams extends GameUnit {
 
   @Override
   public void onAttack() {
-    this.getAttack().onAttack(this);
+    this.getAttack().onAttack();
   }
 
   @Override

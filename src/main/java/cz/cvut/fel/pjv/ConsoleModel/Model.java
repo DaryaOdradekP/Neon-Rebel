@@ -75,7 +75,7 @@ public class Model {
         GameUnit unit = new GameUnit(ImgId.DETECTIVE, false, ++lastId, 5, 5, 5, null, 1) {
             @Override
             public void onAttack() {
-                this.getAttack().onAttack(this);
+                this.getAttack().onAttack();
             }
 
             @Override

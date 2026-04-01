@@ -8,7 +8,7 @@ public class ChainLighting extends Attack {
     }
 
     @Override
-    public void onAttack(GameUnit unit) {
+    public void onAttack() {
         
     }
 }

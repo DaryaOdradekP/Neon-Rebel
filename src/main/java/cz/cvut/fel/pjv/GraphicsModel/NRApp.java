@@ -3,6 +3,7 @@ package cz.cvut.fel.pjv.GraphicsModel;
 
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.DoubleHold;
 import cz.cvut.fel.pjv.impl.unit.units.Detective;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import javafx.animation.AnimationTimer;
@@ -131,7 +132,8 @@ public class NRApp extends Application{
 
     private void setupDetective(Detective detective) {
         detective.setAttack(new Attack(detective,10, 600, 10, 10));
-        detective.setSkill(new Dash(detective, 200, 50));
+//        detective.setSkill(new Dash(detective, 200, 50));
+        detective.setSkill(new DoubleHold(detective, 180, 600));
     }
 
     private void loadImages() {
