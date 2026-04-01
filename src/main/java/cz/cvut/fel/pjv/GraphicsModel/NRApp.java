@@ -1,6 +1,8 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
 
+import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
 import cz.cvut.fel.pjv.impl.unit.units.Detective;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import javafx.animation.AnimationTimer;
@@ -24,9 +26,9 @@ public class NRApp extends Application{
     private final double windowHeight = 720;
     private final Map<ImgId, Image> images = new HashMap<ImgId, Image>();
     Level level = new Level(ImgId.BGR, 0, 0);
-    Detective detective = new Detective(ImgId.DETECTIVE, 128, 128);
-    Officer officer = new Officer(ImgId.DETECTIVE, 500, 500, 2);
+    Detective detective = new Detective(ImgId.DETECTIVE, 128, 128, 1);
 
+    Officer officer = new Officer(ImgId.DETECTIVE, 200, 200, 2);
 
     private final Model model = new Model(level, detective, officer);
 
@@ -35,6 +37,7 @@ public class NRApp extends Application{
         Canvas canvas = new Canvas(windowWidth, windowHeight);
         GraphicsContext gc = canvas.getGraphicsContext2D();
         LevelUnitPositions.addUnit(officer);
+        setupDetective(detective);
 
         canvas.addEventHandler(MouseEvent.MOUSE_MOVED, mouseEvent -> {
             Cursor.setCursorY(mouseEvent.getY());
@@ -66,6 +69,11 @@ public class NRApp extends Application{
 
                 if (keyEvent.getCode() == KeyCode.Q) {
                     detective.onSkill();
+                }
+
+                if (keyEvent.getCode() == KeyCode.E) {
+                    officer.setPosX(300);
+                    officer.setPosY(300);
                 }
             }
         });
@@ -119,6 +127,11 @@ public class NRApp extends Application{
         for (Drawable d : model.getDrawables()) {
             gc.drawImage(images.get(d.imgId()), d.x(), d.y());
         }
+    }
+
+    private void setupDetective(Detective detective) {
+        detective.setAttack(new Attack(detective,10, 600, 10, 10));
+        detective.setSkill(new Dash(detective, 200, 50));
     }
 
     private void loadImages() {

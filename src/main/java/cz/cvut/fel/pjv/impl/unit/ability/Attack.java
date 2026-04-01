@@ -5,9 +5,10 @@ import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class   Attack {
     private final int damage, reach, width, CD;
+    private final GameUnit user;
 
-
-    public Attack(int damage, int reach, int width, int cd) {
+    public Attack(GameUnit user, int damage, int reach, int width, int cd) {
+        this.user = user;
         this.damage = damage;
         this.reach = reach;
         this.width = width;

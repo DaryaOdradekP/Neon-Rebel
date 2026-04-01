@@ -8,7 +8,7 @@ import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 public class Officer extends GameUnit {
 
     public Officer(ImgId imgId, double x, double y, int id) {
-        super(imgId, false, id, 10, 0, 0, 0, 0, null, null, new UnitHitBox(30, 64, 64));
+        super(imgId, false, 10, 0, 0, 0, new UnitHitBox(30, 64, 64), id);
         this.setPosY(y);
         this.setPosX(x);
         this.vx = 0;

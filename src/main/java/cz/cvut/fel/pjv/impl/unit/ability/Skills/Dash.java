@@ -9,15 +9,17 @@ public class Dash implements Skill {
     private double CoursorX, CoursorY;
     private final int CD;
     public int CDTimer = 0;
+    private final GameUnit unit;
 
-    public Dash(int dashDistance, int cd) {
+    public Dash(GameUnit user, int dashDistance, int cd) {
+        this.unit = user;
         this.dashDistance = dashDistance;
         CD = cd;
     }
 
 
     @Override
-    public void executeSkill(GameUnit unit) {
+    public void executeSkill() {
         if (CDTimer > 0 || unit.getConcentrationPoints() >= cPointsNeed) return;
         else CDTimer = CD;
         unit.setConcentrationPoints(unit.getConcentrationPoints() - cPointsNeed);

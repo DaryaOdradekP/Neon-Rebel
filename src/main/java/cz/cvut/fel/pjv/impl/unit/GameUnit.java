@@ -15,15 +15,15 @@ public abstract class GameUnit{
     private int health, concentrationPoints, cpRegen;
     private int speed, reach;
     private int coins;
-    private final Attack attack;
-    private final Skill skill;
+    private Attack attack;
+    private Skill skill;
     private final UnitHitBox hitBox;
     public double direction;
 
     private boolean doubleHold = false;
     private boolean reactiveShield = false;
 
-    public GameUnit(ImgId imgId, boolean ally, int id, int health, int concentrationPoints, int speed, int reach, int coins, Attack attack, Skill skill, UnitHitBox hitBox) {
+    public GameUnit(ImgId imgId, boolean ally, int health, int concentrationPoints, int speed, int reach, UnitHitBox hitBox, int id) {
         this.imgId = imgId;
         this.ally = ally;
         this.id = id;
@@ -32,8 +32,6 @@ public abstract class GameUnit{
         this.speed = speed;
         this.reach = reach;
         this.coins = coins;
-        this.attack = attack;
-        this.skill = skill;
         this.hitBox = hitBox;
     }
 
@@ -55,6 +53,14 @@ public abstract class GameUnit{
 
     public UnitHitBox getHitBox() {
         return hitBox;
+    }
+
+    public void setAttack(Attack attack) {
+        this.attack = attack;
+    }
+
+    public void setSkill(Skill skill) {
+        this.skill = skill;
     }
 
     public Attack getAttack() {

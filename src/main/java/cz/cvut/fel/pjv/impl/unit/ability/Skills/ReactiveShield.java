@@ -13,9 +13,9 @@ public class ReactiveShield implements Skill {
     }
 
     @Override
-    public void executeSkill(GameUnit unit) {
+    public void executeSkill() {
         GameUnit target = LevelUnitPositions.closestToCursor();
-        // make this work
+        target.setReactiveShield(true);
     }
 
     @Override

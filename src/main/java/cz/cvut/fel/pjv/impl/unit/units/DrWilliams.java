@@ -10,8 +10,8 @@ public class DrWilliams extends GameUnit {
   public double vy, vx;
   private boolean reactiveShield = false;
 
-  public DrWilliams(ImgId imgId, double x, double y) {
-    super(imgId, true, 1, 1, 1, 1, 1, 1, new Attack(10, 1000, 10, 5), new Dash(70, 120), new UnitHitBox(30, 64, 64));
+  public DrWilliams(ImgId imgId, double x, double y, int id) {
+    super(imgId, true, 1, 1, 1, 1, new UnitHitBox(30, 64, 64), id);
     this.vy = 0;
     this.vx = 0;
     this.setPosX(x);
@@ -55,7 +55,7 @@ public class DrWilliams extends GameUnit {
 
   @Override
   public void onSkill() {
-    this.getSkill().executeSkill(this);
+    this.getSkill().executeSkill();
   }
 
   @Override

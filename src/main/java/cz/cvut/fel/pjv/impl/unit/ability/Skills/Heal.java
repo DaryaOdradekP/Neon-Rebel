@@ -8,14 +8,16 @@ public class Heal implements Skill {
     private final int healPower;
     private final int CD;
     public int CDTimer = 0;
+    private final GameUnit unit;
 
-    public Heal(int healPower, int cd) {
+    public Heal(GameUnit user, int healPower, int cd) {
+        unit = user;
         this.healPower = healPower;
         CD = cd;
     }
 
     @Override
-    public void executeSkill(GameUnit unit) {
+    public void executeSkill() {
         LevelUnitPositions.closestToCursor().incrementHealthBy(-healPower);
     }
 
