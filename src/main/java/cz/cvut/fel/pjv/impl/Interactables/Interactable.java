@@ -6,5 +6,5 @@ import cz.cvut.fel.pjv.impl.unit.GameUnit;
 public interface Interactable {
 
     boolean canInteractWith(GameUnit gameUnit);
-    boolean onInteraсtion(GameUnit gameUnit);
+    boolean onInteraction(GameUnit gameUnit);
 }

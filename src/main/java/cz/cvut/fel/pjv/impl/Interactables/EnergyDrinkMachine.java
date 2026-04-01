@@ -8,10 +8,6 @@ import cz.cvut.fel.pjv.impl.unit.GameUnit;
 // При взаимодействии восстанавливает здоровье и увеличивает максимальное здоровье.
 
 public class EnergyDrinkMachine extends GameItem implements Interactable{
-    public EnergyDrinkMachine(int width, int height, int posY, int posX, String imgFolder) {
-        super(width, height, posY, posX, imgFolder);
-    }
-
     private static final double INTERACTION_DISTANCE = 60.0;
     private static final int PRICE = 5;
     private static final int HEAL_AMOUNT = 4;
@@ -37,7 +33,7 @@ public class EnergyDrinkMachine extends GameItem implements Interactable{
     }
 
     @Override
-    public boolean onInteraсtion(GameUnit gameUnit) {
+    public boolean onInteraction(GameUnit gameUnit) {
         if (!canInteractWith(gameUnit)) {
             return false;
         }

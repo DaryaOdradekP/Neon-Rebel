@@ -31,7 +31,7 @@ public class Door extends GameItem implements Interactable {
     }
 
     @Override
-    public boolean onInteraсtion(GameUnit gameUnit) {
+    public boolean onInteraction(GameUnit gameUnit) {
         return canInteractWith(gameUnit);
     }
 }
