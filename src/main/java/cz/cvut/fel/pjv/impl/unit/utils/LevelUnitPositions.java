@@ -96,16 +96,27 @@ public class LevelUnitPositions {
         return closest;
     }
 
+    public static GameUnit findClosetAlignmentUnit(GameUnit gameUnit, boolean Alignment)  {
+        GameUnit closest = null;
+        double closestDist = Double.POSITIVE_INFINITY;
+
+        for (GameUnit unit : units) {
+            if (unitDistance(unit, gameUnit) < closestDist  && unit != gameUnit && unit.isAlly() == Alignment) {
+                closestDist = unitDistance(unit, gameUnit);
+                closest = unit;
+            }
+        }
+        return closest;
+    }
+
     public static GameUnit findClosestToFromList(GameUnit gameUnit, GameUnit[] unitList) {
         GameUnit closest = unitList[0];
-        GameUnit current;
         double closestDist = unitDistance(gameUnit, closest);
 
         for (GameUnit unit : unitList) {
-            current = unit;
-            if (unitDistance(current, gameUnit) < closestDist) {
-                closestDist = unitDistance(current, gameUnit);
-                closest = current;
+            if (unitDistance(unit, gameUnit) < closestDist) {
+                closestDist = unitDistance(unit, gameUnit);
+                closest = unit;
             }
         }
         return closest;

@@ -13,7 +13,6 @@ public class FireBall extends Attack {
 
     @Override
     public void onAttack() {
-        System.out.println("launch");
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
         GameUnit hurtUnit = LevelUnitPositions.findClosestToFromList(user, unitsHurt);
         hurtUnit.incrementHealthBy(damage);

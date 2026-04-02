@@ -9,6 +9,7 @@ public class Heal implements Skill {
     private final int CD;
     public int CDTimer = 0;
     private final GameUnit unit;
+    private final int cPointsNeed = 2;
 
     public Heal(GameUnit user, int healPower, int cd) {
         unit = user;
@@ -18,6 +19,9 @@ public class Heal implements Skill {
 
     @Override
     public void executeSkill() {
+        if (CDTimer > 0 || unit.getConcentrationPoints() >= cPointsNeed) return;
+        CDTimer = CD;
+
         LevelUnitPositions.closestToCursor().incrementHealthBy(-healPower);
     }
 

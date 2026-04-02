@@ -7,19 +7,34 @@ import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 public class ReactiveShield implements Skill {
     private final int CD;
     public int CDTimer = 0;
+    private final int durationInit;
+    private int duration;
+    private final GameUnit user;
+    private final int cPointsNeed = 2;
+    private GameUnit target;
 
-    public ReactiveShield(int cd) {
+    public ReactiveShield(int cd, int durationInit, GameUnit user) {
         CD = cd;
+        this.durationInit = durationInit;
+        this.user = user;
     }
 
     @Override
     public void executeSkill() {
-        GameUnit target = LevelUnitPositions.closestToCursor();
+        if (CDTimer > 0 || user.getConcentrationPoints() >= cPointsNeed) return;
+        CDTimer = CD;
+        duration = durationInit;
+
+        target = LevelUnitPositions.closestToCursor();
         target.setReactiveShield(true);
     }
 
     @Override
     public void updateCD() {
         if (CDTimer > 0) this.CDTimer--;
+        if (this.duration > 0) this.duration--;
+        else {
+            target.setReactiveShield(false);
+        }
     }
 }

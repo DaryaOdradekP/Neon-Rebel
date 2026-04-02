@@ -1,14 +1,24 @@
 package cz.cvut.fel.pjv.impl.unit.ability;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class ChainLighting extends Attack {
-    public ChainLighting(GameUnit user, int damage, int reach, int width, int cd) {
+    private final int repeats;
+    public ChainLighting(GameUnit user, int damage, int reach, int width, int repeats,  int cd) {
         super(user, damage, reach, width, cd);
+        this.repeats = repeats;
     }
 
     @Override
     public void onAttack() {
-        
+
+        GameUnit target = LevelUnitPositions.findClosetAlignmentUnit(user, !user.isAlly());
+        target.incrementHealthBy(damage);
+
+        for (int i = 0; i < repeats; i++) {
+            target = LevelUnitPositions.findClosetAlignmentUnit(target, !user.isAlly());
+            target.incrementHealthBy(damage);
+        }
     }
 }
