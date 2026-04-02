@@ -15,10 +15,13 @@ public class ChainLighting extends Attack {
 
         GameUnit target = LevelUnitPositions.findClosetAlignmentUnit(user, !user.isAlly());
         target.incrementHealthBy(damage);
+        target.onHit();
 
         for (int i = 0; i < repeats; i++) {
             target = LevelUnitPositions.findClosetAlignmentUnit(target, !user.isAlly());
             target.incrementHealthBy(damage);
+            target.onHit();
+
         }
     }
 }

@@ -21,7 +21,12 @@ public class Model {
             return;
         }
 
-        @Override
+         @Override
+         public void update() {
+
+         }
+
+         @Override
         public void onSkill(){
 
         }
@@ -81,6 +86,11 @@ public class Model {
             @Override
             public void onHit() {
                 return;
+            }
+
+            @Override
+            public void update() {
+
             }
 
             @Override

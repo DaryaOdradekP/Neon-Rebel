@@ -1,18 +1,20 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
+import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.Detective;
+import cz.cvut.fel.pjv.impl.unit.units.Officer;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class Model {
     private final Level level;
     private final Detective detective;
-    private final Officer officer;
+    private final GameUnit[] enemies;
     private final double accY = 1;
 
-    public Model(Level level, Detective detective, Officer officer) {
+    public Model(Level level, Detective detective, GameUnit[] enemies) {
         this.level = level;
         this.detective = detective;
-        this.officer = officer;
+        this.enemies = enemies;
     }
 
     public void update() {
@@ -21,14 +23,18 @@ public class Model {
         detective.direction = LevelUnitPositions.angleToCursor(detective);
         detective.update();
 
-        officer.update();
+        for (GameUnit enemy : enemies) {
+            enemy.update();
+        }
     }
 
     public Drawable[] getDrawables() {
-        return new Drawable[] {
-                new Drawable(level.imgId, level.x, level.y),
-                new Drawable(detective.imgId, detective.getPosX(), detective.getPosY()),
-                new Drawable(officer.imgId, officer.getPosX(), officer.getPosY())
-        };
+        Drawable[] ret = new Drawable[enemies.length + 2];
+        ret[0] = new Drawable(level.imgId, level.x, level.y);
+        ret[1] = new Drawable(detective.imgId, detective.getPosX(), detective.getPosY());
+        for (int i = 0; i < enemies.length; i++) {
+            ret[i + 2] = new Drawable(enemies[i].imgId, enemies[i].getPosX(), enemies[i].getPosY());
+        }
+        return ret;
     }
 }

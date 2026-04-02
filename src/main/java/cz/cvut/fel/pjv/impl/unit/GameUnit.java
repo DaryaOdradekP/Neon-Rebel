@@ -140,4 +140,10 @@ public abstract class GameUnit{
     public void setReactiveShield(boolean reactiveShield) {
         this.reactiveShield = reactiveShield;
     }
+
+    public int getSpeed() {
+        return speed;
+    }
+
+    public abstract void update();
 }

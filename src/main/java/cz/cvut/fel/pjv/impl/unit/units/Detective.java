@@ -12,7 +12,7 @@ public class Detective extends GameUnit {
   private boolean reactiveShield = false;
 
   public Detective(ImgId imgId, double x, double y, int id) {
-    super(imgId, true,  1, 1, 1, 1,  new UnitHitBox(30, 64, 64), id);
+    super(imgId, true,  1, 1, 5, 1,  new UnitHitBox(30, 64, 64), id);
     this.vy = 0;
     this.vx = 0;
     this.setPosX(x);
@@ -20,15 +20,11 @@ public class Detective extends GameUnit {
   }
 
   public void update() {
-    if (Math.abs(vx*vy) == 25) {
-      vy/=1.41;
-      vx/=1.41;
-    }
     if ((this.getPosY() >= 0 || vy >= 0) && (this.getPosY() <= 720 - imgId.getHeight() || vy <= 0)) {
-      this.setPosY(this.getPosY() + vy);
+      this.setPosY(this.getPosY() + (Math.abs(vx*vy) > this.getSpeed() ? vy/1.41 : vy));
     }
     if ((this.getPosX() >= 0 || vx >= 0) && (this.getPosX() <= 1010 - imgId.getWidth() || vx <= 0)) {
-      this.setPosX(this.getPosX() + vx);
+      this.setPosX(this.getPosX() + (Math.abs(vx*vy) > this.getSpeed() ? vx/1.41 : vx));
     }
     this.getSkill().updateCD();
   }

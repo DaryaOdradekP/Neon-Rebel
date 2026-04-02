@@ -1,10 +1,12 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
 
+import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
-import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
+import cz.cvut.fel.pjv.impl.unit.ability.ChainLighting;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.DoubleHold;
 import cz.cvut.fel.pjv.impl.unit.units.Detective;
+import cz.cvut.fel.pjv.impl.unit.units.Officer;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
@@ -30,14 +32,20 @@ public class NRApp extends Application{
     Detective detective = new Detective(ImgId.DETECTIVE, 128, 128, 1);
 
     Officer officer = new Officer(ImgId.DETECTIVE, 200, 200, 2);
+    Officer officer2 = new Officer(ImgId.DETECTIVE, 500, 500, 2);
 
-    private final Model model = new Model(level, detective, officer);
+    GameUnit[] enemies = {officer, officer2};
+
+    private final Model model = new Model(level, detective, enemies);
 
     @Override
     public void start(Stage stage) throws Exception {
         Canvas canvas = new Canvas(windowWidth, windowHeight);
         GraphicsContext gc = canvas.getGraphicsContext2D();
-        LevelUnitPositions.addUnit(officer);
+
+        for (GameUnit unit : enemies) {
+            LevelUnitPositions.addUnit(unit);
+        }
         setupDetective(detective);
 
         canvas.addEventHandler(MouseEvent.MOUSE_MOVED, mouseEvent -> {
@@ -75,6 +83,8 @@ public class NRApp extends Application{
                 if (keyEvent.getCode() == KeyCode.E) {
                     officer.setPosX(300);
                     officer.setPosY(300);
+                    officer2.setPosX(450);
+                    officer2.setPosY(450);
                 }
             }
         });
@@ -131,9 +141,10 @@ public class NRApp extends Application{
     }
 
     private void setupDetective(Detective detective) {
-        detective.setAttack(new Attack(detective,10, 600, 10, 10));
+//        detective.setAttack(new Attack(detective,10, 600, 10, 10));
 //        detective.setSkill(new Dash(detective, 200, 50));
         detective.setSkill(new DoubleHold(detective, 180, 600));
+        detective.setAttack(new ChainLighting(detective, 5, 10, 1, 2 , 180));
     }
 
     private void loadImages() {

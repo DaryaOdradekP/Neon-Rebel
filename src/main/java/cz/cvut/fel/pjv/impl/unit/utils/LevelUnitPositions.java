@@ -101,7 +101,10 @@ public class LevelUnitPositions {
         double closestDist = Double.POSITIVE_INFINITY;
 
         for (GameUnit unit : units) {
+            System.out.println(unit.isAlly());
+            System.out.println(Alignment);
             if (unitDistance(unit, gameUnit) < closestDist  && unit != gameUnit && unit.isAlly() == Alignment) {
+                System.out.println("Chain");
                 closestDist = unitDistance(unit, gameUnit);
                 closest = unit;
             }
