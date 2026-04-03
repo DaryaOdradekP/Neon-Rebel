@@ -113,6 +113,7 @@ public class LevelUnitPositions {
     }
 
     public static GameUnit findClosestToFromList(GameUnit gameUnit, GameUnit[] unitList) {
+        if (unitList.length == 0) return null;
         GameUnit closest = unitList[0];
         double closestDist = unitDistance(gameUnit, closest);
 
@@ -181,11 +182,9 @@ public class LevelUnitPositions {
     }
 
     public static boolean dirCond(GameUnit gameUnit, GameUnit target) {
-        System.out.println(angleToCursor(gameUnit));
-        System.out.println(angleBetweenUnits(gameUnit, target));
+        double angle = Math.abs((angleToCursor(gameUnit) - angleBetweenUnits(gameUnit, target)));
 
-        return Math.abs((angleToCursor(gameUnit) - angleBetweenUnits(gameUnit, target))) % (Math.PI * 2) <= Math.PI/2;
-
+        return angle <= Math.PI || Math.PI * 2 - angle <= Math.PI;
     }
 
     public static double twoPointDist(double x1, double y1, double x2, double y2) {

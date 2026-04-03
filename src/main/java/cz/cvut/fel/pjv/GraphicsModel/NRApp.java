@@ -4,6 +4,7 @@ package cz.cvut.fel.pjv.GraphicsModel;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.ChainLighting;
+import cz.cvut.fel.pjv.impl.unit.ability.FireBall;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.DoubleHold;
 import cz.cvut.fel.pjv.impl.unit.units.Detective;
 import cz.cvut.fel.pjv.impl.unit.units.Officer;
@@ -144,7 +145,8 @@ public class NRApp extends Application{
 //        detective.setAttack(new Attack(detective,10, 600, 10, 10));
 //        detective.setSkill(new Dash(detective, 200, 50));
         detective.setSkill(new DoubleHold(detective, 180, 600));
-        detective.setAttack(new ChainLighting(detective, 5, 10, 1, 2 , 180));
+        detective.setAttack(new FireBall(detective, 5, 500, 50, 60, 300, 0));
+//        detective.setAttack(new ChainLighting(detective, 5, 10, 1, 2 , 180));
     }
 
     private void loadImages() {

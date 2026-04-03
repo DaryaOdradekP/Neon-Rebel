@@ -15,10 +15,14 @@ public class FireBall extends Attack {
     public void onAttack() {
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
         GameUnit hurtUnit = LevelUnitPositions.findClosestToFromList(user, unitsHurt);
-        hurtUnit.incrementHealthBy(damage);
+        if (hurtUnit == null) return;
+
         GameUnit[] unitsHutBlast = LevelUnitPositions.findUnitsInRadius(user.getPosX(), user.getPosY(), this.radius);
         for (GameUnit unit : unitsHutBlast) {
             unit.incrementHealthBy(radiusDamage);
+            unit.onHit();
         }
+        hurtUnit.incrementHealthBy(damage);
+        hurtUnit.onHit();
     }
 }
