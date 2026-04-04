@@ -19,6 +19,7 @@ public abstract class GameUnit{
     private Skill skill;
     private final UnitHitBox hitBox;
     public double direction;
+    private Attack reactiveShieldAttack;
 
     private boolean doubleHold = false;
     private boolean reactiveShield = false;
@@ -105,7 +106,7 @@ public abstract class GameUnit{
         return direction;
     }
 
-    public void setDirection(int direction) {
+    public void setDirection(double direction) {
         this.direction = direction;
     }
 
@@ -143,6 +144,30 @@ public abstract class GameUnit{
 
     public int getSpeed() {
         return speed;
+    }
+
+    public void setReactiveShieldAttack(Attack reactiveShieldAttack) {
+        this.reactiveShieldAttack = reactiveShieldAttack;
+    }
+
+    public Attack getReactiveShieldAttack() {
+        return reactiveShieldAttack;
+    }
+
+    public double getVx() {
+        return vx;
+    }
+
+    public void setVx(double vx) {
+        this.vx = vx;
+    }
+
+    public double getVy() {
+        return vy;
+    }
+
+    public void setVy(double vy) {
+        this.vy = vy;
     }
 
     public abstract void update();

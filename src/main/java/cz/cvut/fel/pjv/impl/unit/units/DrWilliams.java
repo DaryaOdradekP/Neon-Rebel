@@ -19,33 +19,15 @@ public class DrWilliams extends GameUnit {
   }
 
   public void update() {
-    if (Math.abs(vx*vy) == 25) {
-      vy/=1.41;
-      vx/=1.41;
-    }
     if ((this.getPosY() >= 0 || vy >= 0) && (this.getPosY() <= 720 - imgId.getHeight() || vy <= 0)) {
-      this.setPosY(this.getPosY() + vy);
+      this.setPosY(this.getPosY() + (Math.abs(vx*vy) > this.getSpeed() ? vy/1.41 : vy));
     }
     if ((this.getPosX() >= 0 || vx >= 0) && (this.getPosX() <= 1010 - imgId.getWidth() || vx <= 0)) {
-      this.setPosX(this.getPosX() + vx);
+      this.setPosX(this.getPosX() + (Math.abs(vx*vy) > this.getSpeed() ? vx/1.41 : vx));
     }
     this.getSkill().updateCD();
-  }
-
-  public double getVy() {
-    return vy;
-  }
-
-  public void setVy(double vy) {
-    this.vy = vy;
-  }
-
-  public double getVx() {
-    return vx;
-  }
-
-  public void setVx(double vx) {
-    this.vx = vx;
+    this.getAttack().updateCD();
+    this.getReactiveShieldAttack().updateCD();
   }
 
   @Override
@@ -61,6 +43,7 @@ public class DrWilliams extends GameUnit {
   @Override
   public void onHit() {
     this.setPosX(this.getPosX() - 50);
+    this.getReactiveShieldAttack().onAttack();
   }
 
 }

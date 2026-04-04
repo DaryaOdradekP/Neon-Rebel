@@ -12,7 +12,8 @@ public class ChainLighting extends Attack {
 
     @Override
     public void onAttack() {
-
+        if (CDTimer > 0) return;
+        else CDTimer = CD;
         GameUnit target = LevelUnitPositions.findClosetAlignmentUnit(user, !user.isAlly());
         target.incrementHealthBy(damage);
         target.onHit();
@@ -21,7 +22,6 @@ public class ChainLighting extends Attack {
             target = LevelUnitPositions.findClosetAlignmentUnit(target, !user.isAlly());
             target.incrementHealthBy(damage);
             target.onHit();
-
         }
     }
 }

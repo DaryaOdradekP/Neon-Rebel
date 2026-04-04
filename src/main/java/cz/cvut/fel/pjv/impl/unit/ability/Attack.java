@@ -6,6 +6,7 @@ import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 public class   Attack {
     protected final int damage, reach, width, CD;
     protected final GameUnit user;
+    protected int CDTimer = 0;
 
     public Attack(GameUnit user, int damage, int reach, int width, int cd) {
         this.user = user;
@@ -28,6 +29,8 @@ public class   Attack {
     }
 
     public void onAttack() {
+        if (CDTimer > 0) return;
+        else CDTimer = CD;
         System.out.println("launch");
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
         for (GameUnit gameUnit : unitsHurt) {
@@ -40,7 +43,7 @@ public class   Attack {
 //        LevelUnitPositions.updateUnitStatus();
     }
 
-    public int getCD() {
-        return CD;
+    public void updateCD() {
+        if (CDTimer > 0) this.CDTimer--;
     }
 }

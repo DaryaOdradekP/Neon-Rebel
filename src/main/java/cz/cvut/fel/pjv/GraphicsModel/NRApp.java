@@ -8,6 +8,7 @@ import cz.cvut.fel.pjv.impl.unit.ability.FireBall;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.DoubleHold;
 import cz.cvut.fel.pjv.impl.unit.units.Detective;
 import cz.cvut.fel.pjv.impl.unit.units.Officer;
+import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
@@ -46,8 +47,11 @@ public class NRApp extends Application{
 
         for (GameUnit unit : enemies) {
             LevelUnitPositions.addUnit(unit);
+            EnemyAI.addOfficer(unit);
         }
         setupDetective(detective);
+        EnemyAI.addPlayerControlledUnit(detective);
+        LevelUnitPositions.addUnit(detective);
 
         canvas.addEventHandler(MouseEvent.MOUSE_MOVED, mouseEvent -> {
             Cursor.setCursorY(mouseEvent.getY());
@@ -119,6 +123,7 @@ public class NRApp extends Application{
 //                System.out.println("Cursor angle is" + LevelUnitPositions.angleToCursor(detective));
                 // Model - update
                 model.update();
+
                 // View - draw
                 render(gc);
             }
@@ -142,10 +147,10 @@ public class NRApp extends Application{
     }
 
     private void setupDetective(Detective detective) {
-//        detective.setAttack(new Attack(detective,10, 600, 10, 10));
+        detective.setAttack(new Attack(detective,10, 600, 10, 10));
 //        detective.setSkill(new Dash(detective, 200, 50));
         detective.setSkill(new DoubleHold(detective, 180, 600));
-        detective.setAttack(new FireBall(detective, 5, 500, 50, 60, 300, 0));
+//        detective.setAttack(new FireBall(detective, 5, 500, 50, 60, 300, 0));
 //        detective.setAttack(new ChainLighting(detective, 5, 10, 1, 2 , 180));
     }
 

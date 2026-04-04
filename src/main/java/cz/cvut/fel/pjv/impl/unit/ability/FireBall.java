@@ -13,16 +13,19 @@ public class FireBall extends Attack {
 
     @Override
     public void onAttack() {
+        if (CDTimer > 0) return;
+        else CDTimer = CD;
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
         GameUnit hurtUnit = LevelUnitPositions.findClosestToFromList(user, unitsHurt);
         if (hurtUnit == null) return;
 
-        GameUnit[] unitsHutBlast = LevelUnitPositions.findUnitsInRadius(user.getPosX(), user.getPosY(), this.radius);
+        GameUnit[] unitsHutBlast = LevelUnitPositions.findUnitsInRadius(hurtUnit.getPosX(), hurtUnit.getPosY(), this.radius);
         for (GameUnit unit : unitsHutBlast) {
+            if (unit.isAlly() == user.isAlly()) continue;
             unit.incrementHealthBy(radiusDamage);
             unit.onHit();
         }
-        hurtUnit.incrementHealthBy(damage);
+        if (hurtUnit.isAlly() != user.isAlly()) hurtUnit.incrementHealthBy(damage);
         hurtUnit.onHit();
     }
 }

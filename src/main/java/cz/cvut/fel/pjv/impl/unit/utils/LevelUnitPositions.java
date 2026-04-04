@@ -48,10 +48,10 @@ public class LevelUnitPositions {
         return retVal.toArray(new GameUnit[0]);
     }
 
-    // я накидал, но хз или будет работать.
     private static boolean calculateInteraction(GameUnit target, GameUnit gameUnit) {
         double hitBoxDist = Math.abs((target.getPosY() + target.getHitBox().getyOffset()
-                - calculateProj(gameUnit, target.getPosX() + target.getHitBox().getxOffset())) * Math.cos(gameUnit.direction));
+                - calculateProj(gameUnit, target.getPosX() + target.getHitBox().getxOffset()))
+                * Math.cos(gameUnit.direction));
 
     /* three conditions:
         1. distance between the attack line and the unit is less or equal to
@@ -103,7 +103,10 @@ public class LevelUnitPositions {
         for (GameUnit unit : units) {
             System.out.println(unit.isAlly());
             System.out.println(Alignment);
-            if (unitDistance(unit, gameUnit) < closestDist  && unit != gameUnit && unit.isAlly() == Alignment) {
+            if (unitDistance(unit, gameUnit) < closestDist
+                && unit != gameUnit
+                && unit.isAlly() == Alignment)
+            {
                 System.out.println("Chain");
                 closestDist = unitDistance(unit, gameUnit);
                 closest = unit;
@@ -160,6 +163,9 @@ public class LevelUnitPositions {
                 + Math.pow(Cursor.getCursorY() - (gameUnit.getPosY() + gameUnit.getHitBox().getxOffset()), 2));
     }
 
+    // The calculated angle is a counterclockwise angle between the horizontal axis and a line connecting 2 units.
+    // Angle is calculated using cos theorem, where A, B, C are lengths of triangle's sides. The seeked angle is between A and B.
+    // Then is multiplied by 1 or -1 to account on enemy being above or below the unit.
     public static double angleBetweenUnits(GameUnit unit1, GameUnit unit2) {
         int mult = unit1.getPosY() <= unit2.getPosY() ? 1 : -1;
         double A = unitDistance(unit1, unit2);

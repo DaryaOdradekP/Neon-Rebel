@@ -27,22 +27,10 @@ public class Detective extends GameUnit {
       this.setPosX(this.getPosX() + (Math.abs(vx*vy) > this.getSpeed() ? vx/1.41 : vx));
     }
     this.getSkill().updateCD();
-  }
-
-  public double getVy() {
-    return vy;
-  }
-
-  public void setVy(double vy) {
-    this.vy = vy;
-  }
-
-  public double getVx() {
-    return vx;
-  }
-
-  public void setVx(double vx) {
-    this.vx = vx;
+    this.getAttack().updateCD();
+    if (this.getReactiveShieldAttack() != null) {
+      this.getReactiveShieldAttack().updateCD();
+    }
   }
 
   @Override
@@ -61,6 +49,9 @@ public class Detective extends GameUnit {
   @Override
   public void onHit() {
     this.setPosX(this.getPosX() - 50);
+    if (isReactiveShield()) {
+      this.getReactiveShieldAttack().onAttack();
+    }
   }
 
   public boolean isDoubleHold() {
