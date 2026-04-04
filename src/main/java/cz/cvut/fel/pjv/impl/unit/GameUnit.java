@@ -5,6 +5,10 @@ import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 
+import cz.cvut.fel.pjv.impl.items.Item;
+import java.util.ArrayList;
+import java.util.List;
+
 public abstract class GameUnit{
     protected double posX, posY;
 //    protected final ImgId imgId;
@@ -21,6 +25,8 @@ public abstract class GameUnit{
     private final UnitHitBox hitBox;
     public double direction;
 
+    private final List<Item> inventory = new ArrayList<>();
+
     public GameUnit(boolean ally, int id, int health, int maxHealth, int concentrationPoints, int speed, int reach, int coins, Attack attack, Skill skill, UnitHitBox hitBox) {
 //        this.imgId = imgId;
         this.ally = ally;
@@ -34,6 +40,14 @@ public abstract class GameUnit{
         this.attack = attack;
         this.skill = skill;
         this.hitBox = hitBox;
+    }
+
+    public List<Item> getInventory() {
+        return new ArrayList<>(inventory);
+    }
+
+    public void addItemToInventory(Item item) {
+        inventory.add(item);
     }
 
     public int getHealth() {

@@ -4,5 +4,6 @@ public enum InteractionResult {
     SUCCESS,
     NOT_ENOUGH_COINS,
     TOO_FAR,
-    NO_ITEMS
+    NO_ITEMS,
+    INVALID_INDEX
 }
