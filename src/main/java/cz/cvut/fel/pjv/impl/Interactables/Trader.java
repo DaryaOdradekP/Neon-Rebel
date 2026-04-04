@@ -7,7 +7,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-// При создании торговец получает 3?? случайных предмета из общего списка. Позже расширится
+// Trader is an interactable object that offers 3 random items for sale.
+// The unit can interact with the trader if it is close enough.
+// Item purchase is handled separately by item index.
 public class Trader extends GameItem implements Interactable {
 
     private static final double INTERACTION_DISTANCE = 60.0;
@@ -56,24 +58,46 @@ public class Trader extends GameItem implements Interactable {
     }
 
     @Override
-    public boolean onInteraction(GameUnit gameUnit) {
+    public InteractionResult onInteraction(GameUnit gameUnit) {
+        // Checks if the unit is close enough to interact with the trader
+        // Does NOT perform a purchase, only validates interaction availability
         if (!canInteractWith(gameUnit)) {
-            return false;
+            return InteractionResult.TOO_FAR;
+        }
+
+        // If trader has no items left, interaction is possible but pointless
+        if (itemsForSale.isEmpty()) {
+            return InteractionResult.NO_ITEMS;
+        }
+
+        // Interaction is valid, UI/shop can be opened
+        return InteractionResult.SUCCESS;
+    }
+
+    public InteractionResult buyItem(GameUnit gameUnit, int index) {
+        // Handles actual purchase of an item by index
+
+        if (!canInteractWith(gameUnit)) {
+            return InteractionResult.TOO_FAR;
         }
 
         if (itemsForSale.isEmpty()) {
-            return false;
+            return InteractionResult.NO_ITEMS;
         }
 
-        TraderItem itemToBuy = itemsForSale.get(0);
+        if (index < 0 || index >= itemsForSale.size()) {
+            return InteractionResult.NO_ITEMS;
+        }
+
+        TraderItem itemToBuy = itemsForSale.get(index);
 
         if (!gameUnit.hasEnoughCoins(itemToBuy.getPrice())) {
-            return false;
+            return InteractionResult.NOT_ENOUGH_COINS;
         }
 
         gameUnit.spendCoins(itemToBuy.getPrice());
-        itemsForSale.remove(0);
+        itemsForSale.remove(index);
 
-        return true;
+        return InteractionResult.SUCCESS;
     }
 }

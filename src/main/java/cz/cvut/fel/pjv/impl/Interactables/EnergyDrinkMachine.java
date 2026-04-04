@@ -33,20 +33,19 @@ public class EnergyDrinkMachine extends GameItem implements Interactable{
     }
 
     @Override
-    public boolean onInteraction(GameUnit gameUnit) {
+    public InteractionResult onInteraction(GameUnit gameUnit) {
         if (!canInteractWith(gameUnit)) {
-            return false;
+            return InteractionResult.TOO_FAR;
         }
 
         if (!gameUnit.hasEnoughCoins(PRICE)) {
-            return false;
+            return InteractionResult.NOT_ENOUGH_COINS;
         }
 
         gameUnit.spendCoins(PRICE);
-        // сначала увеличиваем макс здоровье чтобы не упереться в потолок
         gameUnit.increaseMaxHealth(MAX_HEALTH_BONUS);
         gameUnit.heal(HEAL_AMOUNT);
 
-        return true;
+        return InteractionResult.SUCCESS;
     }
 }

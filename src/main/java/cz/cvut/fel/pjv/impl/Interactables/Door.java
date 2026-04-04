@@ -3,8 +3,8 @@ package cz.cvut.fel.pjv.impl.Interactables;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
-// Door это объект, который проверяет рядом ли юнит и при взаимодействии возвращает тру
-// когда появится загрузка уровней и переходы между комнатами это тру будет обозначать, что дверь активирована
+// Door is an interactable object that allows a unit to move to another room.
+// For now, it only checks whether the unit is close enough to interact with it.
 
 public class Door extends GameItem implements Interactable {
 
@@ -31,7 +31,11 @@ public class Door extends GameItem implements Interactable {
     }
 
     @Override
-    public boolean onInteraction(GameUnit gameUnit) {
-        return canInteractWith(gameUnit);
+    public InteractionResult onInteraction(GameUnit gameUnit) {
+        if (!canInteractWith(gameUnit)) {
+            return InteractionResult.TOO_FAR;
+        }
+
+        return InteractionResult.SUCCESS;
     }
 }
