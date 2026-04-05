@@ -1,17 +1,28 @@
 package cz.cvut.fel.pjv.impl;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    static void main() {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        IO.println(String.format("Hello and welcome!"));
+import cz.cvut.fel.pjv.impl.items.Item;
+import cz.cvut.fel.pjv.impl.unit.TestUnit;
+import cz.cvut.fel.pjv.impl.Interactables.Trader;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
+public class Main {
+    public static void main(String[] args) {
+        Trader trader = new Trader(50, 50, 100, 100, "trader.png");
+
+        TestUnit buyer = new TestUnit(true, 1, 10, 10, 5, 5, 5, 20, null, null, null);
+        buyer.setPosX(110);
+        buyer.setPosY(110);
+
+        System.out.println("Trader items before purchase:");
+        for (int i = 0; i < trader.getItemsForSale().size(); i++) {
+            Item item = trader.getItemsForSale().get(i);
+            System.out.println(i + ": " + item.getCodeName() + " - " + item.getPrice());
+        }
+
+        System.out.println("Buy item result: " + trader.buyItem(buyer, 1));
+
+        System.out.println("Buyer inventory:");
+        for (Item item : buyer.getInventory()) {
+            System.out.println(item.getCodeName());
         }
     }
 }

@@ -5,30 +5,38 @@ import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 
+import cz.cvut.fel.pjv.impl.items.Item;
+import java.util.ArrayList;
+import java.util.List;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public abstract class GameUnit{
     protected double posX, posY;
-    public final ImgId imgId;
+    protected final ImgId imgId;
     protected double vx, vy;
 
     private final boolean ally;
     private final int id;
     private int health, concentrationPoints, cpRegen;
+    private int maxHealth;
     private int speed, reach;
     private int coins;
     private Attack attack;
     private Skill skill;
     private final UnitHitBox hitBox;
     public double direction;
-    private Attack reactiveShieldAttack;
 
     private boolean doubleHold = false;
     private boolean reactiveShield = false;
 
-    public GameUnit(ImgId imgId, boolean ally, int health, int concentrationPoints, int speed, int reach, UnitHitBox hitBox, int id) {
+    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth, int concentrationPoints, int speed, int reach, UnitHitBox hitBox, int id) {
         this.imgId = imgId;
         this.ally = ally;
         this.id = id;
         this.health = health;
+        this.maxHealth = maxHealth;
         this.concentrationPoints = concentrationPoints;
         this.speed = speed;
         this.reach = reach;
@@ -36,8 +44,46 @@ public abstract class GameUnit{
         this.hitBox = hitBox;
     }
 
+    public List<Item> getInventory() {
+        return new ArrayList<>(inventory);
+    }
+
+    public void addItemToInventory(Item item) {
+        inventory.add(item);
+    }
+
     public int getHealth() {
         return health;
+    }
+
+    public int getCoins() {
+        return coins;
+    }
+
+    public int getMaxHealth() {
+        return maxHealth;
+    }
+
+    public boolean hasEnoughCoins(int amount) {
+        return coins >= amount;
+    }
+
+    public void spendCoins(int amount) {
+        if (amount > 0 && coins >= amount) {
+            coins -= amount;
+        }
+    }
+
+    public void heal(int amount) {
+        if (amount > 0) {
+            health = Math.min(health + amount, maxHealth);
+        }
+    }
+
+    public void increaseMaxHealth(int amount) {
+        if (amount > 0) {
+            maxHealth += amount;
+        }
     }
 
     public void incrementHealthBy(int increment) {
@@ -101,6 +147,7 @@ public abstract class GameUnit{
     public void incrementY(double Y) {
         this.posY += Y;
     }
+
 
     public double getDirection() {
         return direction;

@@ -3,18 +3,39 @@ package cz.cvut.fel.pjv.impl.Interactables;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
+// Door is an interactable object that allows a unit to move to another room.
+// For now, it only checks whether the unit is close enough to interact with it.
+
 public class Door extends GameItem implements Interactable {
+
+    private static final double INTERACTION_DISTANCE = 60.0;
+
     public Door(int width, int height, int posY, int posX, String imgFolder) {
         super(width, height, posY, posX, imgFolder);
     }
 
     @Override
     public boolean canInteractWith(GameUnit gameUnit) {
-        return false;
+        double unitX = gameUnit.getPosX();
+        double unitY = gameUnit.getPosY();
+
+        // позиция это угол, а корректнее будет считать от центра
+        double doorCenterX = this.posX + getWidth() / 2.0;
+        double doorCenterY = this.posY + getHeight() / 2.0;
+
+        double dx = unitX - doorCenterX;
+        double dy = unitY - doorCenterY;
+
+        double distance = Math.sqrt(dx * dx + dy * dy);
+        return distance <= INTERACTION_DISTANCE;
     }
 
     @Override
-    public boolean onIntercation(GameUnit gameUnit) {
-        return false;
+    public InteractionResult onInteraction(GameUnit gameUnit) {
+        if (!canInteractWith(gameUnit)) {
+            return InteractionResult.TOO_FAR;
+        }
+
+        return InteractionResult.SUCCESS;
     }
 }

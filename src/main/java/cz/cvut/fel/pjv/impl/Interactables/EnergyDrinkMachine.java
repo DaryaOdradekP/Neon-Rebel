@@ -3,18 +3,59 @@ package cz.cvut.fel.pjv.impl.Interactables;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
-public class EnergyDrinkMachine extends GameItem implements Interactable{
+public class EnergyDrinkMachine extends GameItem implements Interactable {
+
+    private static final double INTERACTION_DISTANCE = 60.0;
+    private static final int PRICE = 5;
+    private static final int HEAL_AMOUNT = 4;
+    private static final int MAX_HEALTH_BONUS = 1;
+
     public EnergyDrinkMachine(int width, int height, int posY, int posX, String imgFolder) {
         super(width, height, posY, posX, imgFolder);
     }
 
     @Override
     public boolean canInteractWith(GameUnit gameUnit) {
-        return false;
+        double unitX = gameUnit.getPosX();
+        double unitY = gameUnit.getPosY();
+
+        double centerX = this.posX + getWidth() / 2.0;
+        double centerY = this.posY + getHeight() / 2.0;
+
+        double dx = unitX - centerX;
+        double dy = unitY - centerY;
+
+        double distance = Math.sqrt(dx * dx + dy * dy);
+        return distance <= INTERACTION_DISTANCE;
     }
 
     @Override
-    public boolean onIntercation(GameUnit gameUnit) {
-        return false;
+    public InteractionResult onInteraction(GameUnit gameUnit) {
+        return getInteractionAvailability(gameUnit);
+    }
+
+    public InteractionResult use(GameUnit gameUnit) {
+        InteractionResult result = getInteractionAvailability(gameUnit);
+        if (result != InteractionResult.SUCCESS) {
+            return result;
+        }
+
+        gameUnit.spendCoins(PRICE);
+        gameUnit.increaseMaxHealth(MAX_HEALTH_BONUS);
+        gameUnit.heal(HEAL_AMOUNT);
+
+        return InteractionResult.SUCCESS;
+    }
+
+    private InteractionResult getInteractionAvailability(GameUnit gameUnit) {
+        if (!canInteractWith(gameUnit)) {
+            return InteractionResult.TOO_FAR;
+        }
+
+        if (!gameUnit.hasEnoughCoins(PRICE)) {
+            return InteractionResult.NOT_ENOUGH_COINS;
+        }
+
+        return InteractionResult.SUCCESS;
     }
 }
