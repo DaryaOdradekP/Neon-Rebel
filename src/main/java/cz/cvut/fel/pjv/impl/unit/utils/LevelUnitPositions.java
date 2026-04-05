@@ -67,8 +67,7 @@ public class LevelUnitPositions {
         boolean dirCond = dirCond(gameUnit, target);
 
         System.out.printf("Attack log: hitBoxCond %b reachCond %b dirCond %b%n", hitBoxCond, reachCond, dirCond);
-        System.out.printf("UDist: %f HDist: %f%n", unitDistance(gameUnit, target), hitBoxDist);
-        System.out.printf("Reach: %d Dist %f%n", gameUnit.getAttack().getReach(), Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2)));
+        System.out.printf("unit Id: %d, targetId: %d; direction: %f%n", gameUnit.getId(), target.getId(),gameUnit.getDirection());
         return  hitBoxCond && reachCond && dirCond;
 
     }
@@ -107,7 +106,6 @@ public class LevelUnitPositions {
                 && unit != gameUnit
                 && unit.isAlly() == Alignment)
             {
-                System.out.println("Chain");
                 closestDist = unitDistance(unit, gameUnit);
                 closest = unit;
             }

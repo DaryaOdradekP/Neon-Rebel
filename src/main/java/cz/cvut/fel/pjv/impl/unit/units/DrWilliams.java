@@ -11,7 +11,7 @@ public class DrWilliams extends GameUnit {
   private boolean reactiveShield = false;
 
   public DrWilliams(ImgId imgId, double x, double y, int id) {
-    super(imgId, true, 1, 1, 1, 1, new UnitHitBox(30, 64, 64), id);
+    super(imgId, true, 1, 1, 1, 1, 1, new UnitHitBox(30, 64, 64), id);
     this.vy = 0;
     this.vx = 0;
     this.setPosX(x);

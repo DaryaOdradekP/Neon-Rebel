@@ -12,7 +12,7 @@ public class Detective extends GameUnit {
   private boolean reactiveShield = false;
 
   public Detective(ImgId imgId, double x, double y, int id) {
-    super(imgId, true,  1, 1, 5, 1,  new UnitHitBox(30, 64, 64), id);
+    super(imgId, true,  1, 1, 5, 1,  1, new UnitHitBox(30, 64, 64), id);
     this.vy = 0;
     this.vx = 0;
     this.setPosX(x);

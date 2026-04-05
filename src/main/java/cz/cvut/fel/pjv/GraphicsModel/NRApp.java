@@ -34,7 +34,7 @@ public class NRApp extends Application{
     Detective detective = new Detective(ImgId.DETECTIVE, 128, 128, 1);
 
     Officer officer = new Officer(ImgId.DETECTIVE, 200, 200, 2);
-    Officer officer2 = new Officer(ImgId.DETECTIVE, 500, 500, 2);
+    Officer officer2 = new Officer(ImgId.DETECTIVE, 500, 500, 3);
 
     GameUnit[] enemies = {officer, officer2};
 

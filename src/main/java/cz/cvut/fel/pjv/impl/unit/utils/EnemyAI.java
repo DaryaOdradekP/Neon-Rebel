@@ -8,7 +8,7 @@ import java.util.List;
 
 public class EnemyAI {
     private static final List<GameUnit> controlledOfficer= new LinkedList<>();
-    private static final List<GameUnit> controlledSecurity= new LinkedList<>();
+    private static final List<GameUnit> controlledSecurity = new LinkedList<>();
     private static final List<GameUnit> controlledChief= new LinkedList<>();
     private static final List<GameUnit> controlledBoss= new LinkedList<>();
     private static final List<GameUnit> playerControlledUnits = new LinkedList<>();
@@ -85,7 +85,6 @@ public class EnemyAI {
             unit.setDirection(angleToClosest);
 
             if(unit.getAttack() != null) {
-                System.out.println("atta");
                 unit.onAttack();
             }
         }
@@ -97,6 +96,15 @@ public class EnemyAI {
             unit.setVx(unit.getSpeed() * dir);
         }
     }
+
+    public static void moveToPlayerControlledUnit(GameUnit[] units){
+
+    }
+
+    public static void moveToEdgeOfAttack(GameUnit[] units){
+
+    }
+
 
     public static void update() {
         timer++;

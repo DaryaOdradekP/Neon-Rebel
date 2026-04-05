@@ -33,10 +33,11 @@ public class   Attack {
         else CDTimer = CD;
         System.out.println("launch");
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
-        for (GameUnit gameUnit : unitsHurt) {
-            if (gameUnit.isAlly() != user.isAlly()) {
-                gameUnit.incrementHealthBy(damage);
-                gameUnit.onHit();
+        for (GameUnit target : unitsHurt) {
+            System.out.println(target.isAlly());
+            if (target.isAlly() != user.isAlly()) {
+                target.incrementHealthBy(damage);
+                target.onHit();
             }
         }
         if (unitsHurt.length != 0) System.out.println("hit!");

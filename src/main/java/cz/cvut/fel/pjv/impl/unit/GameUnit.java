@@ -14,7 +14,7 @@ import java.util.List;
 
 public abstract class GameUnit{
     protected double posX, posY;
-    protected final ImgId imgId;
+    public final ImgId imgId;
     protected double vx, vy;
 
     private final boolean ally;
@@ -25,11 +25,14 @@ public abstract class GameUnit{
     private int coins;
     private Attack attack;
     private Skill skill;
+    private Attack reactiveShieldAttack;
     private final UnitHitBox hitBox;
     public double direction;
 
     private boolean doubleHold = false;
     private boolean reactiveShield = false;
+
+    private final List<Item> inventory = new ArrayList<>();
 
     public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth, int concentrationPoints, int speed, int reach, UnitHitBox hitBox, int id) {
         this.imgId = imgId;
