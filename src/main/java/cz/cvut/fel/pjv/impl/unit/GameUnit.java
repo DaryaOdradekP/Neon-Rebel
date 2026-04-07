@@ -7,9 +7,6 @@ import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.items.Inventory;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public abstract class GameUnit {
 
     // Position and movement
