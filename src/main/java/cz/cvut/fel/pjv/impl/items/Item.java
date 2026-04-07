@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.impl.items;
 
 public class Item {
+
     private final ItemType type;
     private final int price;
 
@@ -13,11 +14,11 @@ public class Item {
         return type;
     }
 
-    public int getPrice() {
-        return price;
-    }
-
     public String getCodeName() {
         return type.getCodeName();
+    }
+
+    public int getPrice() {
+        return price;
     }
 }

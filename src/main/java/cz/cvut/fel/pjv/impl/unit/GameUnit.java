@@ -1,40 +1,54 @@
 package cz.cvut.fel.pjv.impl.unit;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
-import cz.cvut.fel.pjv.impl.GameItem;
+import cz.cvut.fel.pjv.impl.items.Item;
+import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
-
-import cz.cvut.fel.pjv.impl.items.Item;
-import java.util.ArrayList;
-import java.util.List;
+import cz.cvut.fel.pjv.impl.items.Inventory;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class GameUnit{
+public abstract class GameUnit {
+
+    // Position and movement
     protected double posX, posY;
-    public final ImgId imgId;
     protected double vx, vy;
+    public double direction;
 
+    // Visuals
+    public final ImgId imgId;
+
+    // Identity
     private final boolean ally;
     private final int id;
-    private int health, concentrationPoints, cpRegen;
+
+    // Stats
+    private int health;
+    private int concentrationPoints;
+    private int cpRegen;
     private int maxHealth;
-    private int speed, reach;
+    private int speed;
+    private int reach;
     private int coins;
+
+    // Combat and abilities
     private Attack attack;
     private Skill skill;
     private Attack reactiveShieldAttack;
     private final UnitHitBox hitBox;
-    public double direction;
 
+    // States
     private boolean doubleHold = false;
     private boolean reactiveShield = false;
 
-    private final List<Item> inventory = new ArrayList<>();
+    // Inventory
+    private final Inventory inventory = new Inventory();
 
-    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth, int concentrationPoints, int speed, int reach, UnitHitBox hitBox, int id) {
+    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
+                    int concentrationPoints, int speed, int reach,
+                    UnitHitBox hitBox, int id) {
         this.imgId = imgId;
         this.ally = ally;
         this.id = id;
@@ -43,17 +57,29 @@ public abstract class GameUnit{
         this.concentrationPoints = concentrationPoints;
         this.speed = speed;
         this.reach = reach;
-        this.coins = coins;
+        this.coins = 0;
         this.hitBox = hitBox;
     }
 
-    public List<Item> getInventory() {
-        return new ArrayList<>(inventory);
+    // Inventory
+
+    public Inventory getInventory() {
+        return inventory;
     }
 
     public void addItemToInventory(Item item) {
-        inventory.add(item);
+        inventory.addItem(item);
     }
+
+    public boolean hasItem(ItemType itemType) {
+        return inventory.hasItem(itemType);
+    }
+
+    public int countItem(ItemType itemType) {
+        return inventory.countItem(itemType);
+    }
+
+    // Health, mana, coins
 
     public int getHealth() {
         return health;
@@ -97,6 +123,16 @@ public abstract class GameUnit{
         this.concentrationPoints -= increment;
     }
 
+    public int getConcentrationPoints() {
+        return concentrationPoints;
+    }
+
+    public void setConcentrationPoints(int concentrationPoints) {
+        this.concentrationPoints = concentrationPoints;
+    }
+
+    // Combat
+
     public int getAttackDamage() {
         return attack.getDamage();
     }
@@ -121,11 +157,25 @@ public abstract class GameUnit{
         return skill;
     }
 
+    public void setReactiveShieldAttack(Attack reactiveShieldAttack) {
+        this.reactiveShieldAttack = reactiveShieldAttack;
+    }
+
+    public Attack getReactiveShieldAttack() {
+        return reactiveShieldAttack;
+    }
+
+    // Abstract actions
+
     public abstract void onAttack();
 
     public abstract void onSkill();
 
     public abstract void onHit();
+
+    public abstract void update();
+
+    // Position
 
     public double getPosX() {
         return posX;
@@ -151,57 +201,12 @@ public abstract class GameUnit{
         this.posY += Y;
     }
 
-
     public double getDirection() {
         return direction;
     }
 
     public void setDirection(double direction) {
         this.direction = direction;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public boolean isAlly() {
-        return ally;
-    }
-
-    public int getConcentrationPoints() {
-        return concentrationPoints;
-    }
-
-    public void setConcentrationPoints(int concentrationPoints) {
-        this.concentrationPoints = concentrationPoints;
-    }
-
-    public boolean isDoubleHold() {
-        return doubleHold;
-    }
-
-    public void setDoubleHold(boolean doubleHold) {
-        this.doubleHold = doubleHold;
-    }
-
-    public boolean isReactiveShield() {
-        return reactiveShield;
-    }
-
-    public void setReactiveShield(boolean reactiveShield) {
-        this.reactiveShield = reactiveShield;
-    }
-
-    public int getSpeed() {
-        return speed;
-    }
-
-    public void setReactiveShieldAttack(Attack reactiveShieldAttack) {
-        this.reactiveShieldAttack = reactiveShieldAttack;
-    }
-
-    public Attack getReactiveShieldAttack() {
-        return reactiveShieldAttack;
     }
 
     public double getVx() {
@@ -220,5 +225,35 @@ public abstract class GameUnit{
         this.vy = vy;
     }
 
-    public abstract void update();
+    // State flags
+
+    public boolean isDoubleHold() {
+        return doubleHold;
+    }
+
+    public void setDoubleHold(boolean doubleHold) {
+        this.doubleHold = doubleHold;
+    }
+
+    public boolean isReactiveShield() {
+        return reactiveShield;
+    }
+
+    public void setReactiveShield(boolean reactiveShield) {
+        this.reactiveShield = reactiveShield;
+    }
+
+    // Basic getters
+
+    public int getId() {
+        return id;
+    }
+
+    public boolean isAlly() {
+        return ally;
+    }
+
+    public int getSpeed() {
+        return speed;
+    }
 }
