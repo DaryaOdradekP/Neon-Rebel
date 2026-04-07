@@ -36,6 +36,8 @@ public abstract class GameUnit {
     private Attack reactiveShieldAttack;
     private final UnitHitBox hitBox;
 
+    private int attackCounter = 0;
+
     // States
     private boolean doubleHold = false;
     private boolean reactiveShield = false;
@@ -110,6 +112,10 @@ public abstract class GameUnit {
         if (amount > 0) {
             maxHealth += amount;
         }
+    }
+
+    public void incrementAttackCounter() {
+        attackCounter++;
     }
 
     public void incrementHealthBy(int increment) {
@@ -252,5 +258,9 @@ public abstract class GameUnit {
 
     public int getSpeed() {
         return speed;
+    }
+
+    public int getAttackCounter() {
+        return attackCounter;
     }
 }
