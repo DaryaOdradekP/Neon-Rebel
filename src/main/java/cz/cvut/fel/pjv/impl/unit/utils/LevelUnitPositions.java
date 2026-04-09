@@ -188,7 +188,7 @@ public class LevelUnitPositions {
     public static boolean dirCond(GameUnit gameUnit, GameUnit target) {
         double angle = Math.abs((angleToCursor(gameUnit) - angleBetweenUnits(gameUnit, target)));
 
-        return angle <= Math.PI || Math.PI * 2 - angle <= Math.PI;
+        return angle <= Math.PI/2 || Math.PI * 2 - angle <= Math.PI/2;
     }
 
     public static double twoPointDist(double x1, double y1, double x2, double y2) {

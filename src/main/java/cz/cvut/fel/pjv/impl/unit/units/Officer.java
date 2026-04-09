@@ -15,7 +15,7 @@ public class Officer extends GameUnit {
         this.setPosX(x);
         this.vx = 0;
         this.vy = 0;
-        this.setAttack(new Attack(this, 10, 500, 50, 3600));
+        this.setAttack(new Attack(this, 10, 500, 50, 360));
     }
 
     @Override

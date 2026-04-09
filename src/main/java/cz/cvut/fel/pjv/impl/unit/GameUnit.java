@@ -1,14 +1,10 @@
 package cz.cvut.fel.pjv.impl.unit;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
-import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
-
+import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.items.Item;
-import java.util.ArrayList;
-import java.util.List;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,6 +41,19 @@ public abstract class GameUnit{
         this.reach = reach;
         this.coins = coins;
         this.hitBox = hitBox;
+    }
+
+    public GameUnit(ImgId imgId, Units unitData, int id, boolean ally) {
+        this.imgId = imgId;
+        this.id = id;
+        this.ally = ally;
+        this.health = unitData.getHealth();
+        this.maxHealth = unitData.getMaxHealth();
+        this.concentrationPoints = unitData.getConcentrationPoints();
+        this.speed = unitData.getSpeed();
+        this.reach = unitData.getReach();
+        this.coins = 0;
+        this.hitBox = unitData.getHitBox();
     }
 
     public List<Item> getInventory() {

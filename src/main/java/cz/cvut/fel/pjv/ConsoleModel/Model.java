@@ -10,7 +10,7 @@ import java.util.Scanner;
 
 public class Model {
      public static GameUnit charakter = new GameUnit(ImgId.DETECTIVE, true, 1, 5,
-             5, 5, null, 1 ) {
+             5, 5, 1, null, 1 ) {
 
         @Override
         public void onAttack() {
@@ -77,7 +77,7 @@ public class Model {
     }
 
     public static void add0EnemyToLevel() {
-        GameUnit unit = new GameUnit(ImgId.DETECTIVE, false, ++lastId, 5, 5, 5, null, 1) {
+        GameUnit unit = new GameUnit(ImgId.DETECTIVE, false, ++lastId, 5, 5, 1, 5, null, 1) {
             @Override
             public void onAttack() {
                 this.getAttack().onAttack();
