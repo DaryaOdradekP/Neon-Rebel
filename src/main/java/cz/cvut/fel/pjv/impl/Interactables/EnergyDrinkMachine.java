@@ -16,6 +16,9 @@ public class EnergyDrinkMachine extends GameItem implements Interactable {
 
     @Override
     public boolean canInteractWith(GameUnit gameUnit) {
+        if (gameUnit == null) {
+            return false;
+        }
         double unitX = gameUnit.getPosX();
         double unitY = gameUnit.getPosY();
 
@@ -40,14 +43,17 @@ public class EnergyDrinkMachine extends GameItem implements Interactable {
             return result;
         }
 
-        gameUnit.spendCoins(PRICE);
         gameUnit.increaseMaxHealth(MAX_HEALTH_BONUS);
         gameUnit.heal(HEAL_AMOUNT);
+        gameUnit.spendCoins(PRICE);
 
         return InteractionResult.SUCCESS;
     }
 
     private InteractionResult getInteractionAvailability(GameUnit gameUnit) {
+        if (gameUnit == null) {
+            return InteractionResult.CANNOT_INTERACT;
+        }
         if (!canInteractWith(gameUnit)) {
             return InteractionResult.TOO_FAR;
         }

@@ -7,8 +7,13 @@ public class Inventory {
 
     private final List<Item> items = new ArrayList<>();
 
-    public void addItem(Item item) {
+    public boolean addItem(Item item) {
+        if (hasItem(item.getType())) {
+            return false;
+        }
+
         items.add(item);
+        return true;
     }
 
     public boolean removeItem(Item item) {

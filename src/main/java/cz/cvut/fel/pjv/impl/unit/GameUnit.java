@@ -66,8 +66,8 @@ public abstract class GameUnit {
         return inventory;
     }
 
-    public void addItemToInventory(Item item) {
-        inventory.addItem(item);
+    public boolean addItemToInventory(Item item) {
+        return inventory.addItem(item);
     }
 
     public boolean hasItem(ItemType itemType) {
@@ -76,6 +76,14 @@ public abstract class GameUnit {
 
     public int countItem(ItemType itemType) {
         return inventory.countItem(itemType);
+    }
+
+    public boolean hasCollectedItem(ItemType itemType) {
+        return false;
+    }
+
+    public void registerCollectedItem(ItemType itemType) {
+
     }
 
     // Health, mana, coins

@@ -5,5 +5,7 @@ public enum InteractionResult {
     NOT_ENOUGH_COINS,
     TOO_FAR,
     NO_ITEMS,
-    INVALID_INDEX
+    INVALID_INDEX,
+    ALREADY_OWNED,
+    CANNOT_INTERACT
 }

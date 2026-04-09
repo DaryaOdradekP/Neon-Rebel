@@ -34,7 +34,9 @@ public class Trader extends GameItem implements Interactable {
     private List<Item> generateRandomItems() {
         List<Item> shuffledItems = new ArrayList<>(ALL_ITEMS);
         Collections.shuffle(shuffledItems);
-        return new ArrayList<>(shuffledItems.subList(0, ITEMS_FOR_SALE_COUNT));
+
+        int count = Math.min(ITEMS_FOR_SALE_COUNT, shuffledItems.size());
+        return new ArrayList<>(shuffledItems.subList(0, count));
     }
 
     public List<Item> getItemsForSale() {
@@ -43,11 +45,15 @@ public class Trader extends GameItem implements Interactable {
 
     @Override
     public boolean canInteractWith(GameUnit gameUnit) {
+        if (gameUnit == null) {
+            return false;
+        }
+
         double unitX = gameUnit.getPosX();
         double unitY = gameUnit.getPosY();
 
-        double traderCenterX = this.posX + getWidth() / 2.0;
-        double traderCenterY = this.posY + getHeight() / 2.0;
+        double traderCenterX = posX + getWidth() / 2.0;
+        double traderCenterY = posY + getHeight() / 2.0;
 
         double dx = unitX - traderCenterX;
         double dy = unitY - traderCenterY;
@@ -62,29 +68,34 @@ public class Trader extends GameItem implements Interactable {
     }
 
     public InteractionResult buyItem(GameUnit gameUnit, int index) {
-        InteractionResult availabilityResult = getInteractionAvailability(gameUnit);
-        if (availabilityResult != InteractionResult.SUCCESS) {
-            return availabilityResult;
-        }
-
-        if (index < 0 || index >= itemsForSale.size()) {
-            return InteractionResult.INVALID_INDEX;
-        }
-
         Item itemToBuy = itemsForSale.get(index);
+
+        if (gameUnit.hasCollectedItem(itemToBuy.getType())) {
+            return InteractionResult.ALREADY_OWNED;
+        }
 
         if (!gameUnit.hasEnoughCoins(itemToBuy.getPrice())) {
             return InteractionResult.NOT_ENOUGH_COINS;
         }
 
+        boolean itemAdded = gameUnit.addItemToInventory(itemToBuy);
+        if (!itemAdded) {
+            return InteractionResult.ALREADY_OWNED;
+        }
+
         gameUnit.spendCoins(itemToBuy.getPrice());
-        gameUnit.addItemToInventory(itemToBuy);
+        gameUnit.registerCollectedItem(itemToBuy.getType());
+
         itemsForSale.remove(index);
 
         return InteractionResult.SUCCESS;
     }
 
     private InteractionResult getInteractionAvailability(GameUnit gameUnit) {
+        if (gameUnit == null) {
+            return InteractionResult.CANNOT_INTERACT;
+        }
+
         if (!canInteractWith(gameUnit)) {
             return InteractionResult.TOO_FAR;
         }
@@ -94,5 +105,9 @@ public class Trader extends GameItem implements Interactable {
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    private boolean canPlayerBuyItem(GameUnit gameUnit, Item item) {
+        return false;
     }
 }
