@@ -6,7 +6,7 @@ import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
-public class Room {
+public abstract class Room {
     private final ImgId bgr;
     private final GameUnit[] enemies;
     private final Interactable[] interactables;
@@ -39,4 +39,6 @@ public class Room {
     public void removeUnitById(int id) {
         LevelUnitPositions.removeUnit(id);
     }
+
+    public abstract void onClear();
 }

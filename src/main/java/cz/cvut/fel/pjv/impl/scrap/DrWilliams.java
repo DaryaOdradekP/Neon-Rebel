@@ -1,10 +1,8 @@
-package cz.cvut.fel.pjv.impl.unit.units;
+package cz.cvut.fel.pjv.impl.scrap;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
-import cz.cvut.fel.pjv.impl.unit.ability.Attack;
-import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
 
 public class DrWilliams extends GameUnit {
   public double vy, vx;

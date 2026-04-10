@@ -3,11 +3,9 @@ package cz.cvut.fel.pjv.GraphicsModel;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
-import cz.cvut.fel.pjv.impl.unit.ability.ChainLighting;
-import cz.cvut.fel.pjv.impl.unit.ability.FireBall;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.DoubleHold;
-import cz.cvut.fel.pjv.impl.unit.units.Detective;
-import cz.cvut.fel.pjv.impl.unit.units.Officer;
+import cz.cvut.fel.pjv.impl.scrap.Detective;
+import cz.cvut.fel.pjv.impl.scrap.Officer;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import javafx.animation.AnimationTimer;

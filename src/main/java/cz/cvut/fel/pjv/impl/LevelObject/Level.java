@@ -32,6 +32,8 @@ public class Level {
         this.currentRoom = currentRoom;
     }
 
+    public void setNextRoom() {};
+
     public void init() {
 
     }

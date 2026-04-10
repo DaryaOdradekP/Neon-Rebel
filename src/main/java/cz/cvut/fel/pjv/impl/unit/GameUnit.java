@@ -160,7 +160,6 @@ public abstract class GameUnit{
         this.posY += Y;
     }
 
-
     public double getDirection() {
         return direction;
     }

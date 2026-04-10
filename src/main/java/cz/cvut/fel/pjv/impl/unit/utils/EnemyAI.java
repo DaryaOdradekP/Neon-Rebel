@@ -1,7 +1,6 @@
 package cz.cvut.fel.pjv.impl.unit.utils;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.units.Officer;
 
 import java.util.LinkedList;
 import java.util.List;
