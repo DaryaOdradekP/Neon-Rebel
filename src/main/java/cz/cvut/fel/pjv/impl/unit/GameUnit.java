@@ -6,7 +6,7 @@ import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.items.Inventory;
-
+import cz.cvut.fel.pjv.impl.unit.units.Units;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -62,6 +62,19 @@ public abstract class GameUnit {
         this.reach = reach;
         this.coins = 0;
         this.hitBox = hitBox;
+    }
+
+    public GameUnit(ImgId imgId, boolean ally, int id, Units unitData) {
+        this.imgId = imgId;
+        this.ally = ally;
+        this.id = id;
+        this.health = unitData.getHealth();
+        this.maxHealth = unitData.getMaxHealth();
+        this.concentrationPoints = unitData.getConcentrationPoints();
+        this.speed = unitData.getSpeed();
+        this.reach = unitData.getReach();
+        this.coins = 0;
+        this.hitBox = unitData.getHitBox();
     }
 
     // Inventory
