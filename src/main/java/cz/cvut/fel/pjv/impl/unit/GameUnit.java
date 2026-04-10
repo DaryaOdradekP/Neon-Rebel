@@ -7,6 +7,9 @@ import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.items.Inventory;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 public abstract class GameUnit {
 
     // Position and movement
@@ -44,6 +47,7 @@ public abstract class GameUnit {
 
     // Inventory
     private final Inventory inventory = new Inventory();
+    private final Set<ItemType> collectedItemTypes = EnumSet.noneOf(ItemType.class);
 
     public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
                     int concentrationPoints, int speed, int reach,
@@ -82,8 +86,10 @@ public abstract class GameUnit {
         return false;
     }
 
-    public void registerCollectedItem(ItemType itemType) {
+    public void registerCollectedItem(ItemType itemType) { }
 
+    public Set<ItemType> getCollectedItemTypes() {
+        return null;
     }
 
     // Health, mana, coins

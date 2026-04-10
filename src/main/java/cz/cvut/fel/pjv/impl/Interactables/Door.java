@@ -19,7 +19,6 @@ public class Door extends GameItem implements Interactable {
         double unitX = gameUnit.getPosX();
         double unitY = gameUnit.getPosY();
 
-        // позиция это угол, а корректнее будет считать от центра
         double doorCenterX = this.posX + getWidth() / 2.0;
         double doorCenterY = this.posY + getHeight() / 2.0;
 

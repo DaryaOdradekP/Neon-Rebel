@@ -68,25 +68,15 @@ public class Trader extends GameItem implements Interactable {
     }
 
     public InteractionResult buyItem(GameUnit gameUnit, int index) {
-        Item itemToBuy = itemsForSale.get(index);
-
-        if (gameUnit.hasCollectedItem(itemToBuy.getType())) {
-            return InteractionResult.ALREADY_OWNED;
+        InteractionResult availability = getBuyAvailability(gameUnit, index);
+        if (availability != InteractionResult.SUCCESS) {
+            return availability;
         }
 
-        if (!gameUnit.hasEnoughCoins(itemToBuy.getPrice())) {
-            return InteractionResult.NOT_ENOUGH_COINS;
-        }
+        Item item = getItemByIndex(index);
 
-        boolean itemAdded = gameUnit.addItemToInventory(itemToBuy);
-        if (!itemAdded) {
-            return InteractionResult.ALREADY_OWNED;
-        }
-
-        gameUnit.spendCoins(itemToBuy.getPrice());
-        gameUnit.registerCollectedItem(itemToBuy.getType());
-
-        itemsForSale.remove(index);
+        performPurchase(gameUnit, item);
+        removeItemFromSale(index);
 
         return InteractionResult.SUCCESS;
     }
@@ -107,7 +97,55 @@ public class Trader extends GameItem implements Interactable {
         return InteractionResult.SUCCESS;
     }
 
-    private boolean canPlayerBuyItem(GameUnit gameUnit, Item item) {
-        return false;
+    private InteractionResult getBuyAvailability(GameUnit gameUnit, int index) {
+        if (gameUnit == null) {
+            return InteractionResult.CANNOT_INTERACT;
+        }
+
+        if (!isValidIndex(index)) {
+            return InteractionResult.NO_ITEMS;
+        }
+
+        Item item = getItemByIndex(index);
+
+        if (gameUnit.hasCollectedItem(item.getType())) {
+            return InteractionResult.ALREADY_OWNED;
+        }
+
+        if (!gameUnit.hasEnoughCoins(item.getPrice())) {
+            return InteractionResult.NOT_ENOUGH_COINS;
+        }
+
+        return InteractionResult.SUCCESS;
+    }
+
+    private Item getItemByIndex(int index) {
+        return itemsForSale.get(index);
+    }
+
+    private boolean isValidIndex(int index) {
+        return index >= 0 && index < itemsForSale.size();
+    }
+
+    private void performPurchase(GameUnit gameUnit, Item item) {
+        addItemToPlayer(gameUnit, item);
+        chargePlayer(gameUnit, item);
+        registerItem(gameUnit, item);
+    }
+
+    private void addItemToPlayer(GameUnit gameUnit, Item item) {
+        // TODO
+    }
+
+    private void chargePlayer(GameUnit gameUnit, Item item) {
+        // TODO
+    }
+
+    private void registerItem(GameUnit gameUnit, Item item) {
+        // TODO
+    }
+
+    private void removeItemFromSale(int index) {
+        itemsForSale.remove(index);
     }
 }
