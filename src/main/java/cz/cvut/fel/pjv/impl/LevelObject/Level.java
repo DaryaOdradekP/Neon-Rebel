@@ -6,12 +6,14 @@ import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class Level {
+    private final char name;
     private final Room[] rooms;
     private int LastRoomClearedId;
     private Room currentRoom;
     private final GameUnit[] players;
 
-    public Level(Room[] rooms, GameUnit[] players) {
+    public Level(char name, Room[] rooms, GameUnit[] players) {
+        this.name = name;
         this.rooms = rooms;
         this.players = players;
     }
@@ -32,7 +34,7 @@ public class Level {
         this.currentRoom = currentRoom;
     }
 
-    public void setNextRoom() {
+    public void NextRoom() {
     }
 
     public void init() {
