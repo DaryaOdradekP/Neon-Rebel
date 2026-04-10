@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.impl.unit;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
+import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
@@ -10,10 +11,9 @@ import cz.cvut.fel.pjv.impl.unit.units.Units;
 import java.util.EnumSet;
 import java.util.Set;
 
-public abstract class GameUnit {
+public abstract class GameUnit extends GameItem {
 
     // Position and movement
-    protected double posX, posY;
     protected double vx, vy;
     public double direction;
 
@@ -51,7 +51,8 @@ public abstract class GameUnit {
 
     public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
                     int concentrationPoints, int speed, int reach,
-                    UnitHitBox hitBox, int id) {
+                    UnitHitBox hitBox, int id, double posX, double posY) {
+        super(posX, posY);
         this.imgId = imgId;
         this.ally = ally;
         this.id = id;
@@ -64,7 +65,8 @@ public abstract class GameUnit {
         this.hitBox = hitBox;
     }
 
-    public GameUnit(ImgId imgId, boolean ally, int id, Units unitData) {
+    public GameUnit(ImgId imgId, boolean ally, int id, Units unitData, double posX, double posY) {
+        super(posX, posY);
         this.imgId = imgId;
         this.ally = ally;
         this.id = id;
@@ -206,30 +208,6 @@ public abstract class GameUnit {
     public abstract void update();
 
     // Position
-
-    public double getPosX() {
-        return posX;
-    }
-
-    public void setPosX(double posX) {
-        this.posX = posX;
-    }
-
-    public double getPosY() {
-        return posY;
-    }
-
-    public void setPosY(double posY) {
-        this.posY = posY;
-    }
-
-    public void incrementX(double X) {
-        this.posX += X;
-    }
-
-    public void incrementY(double Y) {
-        this.posY += Y;
-    }
 
     public double getDirection() {
         return direction;

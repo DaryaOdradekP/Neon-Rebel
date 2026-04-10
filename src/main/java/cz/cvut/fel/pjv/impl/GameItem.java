@@ -4,25 +4,34 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 public class GameItem {
-    public int posX, posY;
-    private final int width, height;
-    private final String imgFolder;
-    private String image;
+    public double posX, posY;
 
-    public GameItem(int width, int height, int posY, int posX, String imgFolder) {
-        this.width = width;
-        this.height = height;
-        this.posY = posY;
+    public GameItem(double posX, double posY) {
         this.posX = posX;
-        this.imgFolder = imgFolder;
-        this.image = (Paths.get(imgFolder).resolve("Initial.png")).toString();
+        this.posY = posY;
     }
 
-    public int getWidth() {
-        return width;
+    public double getPosX() {
+        return posX;
     }
 
-    public int getHeight() {
-        return height;
+    public void setPosX(double posX) {
+        this.posX = posX;
+    }
+
+    public double getPosY() {
+        return posY;
+    }
+
+    public void setPosY(double posY) {
+        this.posY = posY;
+    }
+
+    public void incrementX(double X) {
+        this.posX += X;
+    }
+
+    public void incrementY(double Y) {
+        this.posY += Y;
     }
 }

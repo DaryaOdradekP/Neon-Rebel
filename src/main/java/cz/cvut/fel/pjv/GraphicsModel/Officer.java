@@ -1,11 +1,8 @@
-package cz.cvut.fel.pjv.impl.unit.units;
+package cz.cvut.fel.pjv.GraphicsModel;
 
-import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
-
-import java.nio.file.Path;
 
 public class Officer extends GameUnit {
 

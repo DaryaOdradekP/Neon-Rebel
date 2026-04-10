@@ -1,17 +1,15 @@
-package cz.cvut.fel.pjv.impl.unit.units;
+package cz.cvut.fel.pjv.GraphicsModel;
 
-import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
-import cz.cvut.fel.pjv.impl.unit.ability.Attack;
-import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
 
-public class DrWilliams extends GameUnit {
+public class Detective extends GameUnit {
   public double vy, vx;
+  private boolean doubleHold = false;
   private boolean reactiveShield = false;
 
-  public DrWilliams(ImgId imgId, double x, double y, int id) {
-    super(imgId, true, 1, 1, 1, 1, 1, new UnitHitBox(30, 64, 64), id);
+  public Detective(ImgId imgId, double x, double y, int id) {
+    super(imgId, true,  1, 1, 5, 1,  1, new UnitHitBox(30, 64, 64), id);
     this.vy = 0;
     this.vx = 0;
     this.setPosX(x);
@@ -27,12 +25,17 @@ public class DrWilliams extends GameUnit {
     }
     this.getSkill().updateCD();
     this.getAttack().updateCD();
-    this.getReactiveShieldAttack().updateCD();
+    if (this.getReactiveShieldAttack() != null) {
+      this.getReactiveShieldAttack().updateCD();
+    }
   }
 
   @Override
   public void onAttack() {
     this.getAttack().onAttack();
+    if (doubleHold) {
+      this.getAttack().onAttack();
+    }
   }
 
   @Override
@@ -43,7 +46,16 @@ public class DrWilliams extends GameUnit {
   @Override
   public void onHit() {
     this.setPosX(this.getPosX() - 50);
-    this.getReactiveShieldAttack().onAttack();
+    if (isReactiveShield()) {
+      this.getReactiveShieldAttack().onAttack();
+    }
   }
 
+  public boolean isDoubleHold() {
+    return doubleHold;
+  }
+
+  public void setDoubleHold(boolean doubleHold) {
+    this.doubleHold = doubleHold;
+  }
 }

@@ -1,8 +1,6 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.units.Detective;
-import cz.cvut.fel.pjv.impl.unit.units.Officer;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
