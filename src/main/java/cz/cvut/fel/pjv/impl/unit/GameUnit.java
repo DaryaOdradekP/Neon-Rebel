@@ -103,6 +103,11 @@ public abstract class GameUnit {
     public void setSpeed(int speed) {
         this.speed = speed;
     }
+
+    public void clearInventory() {
+        inventory.clear();
+    }
+
     // Inventory
 
     public Inventory getInventory() {

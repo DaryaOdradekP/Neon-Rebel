@@ -1,6 +1,9 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import cz.cvut.fel.pjv.impl.items.Item;
+import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.Detective;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
@@ -10,10 +13,14 @@ import cz.cvut.fel.pjv.save.ItemData;
 import cz.cvut.fel.pjv.save.PlayerData;
 import cz.cvut.fel.pjv.save.StatsData;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 public class Model {
+
+    private static final String SAVE_FILE_PATH = "savegame.json";
 
     private final Level level;
     private final Detective detective;
@@ -55,13 +62,25 @@ public class Model {
 
     public void saveGame() {
         GameData gameData = createGameData();
-        // TODO save GameData to JSON file
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+
+        try {
+            objectMapper.writeValue(new File(SAVE_FILE_PATH), gameData);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     public void loadGame() {
-        // TODO load GameData from JSON file
-        // GameData gameData = ...
-        // applyGameData(gameData);
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        try {
+            GameData gameData = objectMapper.readValue(new File(SAVE_FILE_PATH), GameData.class);
+            applyGameData(gameData);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     private GameData createGameData() {
@@ -106,8 +125,7 @@ public class Model {
         List<ItemData> itemDataList = new ArrayList<>();
 
         for (Item item : unit.getInventory().getItems()) {
-            ItemData itemData = createItemData(item, ownerId);
-            itemDataList.add(itemData);
+            itemDataList.add(createItemData(item, ownerId));
         }
 
         return itemDataList;
@@ -129,7 +147,7 @@ public class Model {
         }
 
         applyStatsData(playerData.getStats(), unit);
-        // TODO restore inventory items
+        applyItemDataList(playerData.getItems(), unit);
     }
 
     private void applyStatsData(StatsData statsData, GameUnit unit) {
@@ -141,7 +159,32 @@ public class Model {
         unit.setReach(statsData.getRange());
         unit.setManaAccumulated(statsData.getManaAccumulated());
         unit.setTotalGoldCollected(statsData.getTotalGoldCollected());
-        unit.setSpeed(statsData.getUnitOfSpeed());
+    }
+
+    private void applyItemDataList(List<ItemData> itemDataList, GameUnit unit) {
+        if (itemDataList == null || unit == null) {
+            return;
+        }
+
+        unit.clearInventory();
+
+        for (ItemData itemData : itemDataList) {
+            restoreItem(itemData, unit);
+        }
+    }
+
+    private void restoreItem(ItemData itemData, GameUnit unit) {
+        if (itemData == null || unit == null) {
+            return;
+        }
+
+        ItemType itemType = ItemType.fromCodeName(itemData.getCodeName());
+        if (itemType == null) {
+            return;
+        }
+
+        Item item = new Item(itemType, 0);
+        unit.addItemToInventory(item);
     }
 
     public Level getLevel() {

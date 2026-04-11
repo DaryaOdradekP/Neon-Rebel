@@ -50,4 +50,8 @@ public class Inventory {
     public int size() {
         return items.size();
     }
+
+    public void clear() {
+        items.clear();
+    }
 }
