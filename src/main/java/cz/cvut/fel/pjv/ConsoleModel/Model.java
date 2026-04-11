@@ -54,6 +54,7 @@ public class Model {
         if (nextRoom == null) return;
 
         nextRoom.init(players);
+        currentLevel.setCurrentRoom(nextRoom);
     }
 
 
