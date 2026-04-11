@@ -16,16 +16,20 @@ public class Model {
     private final Level[] levels;
     private Level currentLevel;
     private final GameUnit[] players;
+    private final GameUnit main;
+    private int currentLevelId = 0;
 
-    public Model(Level[] levels, GameUnit[] players) {
+    public Model(Level[] levels, GameUnit[] players, GameUnit main) {
         this.levels = levels;
         this.currentLevel = levels[0];
         this.players = players;
+        this.main = main;
     }
 
-    public void init() {}
 
     public void update() {}
+
+    public void shoot() {};
 
     public void Interact(GameUnit player) {
         Room current = currentLevel.getCurrentRoom();
@@ -40,8 +44,11 @@ public class Model {
         for (Door door : current.getDoors()) {
             if (door.canInteractWith(player)) {
                 name = door.getName();
-                if (!currentLevel.hasRoomName(name)) continue;
-                nextRoom = currentLevel.getRoomByName(name);
+                if (currentLevel.hasRoomName(name)) {
+                    nextRoom = currentLevel.getRoomByName(name);
+                } else {
+                    nextRoom = levels[++currentLevelId].getStart();
+                }
             }
         }
         if (nextRoom == null) return;

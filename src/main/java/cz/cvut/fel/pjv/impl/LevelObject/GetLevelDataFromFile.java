@@ -15,6 +15,8 @@ public class GetLevelDataFromFile {
     private final List<Room> rooms = new LinkedList<>();
     private final List<Level> levels =  new LinkedList<>();
     private Room secret;
+    private Room start;
+    private Room end;
 
     public GetLevelDataFromFile(String saveFileName) {
         this.saveFileName = saveFileName;
