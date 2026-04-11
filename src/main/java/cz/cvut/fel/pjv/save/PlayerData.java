@@ -1,11 +1,14 @@
 package cz.cvut.fel.pjv.save;
 
+import java.util.List;
+
 public class PlayerData {
 
     private int id;
     private String unitType;
     private int ownerId;
     private StatsData stats;
+    private List<ItemData> items;
 
     public PlayerData() {
     }
@@ -40,5 +43,13 @@ public class PlayerData {
 
     public void setStats(StatsData stats) {
         this.stats = stats;
+    }
+
+    public List<ItemData> getItems() {
+        return items;
+    }
+
+    public void setItems(List<ItemData> items) {
+        this.items = items;
     }
 }

@@ -1,11 +1,17 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
+import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.Detective;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import cz.cvut.fel.pjv.save.GameData;
+import cz.cvut.fel.pjv.save.ItemData;
 import cz.cvut.fel.pjv.save.PlayerData;
+import cz.cvut.fel.pjv.save.StatsData;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Model {
 
@@ -60,12 +66,7 @@ public class Model {
 
     private GameData createGameData() {
         GameData gameData = new GameData();
-
-        PlayerData detectiveData = createPlayerData(detective, 0);
-        gameData.setDetective(detectiveData);
-
-        // TODO save other players / enemies if needed
-
+        gameData.setDetective(createPlayerData(detective, 0));
         return gameData;
     }
 
@@ -75,18 +76,51 @@ public class Model {
         }
 
         applyPlayerData(gameData.getDetective(), detective);
-
-        // TODO load other players / enemies if needed
     }
 
     private PlayerData createPlayerData(GameUnit unit, int ownerId) {
         PlayerData playerData = new PlayerData();
 
-        // TODO fill stats
-        // TODO fill inventory items
-        // TODO fill owner / type / id if needed
+        playerData.setId(unit.getId());
+        playerData.setUnitType(unit.getClass().getSimpleName());
+        playerData.setOwnerId(ownerId);
+        playerData.setStats(createStatsData(unit));
+        playerData.setItems(createItemDataList(unit, ownerId));
 
         return playerData;
+    }
+
+    private StatsData createStatsData(GameUnit unit) {
+        StatsData statsData = new StatsData();
+
+        statsData.setDamageDealt(unit.getDamageDealt());
+        statsData.setRange(unit.getReach());
+        statsData.setUnitOfSpeed(unit.getSpeed());
+        statsData.setManaAccumulated(unit.getManaAccumulated());
+        statsData.setTotalGoldCollected(unit.getTotalGoldCollected());
+
+        return statsData;
+    }
+
+    private List<ItemData> createItemDataList(GameUnit unit, int ownerId) {
+        List<ItemData> itemDataList = new ArrayList<>();
+
+        for (Item item : unit.getInventory().getItems()) {
+            ItemData itemData = createItemData(item, ownerId);
+            itemDataList.add(itemData);
+        }
+
+        return itemDataList;
+    }
+
+    private ItemData createItemData(Item item, int ownerId) {
+        ItemData itemData = new ItemData();
+
+        itemData.setCodeName(item.getCodeName());
+        itemData.setCount(1);
+        itemData.setOwner(ownerId);
+
+        return itemData;
     }
 
     private void applyPlayerData(PlayerData playerData, GameUnit unit) {
@@ -94,8 +128,20 @@ public class Model {
             return;
         }
 
-        // TODO apply stats to unit
+        applyStatsData(playerData.getStats(), unit);
         // TODO restore inventory items
+    }
+
+    private void applyStatsData(StatsData statsData, GameUnit unit) {
+        if (statsData == null || unit == null) {
+            return;
+        }
+
+        unit.setDamageDealt(statsData.getDamageDealt());
+        unit.setReach(statsData.getRange());
+        unit.setManaAccumulated(statsData.getManaAccumulated());
+        unit.setTotalGoldCollected(statsData.getTotalGoldCollected());
+        unit.setSpeed(statsData.getUnitOfSpeed());
     }
 
     public Level getLevel() {
