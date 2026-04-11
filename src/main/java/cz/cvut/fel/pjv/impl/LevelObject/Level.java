@@ -6,16 +6,19 @@ import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class Level {
-    private final char name;
     private final Room[] rooms;
     private int LastRoomClearedId;
     private Room currentRoom;
     private final GameUnit[] players;
+    private Room secret;
+    private Room start;
+    private Room end;
 
-    public Level(char name, Room[] rooms, GameUnit[] players) {
-        this.name = name;
+    public Level(Room[] rooms, GameUnit[] players) {
         this.rooms = rooms;
         this.players = players;
+        this.start = rooms[0];
+        this.end = rooms[rooms.length - 1];
     }
 
     public int getLastRoomClearedId() {
@@ -34,10 +37,40 @@ public class Level {
         this.currentRoom = currentRoom;
     }
 
-    public void NextRoom() {
+    public void setCurrentRoom(char name) {
+        for (Room room : rooms) {
+            if (room.getName() == name) this.currentRoom = room;
+        }
     }
 
-    public void init() {
 
+    public Room getSecret() {
+        return secret;
+    }
+
+    public void setSecret(Room secret) {
+        this.secret = secret;
+    }
+
+    public boolean hasRoomName(char name) {
+        for (Room room : rooms) {
+            if (room.getName() == name) return true;
+        }
+        return false;
+    }
+
+    public Room getRoomByName(char name) {
+        for (Room room : rooms) {
+            if (room.getName() == name) return room;
+        }
+        return start;
+    }
+
+    public Room getStart() {
+        return start;
+    }
+
+    public Room getEnd() {
+        return end;
     }
 }

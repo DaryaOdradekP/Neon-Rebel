@@ -5,8 +5,9 @@ import java.nio.file.Paths;
 
 public class GameItem {
     public double posX, posY;
+    public double width, height;
 
-    public GameItem(double posX, double posY) {
+    public GameItem(double posX, double posY, double width, double height) {
         this.posX = posX;
         this.posY = posY;
     }
@@ -33,5 +34,13 @@ public class GameItem {
 
     public void incrementY(double Y) {
         this.posY += Y;
+    }
+
+    public double getWidth() {
+        return width;
+    }
+
+    public double getHeight() {
+        return height;
     }
 }

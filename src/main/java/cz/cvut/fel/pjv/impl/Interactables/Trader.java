@@ -26,8 +26,8 @@ public class Trader extends GameItem implements Interactable {
 
     private final List<Item> itemsForSale;
 
-    public Trader(int width, int height, int posY, int posX, String imgFolder) {
-        super(width, height, posY, posX, imgFolder);
+    public Trader(double width, double height, double posY, double posX) {
+        super(posX, posY, width, height);
         this.itemsForSale = generateRandomItems();
     }
 

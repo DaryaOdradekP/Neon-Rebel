@@ -9,9 +9,11 @@ import cz.cvut.fel.pjv.impl.unit.GameUnit;
 public class Door extends GameItem implements Interactable {
 
     private static final double INTERACTION_DISTANCE = 60.0;
+    private final char Name;
 
-    public Door(int width, int height, int posY, int posX, String imgFolder) {
-        super(width, height, posY, posX, imgFolder);
+    public Door( double posY, double posX, double width, double height, char name) {
+        super(posX, posY, width, height);
+        Name = name;
     }
 
     @Override
@@ -36,5 +38,9 @@ public class Door extends GameItem implements Interactable {
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    public char getName() {
+        return Name;
     }
 }
