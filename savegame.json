@@ -14,7 +14,9 @@
       "codeName" : "NeonEmitter",
       "count" : 1,
       "owner" : 0
-    } ]
+    } ],
+    "posX" : 128.0,
+    "posY" : 128.0
   }, {
     "id" : 2,
     "unitType" : "DrWilliams",
@@ -30,6 +32,8 @@
       "codeName" : "DataParasite",
       "count" : 1,
       "owner" : 1
-    } ]
+    } ],
+    "posX" : 300.0,
+    "posY" : 300.0
   } ]
 }

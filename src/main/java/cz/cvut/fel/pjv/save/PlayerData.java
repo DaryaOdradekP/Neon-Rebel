@@ -9,6 +9,8 @@ public class PlayerData {
     private int ownerId;
     private StatsData stats;
     private List<ItemData> items;
+    private double posX;
+    private double posY;
 
     public PlayerData() {
     }
@@ -52,4 +54,21 @@ public class PlayerData {
     public void setItems(List<ItemData> items) {
         this.items = items;
     }
+
+    public double getPosX() {
+        return posX;
+    }
+
+    public void setPosX(double posX) {
+        this.posX = posX;
+    }
+
+    public double getPosY() {
+        return posY;
+    }
+
+    public void setPosY(double posY) {
+        this.posY = posY;
+    }
+
 }

@@ -119,6 +119,8 @@ public class Model {
         playerData.setId(unit.getId());
         playerData.setUnitType(unit.getClass().getSimpleName());
         playerData.setOwnerId(ownerId);
+        playerData.setPosX(unit.getPosX());
+        playerData.setPosY(unit.getPosY());
         playerData.setStats(createStatsData(unit));
         playerData.setItems(createItemDataList(unit, ownerId));
 
@@ -162,6 +164,8 @@ public class Model {
             return;
         }
 
+        unit.setPosX(playerData.getPosX());
+        unit.setPosY(playerData.getPosY());
         applyStatsData(playerData.getStats(), unit);
         applyItemDataList(playerData.getItems(), unit);
     }
@@ -173,6 +177,7 @@ public class Model {
 
         unit.setDamageDealt(statsData.getDamageDealt());
         unit.setReach(statsData.getRange());
+        unit.setSpeed(statsData.getUnitOfSpeed());
         unit.setManaAccumulated(statsData.getManaAccumulated());
         unit.setTotalGoldCollected(statsData.getTotalGoldCollected());
     }
