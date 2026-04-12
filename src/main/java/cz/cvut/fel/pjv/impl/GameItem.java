@@ -2,14 +2,16 @@ package cz.cvut.fel.pjv.impl;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 
 public class GameItem {
     public double posX, posY;
-    public double width, height;
+    public ImgId imgId;
 
-    public GameItem(double posX, double posY, double width, double height) {
+    public GameItem(double posX, double posY, ImgId imgId) {
         this.posX = posX;
         this.posY = posY;
+        this.imgId = imgId;
     }
 
     public double getPosX() {
@@ -37,10 +39,10 @@ public class GameItem {
     }
 
     public double getWidth() {
-        return width;
+        return imgId.getWidth();
     }
 
     public double getHeight() {
-        return height;
+        return imgId.getHeight();
     }
 }

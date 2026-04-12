@@ -2,7 +2,7 @@ package cz.cvut.fel.pjv.impl;
 
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
-import cz.cvut.fel.pjv.impl.unit.TestUnit;
+import cz.cvut.fel.pjv.impl.scrap.TestUnit;
 
 public class Main {
     public static void main(String[] args) {

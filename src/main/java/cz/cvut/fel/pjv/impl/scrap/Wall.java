@@ -1,4 +1,4 @@
-package cz.cvut.fel.pjv.impl.LevelObject;
+package cz.cvut.fel.pjv.impl.scrap;
 
 public class Wall {
     private final int x1, x2;

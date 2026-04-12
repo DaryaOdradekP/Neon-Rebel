@@ -11,6 +11,7 @@ import cz.cvut.fel.pjv.save.GameData;
 import cz.cvut.fel.pjv.save.ItemData;
 import cz.cvut.fel.pjv.save.PlayerData;
 import cz.cvut.fel.pjv.save.StatsData;
+import cz.cvut.fel.pjv.impl.LevelObject.Level;
 
 import java.io.File;
 import java.io.IOException;
@@ -21,18 +22,17 @@ public class Model {
 
     private static final String SAVE_FILE_PATH = "savegame.json";
 
-    private final Level level;
+    private final Level[] levels;
     private final GameUnit[] players;
     private final GameUnit[] enemies;
 
-    public Model(Level level, GameUnit[] players, GameUnit[] enemies) {
-        this.level = level;
+    public Model(Level[] levels, GameUnit[] players, GameUnit[] enemies) {
+        this.levels = levels;
         this.players = players;
         this.enemies = enemies;
     }
 
     public void update() {
-        level.update();
         EnemyAI.update();
 
         for (GameUnit player : players) {
@@ -43,29 +43,6 @@ public class Model {
         for (GameUnit enemy : enemies) {
             enemy.update();
         }
-    }
-
-    public Drawable[] getDrawables() {
-        Drawable[] drawables = new Drawable[1 + players.length + enemies.length];
-        drawables[0] = new Drawable(level.imgId, level.x, level.y);
-
-        for (int i = 0; i < players.length; i++) {
-            drawables[i + 1] = new Drawable(
-                    players[i].imgId,
-                    players[i].getPosX(),
-                    players[i].getPosY()
-            );
-        }
-
-        for (int i = 0; i < enemies.length; i++) {
-            drawables[1 + players.length + i] = new Drawable(
-                    enemies[i].imgId,
-                    enemies[i].getPosX(),
-                    enemies[i].getPosY()
-            );
-        }
-
-        return drawables;
     }
 
     public void saveGame() {
@@ -208,8 +185,8 @@ public class Model {
         unit.addItemToInventory(item);
     }
 
-    public Level getLevel() {
-        return level;
+    public Level[] getLevels() {
+        return levels;
     }
 
     public GameUnit[] getPlayers() {

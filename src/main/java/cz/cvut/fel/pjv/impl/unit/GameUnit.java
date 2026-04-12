@@ -1,24 +1,22 @@
 package cz.cvut.fel.pjv.impl.unit;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
+import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.items.Inventory;
+import cz.cvut.fel.pjv.impl.unit.units.Units;
 
 import java.util.EnumSet;
 import java.util.Set;
 
-public abstract class GameUnit {
-
-    // Position and movement
-    protected double posX, posY;
+public abstract class GameUnit extends GameItem {
+    //
     protected double vx, vy;
     public double direction;
 
-    // Visuals
-    public final ImgId imgId;
 
     // Identity
     private final boolean ally;
@@ -55,8 +53,8 @@ public abstract class GameUnit {
 
     public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
                     int concentrationPoints, int speed, int reach,
-                    UnitHitBox hitBox, int id) {
-        this.imgId = imgId;
+                    UnitHitBox hitBox, int id, double posX, double posY) {
+        super(posX, posY, imgId);
         this.ally = ally;
         this.id = id;
         this.health = health;
@@ -66,6 +64,19 @@ public abstract class GameUnit {
         this.reach = reach;
         this.coins = 0;
         this.hitBox = hitBox;
+    }
+
+    public GameUnit(double posX, double posY, ImgId imgId, boolean ally, int id, Units unitData) {
+        super(posX, posY, imgId);
+        this.ally = ally;
+        this.id = id;
+        this.health = unitData.getHealth();
+        this.maxHealth = unitData.getMaxHealth();
+        this.concentrationPoints = unitData.getConcentrationPoints();
+        this.speed = unitData.getSpeed();
+        this.reach = unitData.getReach();
+        this.coins = 0;
+        this.hitBox = unitData.getHitBox();
     }
 
     // Inventory
@@ -188,39 +199,21 @@ public abstract class GameUnit {
 
     // Abstract actions
 
-    public abstract void onAttack();
+    public void onAttack() {
+        this.getAttack().onAttack();
+    };
 
-    public abstract void onSkill();
-
-    public abstract void onHit();
-
-    public abstract void update();
-
-    // Position
-
-    public double getPosX() {
-        return posX;
+    public void onSkill() {
+        this.getSkill().executeSkill();
     }
 
-    public void setPosX(double posX) {
-        this.posX = posX;
-    }
+    public void onHit() {
 
-    public double getPosY() {
-        return posY;
-    }
+    };
 
-    public void setPosY(double posY) {
-        this.posY = posY;
-    }
+    public void update() {
 
-    public void incrementX(double X) {
-        this.posX += X;
-    }
-
-    public void incrementY(double Y) {
-        this.posY += Y;
-    }
+    };
 
     public double getDirection() {
         return direction;
