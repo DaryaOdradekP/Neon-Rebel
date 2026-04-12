@@ -1,17 +1,19 @@
 package cz.cvut.fel.pjv.save;
 
+import java.util.List;
+
 public class GameData {
 
-    private PlayerData detective;
+    private List<PlayerData> players;
 
     public GameData() {
     }
 
-    public PlayerData getDetective() {
-        return detective;
+    public List<PlayerData> getPlayers() {
+        return players;
     }
 
-    public void setDetective(PlayerData detective) {
-        this.detective = detective;
+    public void setPlayers(List<PlayerData> players) {
+        this.players = players;
     }
 }

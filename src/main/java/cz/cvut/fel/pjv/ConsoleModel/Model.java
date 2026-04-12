@@ -9,7 +9,7 @@ import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import java.util.Scanner;
 
 public class Model {
-    public static GameUnit charakter = new GameUnit(ImgId.DETECTIVE, true, 1, 5,
+    /*public static GameUnit charakter = new GameUnit(ImgId.DETECTIVE, true, 1, 5,
              5, 5, null, 1 ) {
 
         @Override
@@ -123,5 +123,5 @@ public class Model {
         charakter.setPosX(posX);
         charakter.setPosY(posY);
         charakter.direction = direction;
-    }
+    }*/
 }

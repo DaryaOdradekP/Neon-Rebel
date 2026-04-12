@@ -61,9 +61,7 @@
                         <!-- Default configuration for running with: mvn clean javafx:run -->
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>
-                                cz.cvut.fel.pjv/cz.cvut.fel.pjv.GraphicsModel.NRApp
-                            </mainClass>
+                            <mainClass>cz.cvut.fel.pjv.GraphicsModel.NRApp</mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>

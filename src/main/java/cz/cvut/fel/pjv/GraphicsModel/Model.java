@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.units.Detective;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import cz.cvut.fel.pjv.save.GameData;
@@ -23,12 +22,12 @@ public class Model {
     private static final String SAVE_FILE_PATH = "savegame.json";
 
     private final Level level;
-    private final Detective detective;
+    private final GameUnit[] players;
     private final GameUnit[] enemies;
 
-    public Model(Level level, Detective detective, GameUnit[] enemies) {
+    public Model(Level level, GameUnit[] players, GameUnit[] enemies) {
         this.level = level;
-        this.detective = detective;
+        this.players = players;
         this.enemies = enemies;
     }
 
@@ -36,8 +35,10 @@ public class Model {
         level.update();
         EnemyAI.update();
 
-        detective.direction = LevelUnitPositions.angleToCursor(detective);
-        detective.update();
+        for (GameUnit player : players) {
+            player.direction = LevelUnitPositions.angleToCursor(player);
+            player.update();
+        }
 
         for (GameUnit enemy : enemies) {
             enemy.update();
@@ -45,12 +46,19 @@ public class Model {
     }
 
     public Drawable[] getDrawables() {
-        Drawable[] drawables = new Drawable[enemies.length + 2];
+        Drawable[] drawables = new Drawable[1 + players.length + enemies.length];
         drawables[0] = new Drawable(level.imgId, level.x, level.y);
-        drawables[1] = new Drawable(detective.imgId, detective.getPosX(), detective.getPosY());
+
+        for (int i = 0; i < players.length; i++) {
+            drawables[i + 1] = new Drawable(
+                    players[i].imgId,
+                    players[i].getPosX(),
+                    players[i].getPosY()
+            );
+        }
 
         for (int i = 0; i < enemies.length; i++) {
-            drawables[i + 2] = new Drawable(
+            drawables[1 + players.length + i] = new Drawable(
                     enemies[i].imgId,
                     enemies[i].getPosX(),
                     enemies[i].getPosY()
@@ -85,16 +93,24 @@ public class Model {
 
     private GameData createGameData() {
         GameData gameData = new GameData();
-        gameData.setDetective(createPlayerData(detective, 0));
+        List<PlayerData> playerDataList = new ArrayList<>();
+
+        for (int i = 0; i < players.length; i++) {
+            playerDataList.add(createPlayerData(players[i], i));
+        }
+
+        gameData.setPlayers(playerDataList);
         return gameData;
     }
 
     private void applyGameData(GameData gameData) {
-        if (gameData == null) {
+        if (gameData == null || gameData.getPlayers() == null) {
             return;
         }
 
-        applyPlayerData(gameData.getDetective(), detective);
+        for (int i = 0; i < players.length && i < gameData.getPlayers().size(); i++) {
+            applyPlayerData(gameData.getPlayers().get(i), players[i]);
+        }
     }
 
     private PlayerData createPlayerData(GameUnit unit, int ownerId) {
@@ -191,8 +207,8 @@ public class Model {
         return level;
     }
 
-    public Detective getDetective() {
-        return detective;
+    public GameUnit[] getPlayers() {
+        return players;
     }
 
     public GameUnit[] getEnemies() {

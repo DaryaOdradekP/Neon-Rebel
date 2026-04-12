@@ -1,0 +1,35 @@
+{
+  "players" : [ {
+    "id" : 1,
+    "unitType" : "Detective",
+    "ownerId" : 0,
+    "stats" : {
+      "damageDealt" : 100.0,
+      "range" : 15,
+      "unitOfSpeed" : 1,
+      "manaAccumulated" : 50.0,
+      "totalGoldCollected" : 20
+    },
+    "items" : [ {
+      "codeName" : "NeonEmitter",
+      "count" : 1,
+      "owner" : 0
+    } ]
+  }, {
+    "id" : 2,
+    "unitType" : "DrWilliams",
+    "ownerId" : 1,
+    "stats" : {
+      "damageDealt" : 200.0,
+      "range" : 25,
+      "unitOfSpeed" : 1,
+      "manaAccumulated" : 80.0,
+      "totalGoldCollected" : 35
+    },
+    "items" : [ {
+      "codeName" : "DataParasite",
+      "count" : 1,
+      "owner" : 1
+    } ]
+  } ]
+}
