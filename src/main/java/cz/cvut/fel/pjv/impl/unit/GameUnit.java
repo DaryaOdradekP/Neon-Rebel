@@ -49,6 +49,10 @@ public abstract class GameUnit {
     private final Inventory inventory = new Inventory();
     private final Set<ItemType> collectedItemTypes = EnumSet.noneOf(ItemType.class);
 
+    private double damageDealt;
+    private double manaAccumulated;
+    private int totalGoldCollected;
+
     public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
                     int concentrationPoints, int speed, int reach,
                     UnitHitBox hitBox, int id) {
@@ -276,5 +280,45 @@ public abstract class GameUnit {
 
     public int getAttackCounter() {
         return attackCounter;
+    }
+
+    public double getDamageDealt() {
+        return damageDealt;
+    }
+
+    public void setDamageDealt(double damageDealt) {
+        this.damageDealt = damageDealt;
+    }
+
+    public int getReach() {
+        return reach;
+    }
+
+    public void setReach(int reach) {
+        this.reach = reach;
+    }
+
+    public double getManaAccumulated() {
+        return manaAccumulated;
+    }
+
+    public void setManaAccumulated(double manaAccumulated) {
+        this.manaAccumulated = manaAccumulated;
+    }
+
+    public int getTotalGoldCollected() {
+        return totalGoldCollected;
+    }
+
+    public void setTotalGoldCollected(int totalGoldCollected) {
+        this.totalGoldCollected = totalGoldCollected;
+    }
+
+    public void setSpeed(int speed) {
+        this.speed = speed;
+    }
+
+    public void clearInventory() {
+        inventory.clear();
     }
 }

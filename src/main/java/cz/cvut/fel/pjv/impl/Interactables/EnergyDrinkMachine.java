@@ -10,8 +10,8 @@ public class EnergyDrinkMachine extends GameItem implements Interactable {
     private static final int HEAL_AMOUNT = 4;
     private static final int MAX_HEALTH_BONUS = 1;
 
-    public EnergyDrinkMachine(int width, int height, int posY, int posX, String imgFolder) {
-        super(width, height, posY, posX, imgFolder);
+    public EnergyDrinkMachine(int width, int height, int posY, int posX) {
+        super(width, height, posY, posX);
     }
 
     @Override
