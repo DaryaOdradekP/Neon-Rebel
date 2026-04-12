@@ -1,18 +1,33 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import cz.cvut.fel.pjv.impl.items.Item;
+import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.save.GameData;
+import cz.cvut.fel.pjv.save.ItemData;
+import cz.cvut.fel.pjv.save.PlayerData;
+import cz.cvut.fel.pjv.save.StatsData;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Model {
-    private final Level level;
-    private final Detective detective;
-    private final GameUnit[] enemies;
-    private final double accY = 1;
 
-    public Model(Level level, Detective detective, GameUnit[] enemies) {
+    private static final String SAVE_FILE_PATH = "savegame.json";
+
+    private final Level level;
+    private final GameUnit[] players;
+    private final GameUnit[] enemies;
+
+    public Model(Level level, GameUnit[] players, GameUnit[] enemies) {
         this.level = level;
-        this.detective = detective;
+        this.players = players;
         this.enemies = enemies;
     }
 
@@ -20,8 +35,10 @@ public class Model {
         level.update();
         EnemyAI.update();
 
-        detective.direction = LevelUnitPositions.angleToCursor(detective);
-        detective.update();
+        for (GameUnit player : players) {
+            player.direction = LevelUnitPositions.angleToCursor(player);
+            player.update();
+        }
 
         for (GameUnit enemy : enemies) {
             enemy.update();
@@ -29,12 +46,177 @@ public class Model {
     }
 
     public Drawable[] getDrawables() {
-        Drawable[] ret = new Drawable[enemies.length + 2];
-        ret[0] = new Drawable(level.imgId, level.x, level.y);
-        ret[1] = new Drawable(detective.imgId, detective.getPosX(), detective.getPosY());
-        for (int i = 0; i < enemies.length; i++) {
-            ret[i + 2] = new Drawable(enemies[i].imgId, enemies[i].getPosX(), enemies[i].getPosY());
+        Drawable[] drawables = new Drawable[1 + players.length + enemies.length];
+        drawables[0] = new Drawable(level.imgId, level.x, level.y);
+
+        for (int i = 0; i < players.length; i++) {
+            drawables[i + 1] = new Drawable(
+                    players[i].imgId,
+                    players[i].getPosX(),
+                    players[i].getPosY()
+            );
         }
-        return ret;
+
+        for (int i = 0; i < enemies.length; i++) {
+            drawables[1 + players.length + i] = new Drawable(
+                    enemies[i].imgId,
+                    enemies[i].getPosX(),
+                    enemies[i].getPosY()
+            );
+        }
+
+        return drawables;
+    }
+
+    public void saveGame() {
+        GameData gameData = createGameData();
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+
+        try {
+            objectMapper.writeValue(new File(SAVE_FILE_PATH), gameData);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void loadGame() {
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        try {
+            GameData gameData = objectMapper.readValue(new File(SAVE_FILE_PATH), GameData.class);
+            applyGameData(gameData);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private GameData createGameData() {
+        GameData gameData = new GameData();
+        List<PlayerData> playerDataList = new ArrayList<>();
+
+        for (int i = 0; i < players.length; i++) {
+            playerDataList.add(createPlayerData(players[i], i));
+        }
+
+        gameData.setPlayers(playerDataList);
+        return gameData;
+    }
+
+    private void applyGameData(GameData gameData) {
+        if (gameData == null || gameData.getPlayers() == null) {
+            return;
+        }
+
+        for (int i = 0; i < players.length && i < gameData.getPlayers().size(); i++) {
+            applyPlayerData(gameData.getPlayers().get(i), players[i]);
+        }
+    }
+
+    private PlayerData createPlayerData(GameUnit unit, int ownerId) {
+        PlayerData playerData = new PlayerData();
+
+        playerData.setId(unit.getId());
+        playerData.setUnitType(unit.getClass().getSimpleName());
+        playerData.setOwnerId(ownerId);
+        playerData.setPosX(unit.getPosX());
+        playerData.setPosY(unit.getPosY());
+        playerData.setStats(createStatsData(unit));
+        playerData.setItems(createItemDataList(unit, ownerId));
+
+        return playerData;
+    }
+
+    private StatsData createStatsData(GameUnit unit) {
+        StatsData statsData = new StatsData();
+
+        statsData.setDamageDealt(unit.getDamageDealt());
+        statsData.setRange(unit.getReach());
+        statsData.setUnitOfSpeed(unit.getSpeed());
+        statsData.setManaAccumulated(unit.getManaAccumulated());
+        statsData.setTotalGoldCollected(unit.getTotalGoldCollected());
+
+        return statsData;
+    }
+
+    private List<ItemData> createItemDataList(GameUnit unit, int ownerId) {
+        List<ItemData> itemDataList = new ArrayList<>();
+
+        for (Item item : unit.getInventory().getItems()) {
+            itemDataList.add(createItemData(item, ownerId));
+        }
+
+        return itemDataList;
+    }
+
+    private ItemData createItemData(Item item, int ownerId) {
+        ItemData itemData = new ItemData();
+
+        itemData.setCodeName(item.getCodeName());
+        itemData.setCount(1);
+        itemData.setOwner(ownerId);
+
+        return itemData;
+    }
+
+    private void applyPlayerData(PlayerData playerData, GameUnit unit) {
+        if (playerData == null || unit == null) {
+            return;
+        }
+
+        unit.setPosX(playerData.getPosX());
+        unit.setPosY(playerData.getPosY());
+        applyStatsData(playerData.getStats(), unit);
+        applyItemDataList(playerData.getItems(), unit);
+    }
+
+    private void applyStatsData(StatsData statsData, GameUnit unit) {
+        if (statsData == null || unit == null) {
+            return;
+        }
+
+        unit.setDamageDealt(statsData.getDamageDealt());
+        unit.setReach(statsData.getRange());
+        unit.setSpeed(statsData.getUnitOfSpeed());
+        unit.setManaAccumulated(statsData.getManaAccumulated());
+        unit.setTotalGoldCollected(statsData.getTotalGoldCollected());
+    }
+
+    private void applyItemDataList(List<ItemData> itemDataList, GameUnit unit) {
+        if (itemDataList == null || unit == null) {
+            return;
+        }
+
+        unit.clearInventory();
+
+        for (ItemData itemData : itemDataList) {
+            restoreItem(itemData, unit);
+        }
+    }
+
+    private void restoreItem(ItemData itemData, GameUnit unit) {
+        if (itemData == null || unit == null) {
+            return;
+        }
+
+        ItemType itemType = ItemType.fromCodeName(itemData.getCodeName());
+        if (itemType == null) {
+            return;
+        }
+
+        Item item = new Item(itemType, 0);
+        unit.addItemToInventory(item);
+    }
+
+    public Level getLevel() {
+        return level;
+    }
+
+    public GameUnit[] getPlayers() {
+        return players;
+    }
+
+    public GameUnit[] getEnemies() {
+        return enemies;
     }
 }

@@ -22,9 +22,15 @@ public class DrWilliams extends GameUnit {
     if ((this.getPosX() >= 0 || vx >= 0) && (this.getPosX() <= 1010 - imgId.getWidth() || vx <= 0)) {
       this.setPosX(this.getPosX() + (Math.abs(vx*vy) > this.getSpeed() ? vx/1.41 : vx));
     }
-    this.getSkill().updateCD();
-    this.getAttack().updateCD();
-    this.getReactiveShieldAttack().updateCD();
+    if (this.getSkill() != null) {
+      this.getSkill().updateCD();
+    }
+    if (this.getAttack() != null) {
+      this.getAttack().updateCD();
+    }
+    if (this.getReactiveShieldAttack() != null) {
+      this.getReactiveShieldAttack().updateCD();
+    }
   }
 
   @Override

@@ -18,4 +18,13 @@ public enum ItemType {
     public String getCodeName() {
         return codeName;
     }
+
+    public static ItemType fromCodeName(String codeName) {
+        for (ItemType itemType : values()) {
+            if (itemType.codeName.equals(codeName)) {
+                return itemType;
+            }
+        }
+        return null;
+    }
 }

@@ -1,6 +1,5 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
-
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.DoubleHold;
@@ -22,22 +21,27 @@ import javafx.stage.Stage;
 import java.util.HashMap;
 import java.util.Map;
 
-public class NRApp extends Application{
+public class NRApp extends Application {
+
     private final double windowWidth = 1010;
     private final double windowHeight = 720;
-    private final Map<ImgId, Image> images = new HashMap<ImgId, Image>();
+    private final Map<ImgId, Image> images = new HashMap<>();
+
     Level level = new Level(ImgId.BGR, 0, 0);
+
     Detective detective = new Detective(ImgId.DETECTIVE, 128, 128, 1);
+    DrWilliams drWilliams = new DrWilliams(ImgId.DETECTIVE, 300, 300, 2);
 
-    Officer officer = new Officer(ImgId.DETECTIVE, 200, 200, 2);
-    Officer officer2 = new Officer(ImgId.DETECTIVE, 500, 500, 3);
+    Officer officer = new Officer(ImgId.DETECTIVE, 200, 200, 3);
+    Officer officer2 = new Officer(ImgId.DETECTIVE, 500, 500, 4);
 
+    GameUnit[] players = {detective, drWilliams};
     GameUnit[] enemies = {officer, officer2};
 
-    private final Model model = new Model(level, detective, enemies);
+    private final Model model = new Model(level, players, enemies);
 
     @Override
-    public void start(Stage stage) throws Exception {
+    public void start(Stage stage) {
         Canvas canvas = new Canvas(windowWidth, windowHeight);
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
@@ -45,31 +49,32 @@ public class NRApp extends Application{
             LevelUnitPositions.addUnit(unit);
             EnemyAI.addOfficer(unit);
         }
+
         setupDetective(detective);
-        EnemyAI.addPlayerControlledUnit(detective);
-        LevelUnitPositions.addUnit(detective);
+        setupDrWilliams(drWilliams);
+
+        for (GameUnit player : players) {
+            EnemyAI.addPlayerControlledUnit(player);
+            LevelUnitPositions.addUnit(player);
+        }
 
         canvas.addEventHandler(MouseEvent.MOUSE_MOVED, mouseEvent -> {
             Cursor.setCursorY(mouseEvent.getY());
             Cursor.setCursorX(mouseEvent.getX());
         });
 
-
-
         canvas.setFocusTraversable(true);
+
         canvas.setOnKeyPressed(new EventHandler<KeyEvent>() {
             @Override
             public void handle(KeyEvent keyEvent) {
-                if(keyEvent.getCode() == KeyCode.W) {
+                if (keyEvent.getCode() == KeyCode.W) {
                     detective.vy = -5;
-                }
-                else if(keyEvent.getCode() == KeyCode.A) {
+                } else if (keyEvent.getCode() == KeyCode.A) {
                     detective.vx = -5;
-                }
-                else if(keyEvent.getCode() == KeyCode.S) {
+                } else if (keyEvent.getCode() == KeyCode.S) {
                     detective.vy = 5;
-                }
-                else if(keyEvent.getCode() == KeyCode.D) {
+                } else if (keyEvent.getCode() == KeyCode.D) {
                     detective.vx = 5;
                 }
 
@@ -80,47 +85,28 @@ public class NRApp extends Application{
                 if (keyEvent.getCode() == KeyCode.Q) {
                     detective.onSkill();
                 }
-
-                if (keyEvent.getCode() == KeyCode.E) {
-                    officer.setPosX(300);
-                    officer.setPosY(300);
-                    officer2.setPosX(450);
-                    officer2.setPosY(450);
-                }
             }
         });
 
         canvas.setOnKeyReleased(new EventHandler<KeyEvent>() {
             @Override
             public void handle(KeyEvent keyEvent) {
-                if(keyEvent.getCode() == KeyCode.W) {
+                if (keyEvent.getCode() == KeyCode.W) {
                     detective.vy = 0;
-                }
-                else if(keyEvent.getCode() == KeyCode.A) {
+                } else if (keyEvent.getCode() == KeyCode.A) {
+                    detective.vx = 0;
+                } else if (keyEvent.getCode() == KeyCode.S) {
+                    detective.vy = 0;
+                } else if (keyEvent.getCode() == KeyCode.D) {
                     detective.vx = 0;
                 }
-                else if(keyEvent.getCode() == KeyCode.S) {
-                    detective.vy = 0;
-                }
-                else if(keyEvent.getCode() == KeyCode.D) {
-                    detective.vx = 0;
-                }
-
             }
         });
 
         AnimationTimer timer = new AnimationTimer() {
             @Override
             public void handle(long l) {
-//                System.out.println("Cursor at: " + Cursor.getCursorX() + " " + Cursor.getCursorY() );
-//                detective.setPosY(Cursor.getCursorY() - detective.imgId.getHeight()/2);
-//                detective.setPosX(Cursor.getCursorX() - detective.imgId.getWidth()/2);
-
-//                System.out.println("Cursor angle is" + LevelUnitPositions.angleToCursor(detective));
-                // Model - update
                 model.update();
-
-                // View - draw
                 render(gc);
             }
         };
@@ -143,11 +129,12 @@ public class NRApp extends Application{
     }
 
     private void setupDetective(Detective detective) {
-        detective.setAttack(new Attack(detective,10, 600, 10, 10));
-//        detective.setSkill(new Dash(detective, 200, 50));
+        detective.setAttack(new Attack(detective, 10, 600, 10, 10));
         detective.setSkill(new DoubleHold(detective, 180, 600));
-//        detective.setAttack(new FireBall(detective, 5, 500, 50, 60, 300, 0));
-//        detective.setAttack(new ChainLighting(detective, 5, 10, 1, 2 , 180));
+    }
+
+    private void setupDrWilliams(DrWilliams drWilliams) {
+        // TODO setup DrWilliams attack and skill
     }
 
     private void loadImages() {

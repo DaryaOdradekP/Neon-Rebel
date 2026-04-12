@@ -1,19 +1,19 @@
 package cz.cvut.fel.pjv.impl.unit;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
-import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.items.Inventory;
-import cz.cvut.fel.pjv.impl.unit.units.Units;
+
 import java.util.EnumSet;
 import java.util.Set;
 
-public abstract class GameUnit extends GameItem {
+public abstract class GameUnit {
 
     // Position and movement
+    protected double posX, posY;
     protected double vx, vy;
     public double direction;
 
@@ -51,8 +51,7 @@ public abstract class GameUnit extends GameItem {
 
     public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
                     int concentrationPoints, int speed, int reach,
-                    UnitHitBox hitBox, int id, double posX, double posY) {
-        super(posX, posY);
+                    UnitHitBox hitBox, int id) {
         this.imgId = imgId;
         this.ally = ally;
         this.id = id;
@@ -63,20 +62,6 @@ public abstract class GameUnit extends GameItem {
         this.reach = reach;
         this.coins = 0;
         this.hitBox = hitBox;
-    }
-
-    public GameUnit(ImgId imgId, boolean ally, int id, Units unitData, double posX, double posY) {
-        super(posX, posY);
-        this.imgId = imgId;
-        this.ally = ally;
-        this.id = id;
-        this.health = unitData.getHealth();
-        this.maxHealth = unitData.getMaxHealth();
-        this.concentrationPoints = unitData.getConcentrationPoints();
-        this.speed = unitData.getSpeed();
-        this.reach = unitData.getReach();
-        this.coins = 0;
-        this.hitBox = unitData.getHitBox();
     }
 
     // Inventory
@@ -208,6 +193,30 @@ public abstract class GameUnit extends GameItem {
     public abstract void update();
 
     // Position
+
+    public double getPosX() {
+        return posX;
+    }
+
+    public void setPosX(double posX) {
+        this.posX = posX;
+    }
+
+    public double getPosY() {
+        return posY;
+    }
+
+    public void setPosY(double posY) {
+        this.posY = posY;
+    }
+
+    public void incrementX(double X) {
+        this.posX += X;
+    }
+
+    public void incrementY(double Y) {
+        this.posY += Y;
+    }
 
     public double getDirection() {
         return direction;
