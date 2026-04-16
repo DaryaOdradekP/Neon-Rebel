@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.impl.Interactables;
 
+import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
@@ -26,8 +27,8 @@ public class Trader extends GameItem implements Interactable {
 
     private final List<Item> itemsForSale;
 
-    public Trader(double width, double height, double posY, double posX) {
-        super(posX, posY, width, height);
+    public Trader(ImgId imgId, double posX, double posY) {
+        super(posX, posY, imgId);
         this.itemsForSale = generateRandomItems();
     }
 

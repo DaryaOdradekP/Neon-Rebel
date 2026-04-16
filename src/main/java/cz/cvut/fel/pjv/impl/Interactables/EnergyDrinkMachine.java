@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.impl.Interactables;
 
+import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
@@ -10,8 +11,8 @@ public class EnergyDrinkMachine extends GameItem implements Interactable {
     private static final int HEAL_AMOUNT = 4;
     private static final int MAX_HEALTH_BONUS = 1;
 
-    public EnergyDrinkMachine(int width, int height, int posY, int posX) {
-        super(width, height, posY, posX);
+    public EnergyDrinkMachine(ImgId imgId, int posY, int posX) {
+        super(posX, posY, imgId);
     }
 
     @Override

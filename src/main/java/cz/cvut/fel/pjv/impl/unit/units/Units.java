@@ -1,27 +1,43 @@
 package cz.cvut.fel.pjv.impl.unit.units;
 
+import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
 
 public enum Units {
-    DETECTIVE(10, 10, 10, 100, 500, 0, new UnitHitBox(30, 64, 64)),
-    DRWILLIAMS(10, 10, 10, 100, 500, 0, new UnitHitBox(30, 64, 64)),
-    SECURITY(10, 10, 10, 100, 500, 0, new UnitHitBox(30, 64, 64)),
-    OFFICER(10, 10, 10, 100, 500, 0, new UnitHitBox(30, 64, 64)),
-    CHIEF(10, 10, 10, 100, 500, 0, new UnitHitBox(30, 64, 64));
+    DETECTIVE(10, 10, 10, 100, 100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
+    DRWILLIAMS(10, 10, 10,100,  100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
+    SECURITY(10, 10, 10,  100, 100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
+    OFFICER(10, 10, 10,  100,100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
+    CHIEF(10, 10, 10, 100,100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE);
 
     private int health, concentrationPoints, cpRegen;
-    private int maxHealth;
+    private int maxHealth, maxCP;
     private int speed, reach;
     private final UnitHitBox hitBox;
+    private final ImgId imgId;
 
-    Units(int health, int concentrationPoints, int cpRegen, int maxHealth, int speed, int reach, UnitHitBox hitBox) {
+    Units(int health, int concentrationPoints, int cpRegen, int maxCP, int maxHealth, int speed, int reach, UnitHitBox hitBox, ImgId imgId) {
         this.health = health;
         this.concentrationPoints = concentrationPoints;
         this.cpRegen = cpRegen;
+        this.maxCP = maxCP;
         this.maxHealth = maxHealth;
         this.speed = speed;
         this.reach = reach;
         this.hitBox = hitBox;
+        this.imgId = imgId;
+    }
+
+    public ImgId getImgId() {
+        return imgId;
+    }
+
+    public int getMaxCP() {
+        return maxCP;
+    }
+
+    public void setMaxCP(int maxCP) {
+        this.maxCP = maxCP;
     }
 
     public int getHealth() {

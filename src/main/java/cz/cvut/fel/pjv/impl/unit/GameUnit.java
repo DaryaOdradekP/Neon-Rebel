@@ -8,16 +8,16 @@ import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.items.Inventory;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
+import cz.cvut.fel.pjv.utils.Constants;
 
 import java.util.EnumSet;
 import java.util.Set;
 
-public abstract class GameUnit extends GameItem {
+public class GameUnit extends GameItem {
     //
     protected double vx, vy;
     public double direction;
-
-
+    private final double sqrt2 = Math.sqrt(2);
     // Identity
     private final boolean ally;
     private final int id;
@@ -25,6 +25,7 @@ public abstract class GameUnit extends GameItem {
     // Stats
     private int health;
     private int concentrationPoints;
+    private int maxCP;
     private int cpRegen;
     private int maxHealth;
     private int speed;
@@ -52,7 +53,7 @@ public abstract class GameUnit extends GameItem {
     private int totalGoldCollected;
 
     public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
-                    int concentrationPoints, int speed, int reach,
+                    int concentrationPoints, int maxCP, int speed, int reach,
                     UnitHitBox hitBox, int id, double posX, double posY) {
         super(posX, posY, imgId);
         this.ally = ally;
@@ -60,19 +61,21 @@ public abstract class GameUnit extends GameItem {
         this.health = health;
         this.maxHealth = maxHealth;
         this.concentrationPoints = concentrationPoints;
+        this.maxCP = maxCP;
         this.speed = speed;
         this.reach = reach;
         this.coins = 0;
         this.hitBox = hitBox;
     }
 
-    public GameUnit(double posX, double posY, ImgId imgId, boolean ally, int id, Units unitData) {
-        super(posX, posY, imgId);
+    public GameUnit(double posX, double posY, boolean ally, int id, Units unitData) {
+        super(posX, posY, unitData.getImgId());
         this.ally = ally;
         this.id = id;
         this.health = unitData.getHealth();
         this.maxHealth = unitData.getMaxHealth();
         this.concentrationPoints = unitData.getConcentrationPoints();
+        this.maxCP = unitData.getMaxCP();
         this.speed = unitData.getSpeed();
         this.reach = unitData.getReach();
         this.coins = 0;
@@ -212,8 +215,14 @@ public abstract class GameUnit extends GameItem {
     };
 
     public void update() {
+        double actVx = Math.abs(vx * vy) > this.speed ? vx/sqrt2 : vx;
+        double actVy = Math.abs(vx * vy) > this.speed ? vy/sqrt2 : vy;
 
-    };
+        posX += posX >= Constants.getRoomXmin() ? (posX <= Constants.getRoomXmax() ? actVx : (actVx <= 0 ? actVx : 0))
+                : (actVx >= 0 ? actVx : 0);
+        posY += posY >= Constants.getRoomYmin() ? (posY <= Constants.getRoomYmax()? actVy : (actVy <= 0 ? actVy : 0))
+                : (actVy >= 0 ? actVy : 0);
+    }
 
     public double getDirection() {
         return direction;
