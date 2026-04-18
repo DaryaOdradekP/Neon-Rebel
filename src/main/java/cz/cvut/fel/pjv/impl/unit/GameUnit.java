@@ -168,10 +168,6 @@ public class GameUnit extends GameItem {
 
     // Combat
 
-    public int getAttackDamage() {
-        return attack.getDamage();
-    }
-
     public UnitHitBox getHitBox() {
         return hitBox;
     }
@@ -204,6 +200,9 @@ public class GameUnit extends GameItem {
 
     public void onAttack() {
         this.getAttack().onAttack();
+        if (doubleHold) {
+            this.getAttack().onAttack();
+        }
     };
 
     public void onSkill() {
@@ -211,7 +210,10 @@ public class GameUnit extends GameItem {
     }
 
     public void onHit() {
-
+        // hit effect
+        if (reactiveShield) {
+            this.reactiveShieldAttack.onAttack();
+        }
     };
 
     public void update() {

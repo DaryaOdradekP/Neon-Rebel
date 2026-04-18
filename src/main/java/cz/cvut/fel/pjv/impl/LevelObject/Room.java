@@ -33,10 +33,6 @@ public class Room {
         return height;
     }
 
-    public void init(GameUnit[] players) {
-        // set LevelUnitPositions
-    }
-
     public char getName() {
         return name;
     }

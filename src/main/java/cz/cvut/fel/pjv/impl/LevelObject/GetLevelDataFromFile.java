@@ -19,6 +19,7 @@ public class GetLevelDataFromFile {
     private final GameUnit[] players;
     private final List<Level> levels =  new LinkedList<>();
     private Room secret = null;
+//    private boolean currentLevelHasSecret = false;
     private Room start;
     private Room end;
     private final Scanner scanner;
@@ -46,6 +47,7 @@ public class GetLevelDataFromFile {
 
         for (String levelCode : levelCodes) {
             levels.add(createLevel(levelCode));
+            secret = null;
         }
 
         return levels.toArray(new Level[0]);
@@ -62,9 +64,10 @@ public class GetLevelDataFromFile {
             next = i == levelCode.length() ? 0 : levelCode.charAt(i);
             rooms.add(createRoom(name, prev, next));
         }
-        if (secret != null) rooms.add(rooms.size() - 1, secret); // not added at the end, so the END room remains there
+        Level level = new Level(rooms.toArray(new Room[0]), this.players);
+        if (secret != null) level.setSecret(secret); // not added at the end, so the END room remains there
 
-        return new Level(rooms.toArray(new Room[0]), this.players);
+        return level;
     }
 
 

@@ -40,21 +40,17 @@ public class Model {
         }
 
         char name;
-        Room nextRoom = null;
         for (Door door : current.getDoors()) {
             if (door.canInteractWith(player)) {
                 name = door.getName();
                 if (currentLevel.hasRoomName(name)) {
-                    nextRoom = currentLevel.getRoomByName(name);
+                    currentLevel.initRoom(name);
                 } else {
-                    nextRoom = levels[++currentLevelId].getStart();
+                    currentLevel = levels[++currentLevelId];
+                    currentLevel.initRoom('S'); // init start room of the next level
                 }
             }
         }
-        if (nextRoom == null) return;
-
-        nextRoom.init(players);
-        currentLevel.setCurrentRoom(nextRoom);
     }
 
 
