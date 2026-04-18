@@ -60,14 +60,14 @@ public class GetLevelDataFromFile {
     public void saveLevels() {};
 
     public Interactable createTrader(double posX, double posY, double width, double height) {
-        return new Trader(posX, posX, width, height);
+        return new Trader(posY, posX);
     }
 
     public Interactable createEDM(double posX, double posY, double width, double height) {
-        return new Trader(posX, posX, width, height);
+        return new Trader(posX, posX);
     }
 
-    public Interactable createDoor(char name, double posX, double posY, double width, double height) {
-        return new Door(posX, posY, width, height, name);
+    public Interactable createDoor(char name, double posX, double posY) {
+        return new Door(posX, posY, name);
     }
 }

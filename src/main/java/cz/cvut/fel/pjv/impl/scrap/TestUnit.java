@@ -9,7 +9,7 @@ public class TestUnit extends GameUnit {
     public TestUnit(ImgId imgId, boolean ally, int health, int maxHealth,
                     int concentrationPoints, int speed, int reach,
                     UnitHitBox hitBox, int id) {
-        super(imgId, ally, health, maxHealth, concentrationPoints, speed, reach, hitBox, id);
+        super(imgId, ally, health, maxHealth, concentrationPoints, speed, reach, hitBox, id, 0, 0);
     }
 
     @Override

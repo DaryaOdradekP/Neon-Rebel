@@ -9,7 +9,6 @@ import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.items.Inventory;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 
-import java.util.EnumSet;
 import java.util.Set;
 
 public abstract class GameUnit extends GameItem {
@@ -43,13 +42,8 @@ public abstract class GameUnit extends GameItem {
     private boolean doubleHold = false;
     private boolean reactiveShield = false;
 
-    // Inventory
-    private final Inventory inventory = new Inventory();
-    private final Set<ItemType> collectedItemTypes = EnumSet.noneOf(ItemType.class);
-
-    private double damageDealt;
-    private double manaAccumulated;
-    private int totalGoldCollected;
+    private final UnitProgress unitProgress = new UnitProgress();
+    private final UnitInventoryData inventoryData = new UnitInventoryData();
 
     public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
                     int concentrationPoints, int speed, int reach,
@@ -82,29 +76,31 @@ public abstract class GameUnit extends GameItem {
     // Inventory
 
     public Inventory getInventory() {
-        return inventory;
+        return inventoryData.getInventory();
     }
 
     public boolean addItemToInventory(Item item) {
-        return inventory.addItem(item);
+        return inventoryData.addItemToInventory(item);
     }
 
     public boolean hasItem(ItemType itemType) {
-        return inventory.hasItem(itemType);
+        return inventoryData.hasItem(itemType);
     }
 
     public int countItem(ItemType itemType) {
-        return inventory.countItem(itemType);
+        return inventoryData.countItem(itemType);
     }
 
     public boolean hasCollectedItem(ItemType itemType) {
-        return false;
+        return inventoryData.hasCollectedItem(itemType);
     }
 
-    public void registerCollectedItem(ItemType itemType) { }
+    public void registerCollectedItem(ItemType itemType) {
+        inventoryData.registerCollectedItem(itemType);
+    }
 
     public Set<ItemType> getCollectedItemTypes() {
-        return null;
+        return inventoryData.getCollectedItemTypes();
     }
 
     // Health, mana, coins
@@ -276,11 +272,11 @@ public abstract class GameUnit extends GameItem {
     }
 
     public double getDamageDealt() {
-        return damageDealt;
+        return unitProgress.getDamageDealt();
     }
 
     public void setDamageDealt(double damageDealt) {
-        this.damageDealt = damageDealt;
+        unitProgress.setDamageDealt(damageDealt);
     }
 
     public int getReach() {
@@ -292,19 +288,19 @@ public abstract class GameUnit extends GameItem {
     }
 
     public double getManaAccumulated() {
-        return manaAccumulated;
+        return unitProgress.getManaAccumulated();
     }
 
     public void setManaAccumulated(double manaAccumulated) {
-        this.manaAccumulated = manaAccumulated;
+        unitProgress.setManaAccumulated(manaAccumulated);
     }
 
     public int getTotalGoldCollected() {
-        return totalGoldCollected;
+        return unitProgress.getTotalGoldCollected();
     }
 
     public void setTotalGoldCollected(int totalGoldCollected) {
-        this.totalGoldCollected = totalGoldCollected;
+        unitProgress.setTotalGoldCollected(totalGoldCollected);
     }
 
     public void setSpeed(int speed) {
@@ -312,6 +308,6 @@ public abstract class GameUnit extends GameItem {
     }
 
     public void clearInventory() {
-        inventory.clear();
+        inventoryData.clearInventory();
     }
 }

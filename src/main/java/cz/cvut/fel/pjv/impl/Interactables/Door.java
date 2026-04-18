@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.impl.Interactables;
 
+import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
@@ -9,11 +10,11 @@ import cz.cvut.fel.pjv.impl.unit.GameUnit;
 public class Door extends GameItem implements Interactable {
 
     private static final double INTERACTION_DISTANCE = 60.0;
-    private final char Name;
+    private final char name;
 
-    public Door( double posY, double posX, double width, double height, char name) {
-        super(posX, posY, width, height);
-        Name = name;
+    public Door(double posY, double posX, char name) {
+        super(posX, posY, ImgId.DOOR);
+        this.name = name;
     }
 
     @Override
@@ -41,6 +42,6 @@ public class Door extends GameItem implements Interactable {
     }
 
     public char getName() {
-        return Name;
+        return name;
     }
 }
