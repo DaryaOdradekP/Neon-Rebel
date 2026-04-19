@@ -13,24 +13,17 @@ public class Room {
     private final Interactable[] interactables;
     private final Door[] doors;
     private boolean cleared = false;
-    private final double width, height;
 
-    public Room(ImgId bgr, char name, GameUnit[] enemies, Interactable[] interactables, Door[] doors, double width, double heigth) {
+    public Room(ImgId bgr, char name, GameUnit[] enemies, Interactable[] interactables, Door[] doors) {
         this.bgr = bgr;
         this.name = name;
         this.enemies = enemies;
         this.interactables = interactables;
         this.doors = doors;
-        this.width = width;
-        this.height = heigth;
     }
 
-    public double getWidth() {
-        return width;
-    }
-
-    public double getHeight() {
-        return height;
+    public void init(GameUnit[] players) {
+        // set LevelUnitPositions
     }
 
     public char getName() {
