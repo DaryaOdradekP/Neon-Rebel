@@ -27,8 +27,8 @@ public class Trader extends GameItem implements Interactable {
 
     private final List<Item> itemsForSale;
 
-    public Trader(ImgId imgId, double posX, double posY) {
-        super(posX, posY, imgId);
+    public Trader(double posY, double posX) {
+        super(posX, posY, ImgId.TRADER);
         this.itemsForSale = generateRandomItems();
     }
 
@@ -75,7 +75,6 @@ public class Trader extends GameItem implements Interactable {
         }
 
         Item item = getItemByIndex(index);
-
         performPurchase(gameUnit, item);
         removeItemFromSale(index);
 
@@ -101,6 +100,10 @@ public class Trader extends GameItem implements Interactable {
     private InteractionResult getBuyAvailability(GameUnit gameUnit, int index) {
         if (gameUnit == null) {
             return InteractionResult.CANNOT_INTERACT;
+        }
+
+        if (!canInteractWith(gameUnit)) {
+            return InteractionResult.TOO_FAR;
         }
 
         if (!isValidIndex(index)) {
@@ -129,21 +132,8 @@ public class Trader extends GameItem implements Interactable {
     }
 
     private void performPurchase(GameUnit gameUnit, Item item) {
-        addItemToPlayer(gameUnit, item);
-        chargePlayer(gameUnit, item);
-        registerItem(gameUnit, item);
-    }
-
-    private void addItemToPlayer(GameUnit gameUnit, Item item) {
-        // TODO
-    }
-
-    private void chargePlayer(GameUnit gameUnit, Item item) {
-        // TODO
-    }
-
-    private void registerItem(GameUnit gameUnit, Item item) {
-        // TODO
+        gameUnit.tryCollectItem(item);
+        gameUnit.spendCoins(item.getPrice());
     }
 
     private void removeItemFromSale(int index) {

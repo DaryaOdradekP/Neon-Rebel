@@ -40,7 +40,6 @@ public class Level {
     }
 
     public void setCurrentRoom(char name) {
-        if (name == secret.getName()) this.currentRoom = secret;
         for (Room room : rooms) {
             if (room.getName() == name) this.currentRoom = room;
         }
@@ -56,7 +55,6 @@ public class Level {
     }
 
     public boolean hasRoomName(char name) {
-        if (name == secret.getName()) return true;
         for (Room room : rooms) {
             if (room.getName() == name) return true;
         }
@@ -64,20 +62,10 @@ public class Level {
     }
 
     public Room getRoomByName(char name) {
-        if (name == secret.getName()) return secret;
         for (Room room : rooms) {
             if (room.getName() == name) return room;
         }
         return start;
-    }
-
-    public Room initRoom(char name) {
-        Room room = getRoomByName(name);
-        setCurrentRoom(name);
-        LevelUnitPositions.reset();
-        LevelUnitPositions.set(players);
-        LevelUnitPositions.set(room.getEnemies());
-        return room;
     }
 
     public Room getStart() {
