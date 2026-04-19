@@ -51,7 +51,7 @@ public class LevelUnitPositions {
     private static boolean calculateInteraction(GameUnit target, GameUnit gameUnit) {
         double hitBoxDist = Math.abs((target.getPosY() + target.getHitBox().getyOffset()
                 - calculateProj(gameUnit, target.getPosX() + target.getHitBox().getxOffset()))
-                * Math.cos(gameUnit.direction));
+                * Math.cos(gameUnit.getDirection()));
 
     /* three conditions:
         1. distance between the attack line and the unit is less or equal to
@@ -73,7 +73,7 @@ public class LevelUnitPositions {
     }
 
     private static double calculateProj(GameUnit gameUnit, double posX) {
-        return (gameUnit.getPosY() + gameUnit.getHitBox().getyOffset() - Math.tan(gameUnit.direction) * (gameUnit.getPosX() + gameUnit.getHitBox().getxOffset() - posX));
+        return (gameUnit.getPosY() + gameUnit.getHitBox().getyOffset() - Math.tan(gameUnit.getDirection()) * (gameUnit.getPosX() + gameUnit.getHitBox().getxOffset() - posX));
     }
 
     public static void updateUnitStatus() {

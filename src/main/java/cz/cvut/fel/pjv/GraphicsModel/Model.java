@@ -36,7 +36,7 @@ public class Model {
         EnemyAI.update();
 
         for (GameUnit player : players) {
-            player.direction = LevelUnitPositions.angleToCursor(player);
+            player.setDirection(LevelUnitPositions.angleToCursor(player));
             player.update();
         }
 

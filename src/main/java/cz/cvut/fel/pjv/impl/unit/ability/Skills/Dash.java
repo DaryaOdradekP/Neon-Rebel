@@ -24,8 +24,8 @@ public class Dash implements Skill {
         else CDTimer = CD;
         unit.setConcentrationPoints(unit.getConcentrationPoints() - cPointsNeed);
 
-        double xIncrement = dashDistance * Math.cos(unit.direction);
-        double yIncrement = dashDistance * Math.sin(unit.direction);
+        double xIncrement = dashDistance * Math.cos(unit.getDirection());
+        double yIncrement = dashDistance * Math.sin(unit.getDirection());
 
         unit.incrementX(xIncrement);
         unit.incrementY(yIncrement);
