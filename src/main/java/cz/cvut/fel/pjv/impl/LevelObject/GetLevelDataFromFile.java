@@ -8,8 +8,10 @@ import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.utils.Constants;
 
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
+import java.io.PrintWriter;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Scanner;
@@ -23,12 +25,14 @@ public class GetLevelDataFromFile {
     private Room start;
     private Room end;
     private final Scanner scanner;
+    private final PrintWriter printWriter;
     private static final String[] codeNames = {"Secret", "Trader", "Drink", "Officer", "Security", "Chief", "Boss"};
 
     public GetLevelDataFromFile(String saveFileName, GameUnit[] players) throws FileNotFoundException {
         this.saveFileName = saveFileName;
         this.scanner = new Scanner(new FileReader(saveFileName));
         this.players = players;
+        this.printWriter = new PrintWriter(saveFileName);
     }
 
     public String getSaveFileName() {
