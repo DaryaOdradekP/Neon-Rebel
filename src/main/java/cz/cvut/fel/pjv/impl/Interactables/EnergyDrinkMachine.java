@@ -30,6 +30,7 @@ public class EnergyDrinkMachine extends GameItem implements Interactable {
         double dx = unitX - centerX;
         double dy = unitY - centerY;
 
+
         double distance = Math.sqrt(dx * dx + dy * dy);
         return distance <= INTERACTION_DISTANCE;
     }
