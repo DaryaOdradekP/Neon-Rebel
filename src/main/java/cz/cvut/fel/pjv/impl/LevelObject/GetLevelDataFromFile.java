@@ -2,11 +2,13 @@ package cz.cvut.fel.pjv.impl.LevelObject;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
+import cz.cvut.fel.pjv.impl.Interactables.EnergyDrinkMachine;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.Interactables.Trader;
+import cz.cvut.fel.pjv.impl.items.Item;
+import cz.cvut.fel.pjv.impl.items.ItemPickup;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -20,6 +22,10 @@ public class GetLevelDataFromFile {
 
     public GetLevelDataFromFile(String saveFileName) {
         this.saveFileName = saveFileName;
+    }
+
+    public Interactable createItemPickup(double posX, double posY, ImgId imgId, Item item) {
+        return new ItemPickup(posX, posY, imgId, item);
     }
 
     public String getSaveFileName() {
@@ -48,23 +54,22 @@ public class GetLevelDataFromFile {
     }
 
     public void readRoomParams() {
-        return;
     }
 
     public void saveRoomParams() {
-        return;
+
     }
 
-    public void saveRooms() {};
+    public void saveRooms() {}
 
-    public void saveLevels() {};
+    public void saveLevels() {}
 
     public Interactable createTrader(double posX, double posY, double width, double height) {
         return new Trader(posY, posX);
     }
 
     public Interactable createEDM(double posX, double posY, double width, double height) {
-        return new Trader(posX, posX);
+        return new EnergyDrinkMachine(posX, posY);
     }
 
     public Interactable createDoor(char name, double posX, double posY) {

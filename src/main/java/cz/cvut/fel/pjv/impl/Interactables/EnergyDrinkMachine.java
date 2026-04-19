@@ -41,8 +41,8 @@ public class EnergyDrinkMachine extends GameItem implements Interactable {
             return result;
         }
 
-        applyEffect(gameUnit);
         chargePlayer(gameUnit);
+        applyEffect(gameUnit);
 
         return InteractionResult.SUCCESS;
     }
@@ -69,14 +69,14 @@ public class EnergyDrinkMachine extends GameItem implements Interactable {
     }
 
     private void applyHeal(GameUnit gameUnit) {
-        // TODO
+        gameUnit.heal(HEAL_AMOUNT);
     }
 
     private void applyMaxHealthBonus(GameUnit gameUnit) {
-        // TODO
+        gameUnit.increaseMaxHealth(MAX_HEALTH_BONUS);
     }
 
     private void chargePlayer(GameUnit gameUnit) {
-        // TODO
+        gameUnit.spendCoins(PRICE);
     }
 }
