@@ -3,10 +3,11 @@ package cz.cvut.fel.pjv.GraphicsModel;
 public enum ImgId {
     BGR("BGR.png"),
     DETECTIVE("projpjv_MOVE.png"),
-    DOOR("door.png"),
-    TRADER("trader.png"),
-    ENERGY_DRINK_MACHINE("edm.png");
+    DOOR("Door.png"),
+    TRADER("Trader.png"),
+    EDM("EDM.png"),
 
+    ;
     private final String imageName;
     private double width, height;
 

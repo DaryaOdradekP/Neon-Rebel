@@ -11,8 +11,8 @@ public class EnergyDrinkMachine extends GameItem implements Interactable {
     private static final int HEAL_AMOUNT = 4;
     private static final int MAX_HEALTH_BONUS = 1;
 
-    public EnergyDrinkMachine(double posX, double posY) {
-        super(posX, posY, ImgId.ENERGY_DRINK_MACHINE);
+    public EnergyDrinkMachine(ImgId imgId, int posY, int posX) {
+        super(posX, posY, imgId);
     }
 
     @Override
@@ -41,8 +41,8 @@ public class EnergyDrinkMachine extends GameItem implements Interactable {
             return result;
         }
 
-        chargePlayer(gameUnit);
         applyEffect(gameUnit);
+        chargePlayer(gameUnit);
 
         return InteractionResult.SUCCESS;
     }
@@ -69,14 +69,14 @@ public class EnergyDrinkMachine extends GameItem implements Interactable {
     }
 
     private void applyHeal(GameUnit gameUnit) {
-        gameUnit.heal(HEAL_AMOUNT);
+        // TODO
     }
 
     private void applyMaxHealthBonus(GameUnit gameUnit) {
-        gameUnit.increaseMaxHealth(MAX_HEALTH_BONUS);
+        // TODO
     }
 
     private void chargePlayer(GameUnit gameUnit) {
-        gameUnit.spendCoins(PRICE);
+        // TODO
     }
 }

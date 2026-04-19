@@ -2,58 +2,128 @@ package cz.cvut.fel.pjv.impl.LevelObject;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
-import cz.cvut.fel.pjv.impl.Interactables.EnergyDrinkMachine;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.Interactables.Trader;
-import cz.cvut.fel.pjv.impl.items.Item;
-import cz.cvut.fel.pjv.impl.items.ItemPickup;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.units.Units;
+import cz.cvut.fel.pjv.utils.Constants;
 
+import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Scanner;
 
 public class GetLevelDataFromFile {
-    private String saveFileName;
-    private final List<Room> rooms = new LinkedList<>();
+    private final String saveFileName;
+    private final GameUnit[] players;
     private final List<Level> levels =  new LinkedList<>();
-    private Room secret;
+    private Room secret = null;
+//    private boolean currentLevelHasSecret = false;
     private Room start;
     private Room end;
+    private final Scanner scanner;
+    private static final String[] codeNames = {"Secret", "Trader", "Drink", "Officer", "Security", "Chief", "Boss"};
 
-    public GetLevelDataFromFile(String saveFileName) {
+    public GetLevelDataFromFile(String saveFileName, GameUnit[] players) throws FileNotFoundException {
         this.saveFileName = saveFileName;
-    }
-
-    public Interactable createItemPickup(double posX, double posY, ImgId imgId, Item item) {
-        return new ItemPickup(posX, posY, imgId, item);
+        this.scanner = new Scanner(new FileReader(saveFileName));
+        this.players = players;
     }
 
     public String getSaveFileName() {
         return saveFileName;
     }
 
-    public void setSaveFileName(String saveFileName) {
-        this.saveFileName = saveFileName;
+    public Level[] initLevels() {
+        scanner.reset();
+        while (scanner.hasNext() && !scanner.hasNext("STR")); // skip to level structures
+        scanner.nextLine();
+        LinkedList<String> levelCodes = new LinkedList<>();
+
+        while (scanner.hasNextLine()) {
+           levelCodes.add(scanner.nextLine());
+        }
+
+        for (String levelCode : levelCodes) {
+            levels.add(createLevel(levelCode));
+            secret = null;
+        }
+
+        return levels.toArray(new Level[0]);
     }
 
-    public void initLevels() {
-        if (saveFileName == null) return;
-        List<Room> roomsLL = new LinkedList<>();
+    private Level createLevel(String levelCode) {
+        LinkedList<Room> rooms = new LinkedList<>();
+        char name = 0, prev, next;
 
-        // while (!getline(saveFileName).equals("STR")) {
-        //      Read room params
-        //      init room
-        //      if (name == 'S') secret == room; add to all levels
-        // }
+        next = levelCode.charAt(0);
+        for (int i = 1; i < levelCode.length() + 1; ++i) {
+            prev = name;
+            name = next;
+            next = i == levelCode.length() ? 0 : levelCode.charAt(i);
+            rooms.add(createRoom(name, prev, next));
+        }
+        Level level = new Level(rooms.toArray(new Room[0]), this.players);
+        if (secret != null) level.setSecret(secret); // not added at the end, so the END room remains there
 
-        // read all structures, init levels
+        return level;
     }
 
-    public void initRoom(GameUnit[] enemies, char name, Interactable[] interactables, Door[] doors) {
-        rooms.add(new Room(ImgId.BGR, name, enemies, interactables, doors));
-    }
 
-    public void readRoomParams() {
+    public Room createRoom(char name, char prev, char next) {
+        LinkedList<GameUnit> enemies = new LinkedList<>();
+        LinkedList<Interactable> interactables = new LinkedList<>();
+        LinkedList<Door> doors = new LinkedList<>();
+        double width, height, posX, posY;
+        int lastId = 0;
+
+        // skip to the room name row
+        scanner.reset();
+        scanner.useDelimiter("\n");
+        StringBuilder sb = new StringBuilder().append(name);
+        while (!scanner.hasNext(sb.toString()) && scanner.hasNext()) {
+            scanner.next();
+        }
+        if (!scanner.hasNext(sb.toString())) return null; // check if not at the EOF
+        scanner.next(sb.toString()); // Consume room Name
+
+
+        scanner.useDelimiter("\\s+");
+        width = scanner.nextDouble(); height = scanner.nextDouble(); // read room height and width
+        Constants.setRoomWidth(width); Constants.setRoomHeight(height);
+
+        // read room params and create room
+        String line, type;
+        String[] Data;
+        while (!(line = scanner.nextLine()).isEmpty()) {
+            Data = line.split(" \n");
+            type = Data[0];
+            posX = Constants.getRoomXmin() + Integer.getInteger(Data[1]);
+            posY = Constants.getRoomYmin() + Integer.getInteger(Data[2]);
+
+            // to be changed
+            if (type.equals(codeNames[0]) && secret == null) {
+                doors.add(createDoor('S', posX, posY));
+                secret = createRoom('S', name, (char) 0);
+            }
+            if (type.equals(codeNames[1])) {
+                interactables.add(createTrader(posX, posY));
+            }
+            if (type.equals(codeNames[2])) {
+                interactables.add(createEDM(posX, posY));
+            }
+            // to be changed
+            else {
+                enemies.add(new GameUnit(posX, posY, false, lastId++, Units.OFFICER));
+            }
+
+        }
+        // add doors
+        if(name != 'Z' || prev == 0) doors.add(createDoor(prev, Constants.getRoomXmin(), Constants.getRoomYmin() + Constants.getWindowHeight()/2));
+        if(name != 'F' || next == 0)doors.add(createDoor(prev, Constants.getRoomXmax(), Constants.getRoomYmin() + Constants.getWindowHeight()/2));
+
+        return new Room(ImgId.BGR, name, enemies.toArray(new GameUnit[0]), interactables.toArray(new Interactable[0]), doors.toArray(new Door[0]), width, height);
     }
 
     public void saveRoomParams() {
@@ -64,15 +134,15 @@ public class GetLevelDataFromFile {
 
     public void saveLevels() {}
 
-    public Interactable createTrader(double posX, double posY, double width, double height) {
-        return new Trader(posY, posX);
+    public Interactable createTrader(double posX, double posY) {
+        return new Trader(ImgId.TRADER, posX, posY);
     }
 
-    public Interactable createEDM(double posX, double posY, double width, double height) {
-        return new EnergyDrinkMachine(posX, posY);
+    public Interactable createEDM(double posX, double posY) {
+        return new Trader(ImgId.EDM, posX, posY);
     }
 
-    public Interactable createDoor(char name, double posX, double posY) {
-        return new Door(posX, posY, name);
+    public Door createDoor(char name, double posX, double posY) {
+        return new Door(ImgId.DOOR ,posY, posX,name);
     }
 }
