@@ -11,7 +11,7 @@ import cz.cvut.fel.pjv.impl.unit.units.Units;
 
 import java.util.Set;
 
-public abstract class GameUnit extends GameItem {
+public class GameUnit extends GameItem {
 
     // Movement
     private double vx;
@@ -45,8 +45,8 @@ public abstract class GameUnit extends GameItem {
         this.stats = new UnitStats(health, maxHealth, concentrationPoints, speed, reach, 0);
     }
 
-    public GameUnit(double posX, double posY, ImgId imgId, boolean ally, int id, Units unitData) {
-        super(posX, posY, imgId);
+    public GameUnit(double posX, double posY, boolean ally, int id, Units unitData) {
+        super(posX, posY, unitData.getImgId());
         this.ally = ally;
         this.id = id;
         this.hitBox = unitData.getHitBox();

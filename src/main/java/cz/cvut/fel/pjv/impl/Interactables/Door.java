@@ -12,7 +12,7 @@ public class Door extends GameItem implements Interactable {
     private static final double INTERACTION_DISTANCE = 60.0;
     private final char name;
 
-    public Door(double posY, double posX, char name) {
+    public Door(double posX, double posY, char name) {
         super(posX, posY, ImgId.DOOR);
         this.name = name;
     }
