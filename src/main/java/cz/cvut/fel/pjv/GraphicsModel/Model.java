@@ -2,6 +2,9 @@ package cz.cvut.fel.pjv.GraphicsModel;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import cz.cvut.fel.pjv.impl.Interactables.Door;
+import cz.cvut.fel.pjv.impl.Interactables.Interactable;
+import cz.cvut.fel.pjv.impl.LevelObject.Room;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
@@ -24,24 +27,47 @@ public class Model {
 
     private final Level[] levels;
     private final GameUnit[] players;
-    private final GameUnit[] enemies;
+    private Level currentLevel;
+    private final GameUnit main;
+    private int currentLevelId = 0;
 
-    public Model(Level[] levels, GameUnit[] players, GameUnit[] enemies) {
+    public Model(Level[] levels, GameUnit[] players, GameUnit main) {
         this.levels = levels;
         this.players = players;
-        this.enemies = enemies;
+        this.main = main;
     }
 
     public void update() {
         EnemyAI.update();
 
         for (GameUnit player : players) {
-            player.setDirection(LevelUnitPositions.angleToCursor(player));
             player.update();
         }
 
-        for (GameUnit enemy : enemies) {
+        for (GameUnit enemy : currentLevel.getCurrentRoom().getEnemies()) {
             enemy.update();
+        }
+    }
+
+    public void Interact(GameUnit player) {
+        Room current = currentLevel.getCurrentRoom();
+        for (Interactable interactable : current.getInteractables()) {
+            if (interactable.canInteractWith(player)) {
+                interactable.onInteraction(player);
+            }
+        }
+
+        char name;
+        for (Door door : current.getDoors()) {
+            if (door.canInteractWith(player)) {
+                name = door.getName();
+                if (currentLevel.hasRoomName(name)) {
+                    currentLevel.initRoom(name);
+                } else {
+                    currentLevel = levels[++currentLevelId];
+                    currentLevel.initRoom('S'); // init start room of the next level
+                }
+            }
         }
     }
 
@@ -191,9 +217,5 @@ public class Model {
 
     public GameUnit[] getPlayers() {
         return players;
-    }
-
-    public GameUnit[] getEnemies() {
-        return enemies;
     }
 }
