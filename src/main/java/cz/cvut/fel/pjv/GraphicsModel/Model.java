@@ -27,15 +27,13 @@ public class Model {
 
     private final Level[] levels;
     private final GameUnit[] players;
-    private final GameUnit[] enemies;
     private Level currentLevel;
     private final GameUnit main;
     private int currentLevelId = 0;
 
-    public Model(Level[] levels, GameUnit[] players, GameUnit[] enemies, GameUnit main) {
+    public Model(Level[] levels, GameUnit[] players, GameUnit main) {
         this.levels = levels;
         this.players = players;
-        this.enemies = enemies;
         this.main = main;
     }
 
@@ -46,7 +44,7 @@ public class Model {
             player.update();
         }
 
-        for (GameUnit enemy : enemies) {
+        for (GameUnit enemy : currentLevel.getCurrentRoom().getEnemies()) {
             enemy.update();
         }
     }
@@ -193,14 +191,6 @@ public class Model {
 
     public Level[] getLevels() {
         return levels;
-    }
-
-    public GameUnit[] getPlayers() {
-        return players;
-    }
-
-    public GameUnit[] getEnemies() {
-        return enemies;
     }
 
     public void Interact(GameUnit player) {
