@@ -228,4 +228,8 @@ public class Model {
     public GameUnit getMain() {
         return main;
     }
+
+    public Drawable[] getDrawables() {
+
+    }
 }

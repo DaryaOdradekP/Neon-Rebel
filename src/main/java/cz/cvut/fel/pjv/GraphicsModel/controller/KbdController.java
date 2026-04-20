@@ -46,6 +46,7 @@ public class KbdController implements EventHandler<KeyEvent> {
             case E -> model.interact(main);
             case Q -> main.onSkill();
             case SPACE -> main.onAttack();
+            case ESCAPE -> gameView.goToMenu();
         }
     }
 
