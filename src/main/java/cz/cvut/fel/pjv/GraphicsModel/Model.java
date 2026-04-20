@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
+import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
 import cz.cvut.fel.pjv.impl.LevelObject.Room;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
@@ -24,15 +25,15 @@ import java.util.List;
 public class Model {
 
     private static final String SAVE_FILE_PATH = "savegame.json";
-
-    private final Level[] levels;
+    private static final String LEVEL_SAVE_FILE_PATH = "savegame.txt";
+    private GetLevelDataFromFile levelSaver;
+    private Level[] levels;
     private final GameUnit[] players;
     private Level currentLevel;
     private final GameUnit main;
     private int currentLevelId = 0;
 
-    public Model(Level[] levels, GameUnit[] players, GameUnit main) {
-        this.levels = levels;
+    public Model(GameUnit[] players, GameUnit main) {
         this.players = players;
         this.main = main;
     }
@@ -49,7 +50,7 @@ public class Model {
         }
     }
 
-    public void Interact(GameUnit player) {
+    public void interact(GameUnit player) {
         Room current = currentLevel.getCurrentRoom();
         for (Interactable interactable : current.getInteractables()) {
             if (interactable.canInteractWith(player)) {
@@ -77,6 +78,9 @@ public class Model {
         objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
 
         try {
+            levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players);
+            levelSaver.saveData(currentLevelId);
+
             objectMapper.writeValue(new File(SAVE_FILE_PATH), gameData);
         } catch (IOException e) {
             e.printStackTrace();
@@ -89,6 +93,8 @@ public class Model {
         try {
             GameData gameData = objectMapper.readValue(new File(SAVE_FILE_PATH), GameData.class);
             applyGameData(gameData);
+            levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players);
+            levels = levelSaver.initLevels();
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -217,5 +223,9 @@ public class Model {
 
     public GameUnit[] getPlayers() {
         return players;
+    }
+
+    public GameUnit getMain() {
+        return main;
     }
 }

@@ -50,6 +50,7 @@ public class GetLevelDataFromFile {
 
 
     public Level[] initLevels() {
+        levels.clear();
         scanner.reset();
         while (scanner.hasNext() && !scanner.hasNext("STR")); // skip to level structures
         scanner.nextLine();
