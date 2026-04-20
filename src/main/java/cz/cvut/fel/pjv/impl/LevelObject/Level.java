@@ -4,6 +4,7 @@ import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.utils.Constants;
 
 public class Level {
     private final Room[] rooms;
@@ -72,8 +73,15 @@ public class Level {
     }
 
     public Room initRoom(char name) {
+
         Room room = getRoomByName(name);
         setCurrentRoom(name);
+        Constants.setRoomHeight(currentRoom.getHeight());
+        Constants.setRoomWidth(currentRoom.getWidth());
+        for (int i = 0; i < players.length; i++) {
+            players[i].setPosX(Constants.getRoomXmin() + players[i].getHitBox().getRadius());
+            players[i].setPosY(Constants.getRoomYmin() + players[i].getHitBox().getRadius() * (2*i + 1));
+        }
         LevelUnitPositions.reset();
         LevelUnitPositions.set(players);
         LevelUnitPositions.set(room.getEnemies());

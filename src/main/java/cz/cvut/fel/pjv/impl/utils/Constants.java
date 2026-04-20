@@ -10,6 +10,7 @@ public class Constants {
     private static double roomYmin = 110;
     private static double roomYmax = 610;
 
+    private static double defaultX = 10;
     public static double getRoomXmin() {
         return roomXmin;
     }

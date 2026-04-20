@@ -72,10 +72,10 @@ public class GetLevelDataFromFile {
         char name = 0, prev, next;
 
         next = levelCode.charAt(0);
-        for (int i = 1; i < levelCode.length() + 1; ++i) {
+        for (int i = 1; i <= levelCode.length(); ++i) {
             prev = name;
             name = next;
-            next = i == levelCode.length() ? 0 : levelCode.charAt(i);
+            next = (i == levelCode.length() ? 0 : levelCode.charAt(i));
             rooms.add(createRoom(name, prev, next));
         }
         Level level = new Level(rooms.toArray(new Room[0]), this.players);
@@ -141,16 +141,48 @@ public class GetLevelDataFromFile {
     }
 
 
-    public void readRoomParams() {
+    private String readRoomParams() {
+        scanner.reset();
+        StringBuilder roomData = new StringBuilder();
+        String line;
+        while (scanner.hasNextLine()) {
+            line = scanner.nextLine();
+            if (line.isEmpty()) break;
+
+            roomData.append(line).append('\n');
+        }
+
+        return roomData.toString();
     }
 
-    public void saveRoomParams() {
-
+    private void saveRoomParams(String roomData) {
+        printWriter.print(roomData);
     }
 
-    public void saveRooms() {}
+    private void saveRooms() {
+        while (scanner.hasNext() && !scanner.hasNext("STR")) {
+            this.saveRoomParams(this.readRoomParams());
+            printWriter.print('\n');
+        }
+    }
 
-    public void saveLevels() {}
+    private void saveLevels(int currentLevelId) {
+        String line;
+        scanner.nextLine(); // skip STR
+        printWriter.print("STR\n");
+        int counter = 0;
+        while (scanner.hasNext()) {
+            if (++counter < currentLevelId) continue; // skip completed levels
+            line = scanner.nextLine();
+            printWriter.print(line);
+        }
+    }
+
+    public void saveData(int currentLevelID) {
+        scanner.reset();
+        this.saveRooms();
+        this.saveLevels(currentLevelID);
+    }
 
     public Interactable createTrader(double posX, double posY) {
         return new Trader(posY, posX);

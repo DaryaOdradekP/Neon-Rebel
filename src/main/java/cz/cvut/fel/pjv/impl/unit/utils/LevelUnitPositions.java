@@ -1,6 +1,6 @@
 package cz.cvut.fel.pjv.impl.unit.utils;
 
-import cz.cvut.fel.pjv.GraphicsModel.Cursor;
+import cz.cvut.fel.pjv.GraphicsModel.controller.Cursor;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
 import java.util.LinkedList;
