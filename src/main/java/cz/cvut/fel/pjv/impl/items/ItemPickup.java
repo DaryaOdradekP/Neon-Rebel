@@ -11,11 +11,13 @@ public class ItemPickup extends GameItem implements Interactable {
     private static final double INTERACTION_DISTANCE = 50.0;
 
     private final Item item;
+    private final ItemService itemService;
     private boolean collected;
 
     public ItemPickup(double posX, double posY, ImgId imgId, Item item) {
         super(posX, posY, imgId);
         this.item = item;
+        this.itemService = new ItemService();
         this.collected = false;
     }
 
@@ -60,11 +62,11 @@ public class ItemPickup extends GameItem implements Interactable {
             return InteractionResult.TOO_FAR;
         }
 
-        if (gameUnit.hasCollectedItem(item.getType())) {
+        if (!itemService.canObtainItem(gameUnit, item)) {
             return InteractionResult.ALREADY_OWNED;
         }
 
-        boolean success = gameUnit.tryCollectItem(item);
+        boolean success = itemService.tryObtainItem(gameUnit, item);
         if (!success) {
             return InteractionResult.CANNOT_INTERACT;
         }

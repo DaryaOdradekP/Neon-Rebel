@@ -111,27 +111,21 @@ public class GetLevelDataFromFile {
         String line, type;
         String[] Data;
         while (!(line = scanner.nextLine()).isEmpty()) {
-            Data = line.split(" \n");
+            Data = line.trim().split("\\s+");
             type = Data[0];
-            posX = Constants.getRoomXmin() + Integer.getInteger(Data[1]);
-            posY = Constants.getRoomYmin() + Integer.getInteger(Data[2]);
+            posX = Constants.getRoomXmin() + Integer.parseInt(Data[1]);
+            posY = Constants.getRoomYmin() + Integer.parseInt(Data[2]);
 
-            // to be changed
             if (type.equals(codeNames[0]) && secret == null) {
                 doors.add(createDoor('S', posX, posY));
                 secret = createRoom('S', name, (char) 0);
-            }
-            if (type.equals(codeNames[1])) {
+            } else if (type.equals(codeNames[1])) {
                 interactables.add(createTrader(posX, posY));
-            }
-            if (type.equals(codeNames[2])) {
+            } else if (type.equals(codeNames[2])) {
                 interactables.add(createEDM(posX, posY));
+            } else {
+                // temporary: enemy creation disabled
             }
-            // to be changed
-            else {
-                enemies.add(new GameUnit(posX, posY, false, lastId++, Units.OFFICER));
-            }
-
         }
         // add doors
         if(name != 'Z' || prev == 0) doors.add(createDoor(prev, Constants.getRoomXmin(), Constants.getRoomYmin() + Constants.getWindowHeight()/2));
