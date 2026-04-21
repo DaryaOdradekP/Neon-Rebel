@@ -11,7 +11,10 @@ import cz.cvut.fel.pjv.impl.unit.units.Units;
 
 import java.util.Set;
 
-public class GameUnit extends GameItem {
+public abstract class GameUnit extends GameItem {
+
+    private static final int DEFIBRILLATOR_HEAL_AMOUNT = 3;
+    private static final int DEFIBRILLATOR_INVULNERABILITY_DURATION = 300;
 
     // Movement
     private double vx;
@@ -34,7 +37,6 @@ public class GameUnit extends GameItem {
     private final UnitStats stats;
     private final UnitEffects effects = new UnitEffects();
 
-    // Constructors
     public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
                     int concentrationPoints, int speed, int reach,
                     UnitHitBox hitBox, int id, double posX, double posY) {
@@ -60,7 +62,7 @@ public class GameUnit extends GameItem {
         );
     }
 
-    // Identity getters
+    // Identity
     public int getId() {
         return id;
     }
@@ -148,11 +150,41 @@ public class GameUnit extends GameItem {
     }
 
     public void incrementHealthBy(int increment) {
+        if (increment <= 0) {
+            return;
+        }
+
+        if (isInvulnerable()) {
+            return;
+        }
+
         stats.takeDamage(increment);
+
+        if (getHealth() <= 0) {
+            triggerAutoDefibrillatorIfAvailable();
+        }
     }
 
     public void incrementManaBy(int increment) {
         stats.spendMana(increment);
+    }
+
+    private void triggerAutoDefibrillatorIfAvailable() {
+        if (!hasItem(ItemType.AUTO_DEFIBRILLATOR)) {
+            return;
+        }
+
+        if (isAutoDefibrillatorUsed()) {
+            return;
+        }
+
+        setAutoDefibrillatorUsed(true);
+        heal(DEFIBRILLATOR_HEAL_AMOUNT);
+        setInvulnerabilityTimer(DEFIBRILLATOR_INVULNERABILITY_DURATION);
+    }
+
+    public void update() {
+        effects.update(this);
     }
 
     // Inventory
@@ -251,9 +283,6 @@ public class GameUnit extends GameItem {
     public void onHit() {
     }
 
-    public void update() {
-    }
-
     // Effects
     public int getAttackCounter() {
         return effects.getAttackCounter();
@@ -277,6 +306,26 @@ public class GameUnit extends GameItem {
 
     public void setReactiveShield(boolean reactiveShield) {
         effects.setReactiveShield(reactiveShield);
+    }
+
+    public boolean isInvulnerable() {
+        return effects.isInvulnerable();
+    }
+
+    public void setInvulnerabilityTimer(int invulnerabilityTimer) {
+        effects.setInvulnerabilityTimer(invulnerabilityTimer);
+    }
+
+    public boolean isAutoDefibrillatorUsed() {
+        return effects.isAutoDefibrillatorUsed();
+    }
+
+    public void setAutoDefibrillatorUsed(boolean used) {
+        effects.setAutoDefibrillatorUsed(used);
+    }
+
+    public void applySlow(double multiplier, int duration) {
+        effects.applySlow(this, multiplier, duration);
     }
 
     // Progress

@@ -1,12 +1,15 @@
 package cz.cvut.fel.pjv.impl.unit.ability;
 
+import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
-public class   Attack {
+public class Attack {
     protected final int damage, reach, width, CD;
     protected final GameUnit user;
     protected int CDTimer = 0;
+
+    private final ItemEffectManager itemEffectManager = new ItemEffectManager();
 
     public Attack(GameUnit user, int damage, int reach, int width, int cd) {
         this.user = user;
@@ -31,17 +34,32 @@ public class   Attack {
     public void onAttack() {
         if (CDTimer > 0) return;
         else CDTimer = CD;
+
         System.out.println("launch");
+
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
+        int finalDamage = getFinalDamage();
+
         for (GameUnit target : unitsHurt) {
-            System.out.println(target.isAlly());
             if (target.isAlly() != user.isAlly()) {
-                target.incrementHealthBy(damage);
+
+                target.incrementHealthBy(finalDamage);
                 target.onHit();
+
+                itemEffectManager.applyOnHitEffects(user, target);
             }
         }
-        if (unitsHurt.length != 0) System.out.println("hit!");
-//        LevelUnitPositions.updateUnitStatus();
+
+        if (unitsHurt.length != 0) {
+            user.incrementAttackCounter();
+            System.out.println("hit!");
+        }
+    }
+
+    private int getFinalDamage() {
+        int modifiedDamage = itemEffectManager.getModifiedAttackDamage(user);
+        double condenserMultiplier = itemEffectManager.getEnergyCondenserMultiplier(user);
+        return (int) Math.round(modifiedDamage * condenserMultiplier);
     }
 
     public void updateCD() {
