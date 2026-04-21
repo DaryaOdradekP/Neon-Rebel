@@ -9,7 +9,6 @@ import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import cz.cvut.fel.pjv.save.GameData;
 import cz.cvut.fel.pjv.save.ItemData;
 import cz.cvut.fel.pjv.save.PlayerData;
@@ -42,14 +41,20 @@ public class Model {
 
         for (GameUnit player : players) {
             player.update();
+            if (player.getAttack() != null) {
+                player.getAttack().updateCD();
+            }
         }
 
         for (GameUnit enemy : currentLevel.getCurrentRoom().getEnemies()) {
             enemy.update();
+            if (enemy.getAttack() != null) {
+                enemy.getAttack().updateCD();
+            }
         }
     }
 
-    public void Interact(GameUnit player) {
+    public void interact(GameUnit player) {
         Room current = currentLevel.getCurrentRoom();
         for (Interactable interactable : current.getInteractables()) {
             if (interactable.canInteractWith(player)) {
@@ -209,6 +214,7 @@ public class Model {
 
         Item item = new Item(itemType, 0);
         unit.addItemToInventory(item);
+        unit.registerCollectedItem(itemType);
     }
 
     public Level[] getLevels() {
