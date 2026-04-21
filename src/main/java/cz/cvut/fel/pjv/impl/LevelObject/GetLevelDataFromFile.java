@@ -160,14 +160,16 @@ public class GetLevelDataFromFile {
         printWriter.print(roomData);
     }
 
-    private void saveRooms() {
+    private String saveRooms() {
+        StringBuilder stringBuilder = new StringBuilder();
         while (scanner.hasNext() && !scanner.hasNext("STR")) {
-            this.saveRoomParams(this.readRoomParams());
-            printWriter.print('\n');
+            stringBuilder.append(this.readRoomParams()).append('\n');
         }
+        return stringBuilder.toString();
     }
 
-    private void saveLevels(int currentLevelId) {
+    private String saveLevels(int currentLevelId) {
+        StringBuilder stringBuilder = new StringBuilder();
         String line;
         scanner.nextLine(); // skip STR
         printWriter.print("STR\n");
@@ -175,8 +177,9 @@ public class GetLevelDataFromFile {
         while (scanner.hasNext()) {
             if (++counter < currentLevelId) continue; // skip completed levels
             line = scanner.nextLine();
-            printWriter.print(line);
+            stringBuilder.append(line);
         }
+        return stringBuilder.toString();
     }
 
     public void saveData(int currentLevelID) {

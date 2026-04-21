@@ -12,6 +12,7 @@ import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.utils.Constants;
 import cz.cvut.fel.pjv.save.GameData;
 import cz.cvut.fel.pjv.save.ItemData;
 import cz.cvut.fel.pjv.save.PlayerData;
@@ -233,6 +234,7 @@ public class Model {
 
     public Drawable[] getDrawables() {
         LinkedList<Drawable> drawables = new LinkedList<>();
+        drawables.add(new Drawable(currentLevel.getCurrentRoom().getBgr(), Constants.getRoomXmin(), Constants.getRoomYmin()));
         for (GameUnit unit : LevelUnitPositions.get()) {
             drawables.add(new Drawable(unit.imgId, unit.getPosX(), unit.getPosY()));
         }
