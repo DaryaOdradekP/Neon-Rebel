@@ -3,7 +3,7 @@ package cz.cvut.fel.pjv.GraphicsModel;
 public enum ImgId {
     BGR("BGR.png"),
     DETECTIVE("projpjv_MOVE.png"),
-    DOOR("door.png"),
+    DOOR("Door.png"),
     TRADER("trader.png"),
     ENERGY_DRINK_MACHINE("edm.png");
 

@@ -60,6 +60,20 @@ public class GameView {
         }
     }
 
+    public void drawRotatedImage( Drawable image, double angle) {
+        gc.save();
+
+        double pivotX = image.x() + image.imgId().getWidth() / 2;
+        double pivotY = image.y() + image.imgId().getHeight() / 2;
+
+        gc.translate(pivotX, pivotY);
+        gc.rotate(angle);
+
+        gc.drawImage(images.get(image.imgId()), -image.imgId().getWidth() / 2, image.imgId().getHeight() / 2);
+
+        gc.restore();
+    }
+
     private void loadImages() {
         for (ImgId imgId : ImgId.values()) {
             Image image = new Image(imgId.getImageName());

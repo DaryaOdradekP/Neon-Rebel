@@ -2,6 +2,7 @@ package cz.cvut.fel.pjv.GraphicsModel;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
@@ -20,6 +21,7 @@ import cz.cvut.fel.pjv.impl.LevelObject.Level;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 public class Model {
@@ -230,6 +232,16 @@ public class Model {
     }
 
     public Drawable[] getDrawables() {
-
+        LinkedList<Drawable> drawables = new LinkedList<>();
+        for (GameUnit unit : LevelUnitPositions.get()) {
+            drawables.add(new Drawable(unit.imgId, unit.getPosX(), unit.getPosY()));
+        }
+        for (Door door : currentLevel.getCurrentRoom().getDoors()) {
+            drawables.add(new Drawable(door.imgId, door.getPosX(), door.getPosY()));
+        }
+//        for (GameItem door : currentLevel.getCurrentRoom().getInteractables()) {
+//            drawables.add(new Drawable(door.imgId, door.getPosX(), door.getPosY()));
+//        }
+        return drawables.toArray(new Drawable[0]);
     }
 }
