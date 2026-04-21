@@ -188,20 +188,6 @@ public abstract class GameUnit extends GameItem {
     }
 
     // Inventory
-    public boolean tryCollectItem(Item item) {
-        ItemType type = item.getType();
-
-        if (hasCollectedItem(type)) {
-            return false;
-        }
-
-        boolean added = addItemToInventory(item);
-        if (added) {
-            registerCollectedItem(type);
-        }
-
-        return added;
-    }
 
     public Inventory getInventory() {
         return inventoryData.getInventory();
