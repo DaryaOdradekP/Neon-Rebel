@@ -5,9 +5,14 @@ import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class ChainLighting extends Attack {
     private final int repeats;
+
     public ChainLighting(GameUnit user, int damage, int reach, int width, int repeats,  int cd) {
         super(user, damage, reach, width, cd);
         this.repeats = repeats;
+    }
+    public ChainLighting(GameUnit user, Attacks attackData) {
+        super(user, attackData.getDamage(), attackData.getReach(), attackData.getWidth(), attackData.getCd());
+        this.repeats = attackData.getOption1();
     }
 
     @Override
@@ -23,5 +28,6 @@ public class ChainLighting extends Attack {
             target.incrementHealthBy(damage);
             target.onHit();
         }
+        LevelUnitPositions.updateUnitStatus();
     }
 }

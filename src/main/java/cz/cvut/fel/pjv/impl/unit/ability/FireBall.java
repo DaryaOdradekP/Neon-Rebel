@@ -5,10 +5,17 @@ import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class FireBall extends Attack {
     private final int radius, radiusDamage;
+    
     public FireBall(GameUnit user, int damage, int reach, int width, int cd, int radius, int radiusDamage) {
         super(user, damage, reach, width, cd);
         this.radius = radius;
         this.radiusDamage = radiusDamage;
+    }
+
+    public FireBall(GameUnit user, Attacks attackData) {
+        super(user, attackData.getDamage(), attackData.getReach(), attackData.getWidth(), attackData.getCd());
+        this.radius = attackData.getOption1();
+        this.radiusDamage = attackData.getOption2();
     }
 
     @Override
@@ -27,5 +34,6 @@ public class FireBall extends Attack {
         }
         if (hurtUnit.isAlly() != user.isAlly()) hurtUnit.incrementHealthBy(damage);
         hurtUnit.onHit();
+        LevelUnitPositions.updateUnitStatus();
     }
 }

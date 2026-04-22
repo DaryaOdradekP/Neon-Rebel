@@ -13,7 +13,15 @@ public class   Attack {
         this.damage = damage;
         this.reach = reach;
         this.width = width;
-        CD = cd;
+        this.CD = cd;
+    }
+
+    public Attack(GameUnit user, Attacks attackData) {
+        this.user = user;
+        this.damage = attackData.getDamage();
+        this.reach = attackData.getReach();
+        this.width = attackData.getWidth();
+        this.CD = attackData.getCd();
     }
 
     public int getDamage() {
@@ -41,7 +49,7 @@ public class   Attack {
             }
         }
         if (unitsHurt.length != 0) System.out.println("hit!");
-//        LevelUnitPositions.updateUnitStatus();
+        LevelUnitPositions.updateUnitStatus();
     }
 
     public void updateCD() {
