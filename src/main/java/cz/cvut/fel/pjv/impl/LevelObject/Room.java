@@ -3,6 +3,7 @@ package cz.cvut.fel.pjv.impl.LevelObject;
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
+import cz.cvut.fel.pjv.impl.Interactables.IntractableGameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
@@ -10,12 +11,12 @@ public class Room {
     private final ImgId bgr;
     private final char name;
     private final GameUnit[] enemies;
-    private final Interactable[] interactables;
+    private final IntractableGameItem[] interactables;
     private final Door[] doors;
     private boolean cleared = false;
     private final double width, height;
 
-    public Room(ImgId bgr, char name, GameUnit[] enemies, Interactable[] interactables, Door[] doors, double width, double heigth) {
+    public Room(ImgId bgr, char name, GameUnit[] enemies, IntractableGameItem[] interactables, Door[] doors, double width, double heigth) {
         this.bgr = bgr;
         this.name = name;
         this.enemies = enemies;
@@ -53,7 +54,7 @@ public class Room {
         LevelUnitPositions.removeUnit(id);
     }
 
-    public Interactable[] getInteractables() {
+    public IntractableGameItem[] getInteractables() {
         return interactables;
     }
 

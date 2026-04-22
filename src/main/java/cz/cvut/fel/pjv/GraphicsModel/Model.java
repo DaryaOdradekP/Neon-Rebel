@@ -241,9 +241,9 @@ public class Model {
         for (Door door : currentLevel.getCurrentRoom().getDoors()) {
             drawables.add(new Drawable(door.imgId, door.getPosX(), door.getPosY()));
         }
-//        for (GameItem door : currentLevel.getCurrentRoom().getInteractables()) {
-//            drawables.add(new Drawable(door.imgId, door.getPosX(), door.getPosY()));
-//        }
+        for (GameItem Interactable : currentLevel.getCurrentRoom().getInteractables()) {
+            drawables.add(new Drawable(Interactable.imgId, Interactable.getPosX(), Interactable.getPosY()));
+        }
         return drawables.toArray(new Drawable[0]);
     }
 }
