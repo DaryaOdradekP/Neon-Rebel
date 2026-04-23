@@ -2,11 +2,14 @@ package cz.cvut.fel.pjv.impl.unit.ability;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class   Attack {
     protected final int damage, reach, width, CD;
     protected final GameUnit user;
     protected int CDTimer = 0;
+    private static final Logger logger = LoggerFactory.getLogger(Attack.class);
 
     public Attack(GameUnit user, int damage, int reach, int width, int cd) {
         this.user = user;
@@ -39,16 +42,15 @@ public class   Attack {
     public void onAttack() {
         if (CDTimer > 0) return;
         else CDTimer = CD;
-        System.out.println("launch");
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
         for (GameUnit target : unitsHurt) {
-            System.out.println(target.isAlly());
             if (target.isAlly() != user.isAlly()) {
                 target.incrementHealthBy(damage);
                 target.onHit();
+                logger.info("Unit with id: {} was hit a now his position is {} {}", target.getId(), target.posX, target.posY);
             }
         }
-        if (unitsHurt.length != 0) System.out.println("hit!");
+        logger.info("{} units hit", unitsHurt.length);
         LevelUnitPositions.updateUnitStatus();
     }
 

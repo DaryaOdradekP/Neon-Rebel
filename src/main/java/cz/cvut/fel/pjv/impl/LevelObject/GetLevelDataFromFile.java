@@ -83,14 +83,14 @@ public class GetLevelDataFromFile {
         LinkedList<Room> rooms = new LinkedList<>();
         char name = 0, prev, next;
         next = levelCode.charAt(0);
-        LOG.info("Level code located: " + levelCode + ". Initiating this level");
+        LOG.info("Level code located: {}. Initiating this level", levelCode);
         for (int i = 1; i <= levelCode.length(); ++i) {
             prev = name;
             name = next;
             next = (i == levelCode.length() ? 0 : levelCode.charAt(i));
             rooms.add(createRoom(name, prev, next));
         }
-        LOG.info("Level initiated with room count: " + rooms.size() + " . The first room " + (rooms.getFirst() == null ? "is" : "is not") +" null");
+        LOG.info("Level initiated with room count: {} . The first room {} null", rooms.size(), rooms.getFirst() == null ? "is" : "is not");
 
         Level level = new Level(rooms.toArray(new Room[0]), this.players);
         if (secret != null) level.setSecret(secret); // not added at the end, so the END room remains there
@@ -104,9 +104,9 @@ public class GetLevelDataFromFile {
         LinkedList<IntractableGameItem> interactables = new LinkedList<>();
         LinkedList<Door> doors = new LinkedList<>();
         double width, height, posX, posY;
-        int lastId = 0;
+        int lastId = 3;
 
-        LOG.info("Creating room '" + name+ "' with previous room '" + prev + "' and next room '" + next + "'");
+        LOG.info("Creating room '{}' with previous room '{}' and next room '{}'", name, prev, next);
         // skip to the room name row
         scanner = reinit();
         StringBuilder sb = new StringBuilder().append(name);
@@ -119,13 +119,13 @@ public class GetLevelDataFromFile {
                 break;
             }
         } // check if not at the EOF
-        LOG.info("Room with name '" + name + "' found");
+        LOG.info("Room with name '{}' found", name);
 
 
         scanner.useDelimiter("\\s+");
         width = scanner.nextDouble(); height = scanner.nextDouble(); // read room height and width
         Constants.setRoomWidth(width); Constants.setRoomHeight(height);
-        LOG.info("Rooms width and height set to: " + width + " " + height);
+        LOG.info("Rooms width and height set to: {} {}", width, height);
 
         // read room params and create room
         String line, type;
@@ -136,16 +136,16 @@ public class GetLevelDataFromFile {
         while (true) {
             line = scanner.nextLine();
             if (line.isEmpty()) {
-                LOG.info("No more contents for room '" + name + "' contents found for this room: " + contentsFound);
+                LOG.info("No more contents for room '{}' contents found for this room: {}", name, contentsFound);
                 break;
             }
             contentsFound++;
             data = line.split(" ");
             if (data.length < 3) {
-                LOG.error("ERROR: not enough info to create this object: " + line);
+                LOG.error("ERROR: not enough info to create this object: {}", line);
                 continue;
             }
-            LOG.info("Line was split into: " + data.length + ". " + data[0] + " " + data[1] + " " + data[2]);
+            LOG.info("Line was split into: {}. {} {} {}", data.length, data[0], data[1], data[2]);
             type = data[0];
             posX = Constants.getRoomXmin() + Integer.parseInt(data[1]);
             posY = Constants.getRoomYmin() + Integer.parseInt(data[2]);
@@ -166,11 +166,11 @@ public class GetLevelDataFromFile {
             }
             // to be changed
             else if (type.equals(codeNames[3])) {
-                System.out.println("Officer found");
+                LOG.info("Found object: " + codeNames[3]);
                 enemies.add(new GameUnit(posX, posY, false, lastId++, Units.OFFICER));
             }
             else {
-                LOG.error("Unknown object found in '" + name + "' skipping it. Object: " + line);
+                LOG.error("Unknown object found in '{}' skipping it. Object: {}", name, line);
             }
 
         }
@@ -179,10 +179,9 @@ public class GetLevelDataFromFile {
             doors.add(createDoor(prev, Constants.getRoomXmin(), Constants.getRoomYmin() + Constants.getRoomHeight()/2));
             LOG.info("In room '" + name + "' door to previous room '" + prev + "' was created");
         }
-        if(next != 0) {
-            doors.add(createDoor(next, Constants.getRoomXmax() - 80, Constants.getRoomYmin() + Constants.getRoomHeight()/2));
-            LOG.info("In room '" + name + "' door to next room '" + next + "' was created");
-        }
+        doors.add(createDoor(next, Constants.getRoomXmax() - 80, Constants.getRoomYmin() + Constants.getRoomHeight()/2));
+        LOG.info("In room '" + name + "' door to next room '" + next + "' was created");
+
 
         return new Room(ImgId.BGR, name, enemies.toArray(new GameUnit[0]), interactables.toArray(new IntractableGameItem[]{}), doors.toArray(new Door[0]), width, height);
     }

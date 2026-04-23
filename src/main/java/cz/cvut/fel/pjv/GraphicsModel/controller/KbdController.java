@@ -34,6 +34,7 @@ public class KbdController implements EventHandler<KeyEvent> {
         } else if (keyEvent.getEventType() == KeyEvent.KEY_RELEASED) {
             activeKeys.remove(code);
             onKeyRelease(code);
+            if ( opposite(code) != null && activeKeys.contains(opposite(code))) onKeyPress(opposite(code));
         }
     }
 
@@ -57,6 +58,17 @@ public class KbdController implements EventHandler<KeyEvent> {
             case D -> main.setVx(0);
             case A -> main.setVx(0);
         }
+    }
+
+    private KeyCode opposite(KeyCode keyCode) {
+        if (keyCode == KeyCode.W || keyCode == KeyCode.S) {
+            return keyCode == KeyCode.W ? KeyCode.S : KeyCode.W;
+        }
+
+        if (keyCode == KeyCode.A || keyCode == KeyCode.D) {
+            return keyCode == KeyCode.A ? KeyCode.D : KeyCode.A;
+        }
+        return null;
     }
 
 }

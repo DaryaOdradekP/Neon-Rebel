@@ -2,12 +2,15 @@ package cz.cvut.fel.pjv.impl.unit.utils;
 
 import cz.cvut.fel.pjv.GraphicsModel.controller.Cursor;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.LinkedList;
 import java.util.List;
 
 public class LevelUnitPositions {
     private static final List<GameUnit> units = new LinkedList<>();
+    private final static Logger LOG = LoggerFactory.getLogger(LevelUnitPositions.class);
 
     public static List<GameUnit> get() {
         return units;
@@ -65,9 +68,7 @@ public class LevelUnitPositions {
         boolean hitBoxCond = target.getHitBox().getRadius() + gameUnit.getAttack().getWidth() >= hitBoxDist;
         boolean reachCond = gameUnit.getAttack().getReach() >= Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2));
         boolean dirCond = dirCond(gameUnit, target);
-
-        System.out.printf("Attack log: hitBoxCond %b reachCond %b dirCond %b%n", hitBoxCond, reachCond, dirCond);
-        System.out.printf("unit Id: %d, targetId: %d; direction: %f%n", gameUnit.getId(), target.getId(),gameUnit.getDirection());
+        LOG.info("Attack log: hitBoxCond {} reachCond {} dirCond {}. unit Id: {}, targetId: {}; direction: {}", hitBoxCond, reachCond, dirCond, gameUnit.getId(), target.getId(),gameUnit.getDirection());
         return  hitBoxCond && reachCond && dirCond;
 
     }
@@ -100,8 +101,6 @@ public class LevelUnitPositions {
         double closestDist = Double.POSITIVE_INFINITY;
 
         for (GameUnit unit : units) {
-            System.out.println(unit.isAlly());
-            System.out.println(Alignment);
             if (unitDistance(unit, gameUnit) < closestDist
                 && unit != gameUnit
                 && unit.isAlly() == Alignment)

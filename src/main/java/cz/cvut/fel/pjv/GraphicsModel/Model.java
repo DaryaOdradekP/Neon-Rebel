@@ -45,18 +45,20 @@ public class Model {
         this.main = main;
     }
 
-    private int counter = 0;
+//    private int counter = 0;
     public void update() {
         EnemyAI.update();
         for (GameUnit player : players) {
             player.update();
-            if (counter++ >= 30) {
-                logger.info("Playet position is at" + main.posX + " " + main.posY);
-                counter = 0;
-            }
+//            if (counter++ >= 30) {
+//                logger.info("Playet position is at" + main.posX + " " + main.posY);
+//                counter = 0;
+//            }
         }
+        main.setDirection(LevelUnitPositions.angleToCursor(main));
 
-        for (GameUnit enemy : currentLevel.getCurrentRoom().getEnemies()) {
+        if (LevelUnitPositions.get().size() - players.length <= 0) currentLevel.getCurrentRoom().setCleared(true);
+        for (GameUnit enemy : LevelUnitPositions.get()) {
             enemy.update();
         }
     }
@@ -69,15 +71,21 @@ public class Model {
             }
         }
 
+        if (!currentLevel.getCurrentRoom().isCleared()) {
+            logger.info("Cannot interact with doors, the current room is not cleared. Enemies left {}", LevelUnitPositions.get().size());
+            return;
+        }
         char name;
         for (Door door : current.getDoors()) {
             if (door.canInteractWith(player)) {
                 name = door.getName();
                 if (currentLevel.hasRoomName(name)) {
                     currentLevel.initRoom(name);
-                } else {
-                    currentLevel = levels[++currentLevelId];
+                } else if (++currentLevelId < levels.length){
+                    currentLevel = levels[currentLevelId];
                     currentLevel.initRoom('Z'); // init start room of the next level
+                } else {
+                    logger.info("All levels completed");
                 }
             }
         }

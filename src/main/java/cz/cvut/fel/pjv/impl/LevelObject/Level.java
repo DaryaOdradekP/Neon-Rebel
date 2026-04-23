@@ -16,6 +16,8 @@ public class Level {
     private Room start;
     private Room end;
 
+    public static char nextLevelCode = 0;
+
 
     public Level(Room[] rooms, GameUnit[] players) {
         this.rooms = rooms;
@@ -73,18 +75,19 @@ public class Level {
     }
 
     public Room initRoom(char name) {
-
         Room room = getRoomByName(name);
+        // room is in this level
         setCurrentRoom(name);
         Constants.setRoomHeight(currentRoom.getHeight());
         Constants.setRoomWidth(currentRoom.getWidth());
         for (int i = 0; i < players.length; i++) {
             players[i].setPosX(Constants.getRoomXmin() + players[i].getHitBox().getRadius());
-            players[i].setPosY(Constants.getRoomYmin() + players[i].getHitBox().getRadius() * (2*i + 1));
+            players[i].setPosY(Constants.getRoomYmin() + players[i].getHitBox().getRadius() * (2 * i + 1));
         }
         LevelUnitPositions.reset();
         LevelUnitPositions.set(players);
-        LevelUnitPositions.set(room.getEnemies());
+        if (!currentRoom.isCleared()) LevelUnitPositions.set(room.getEnemies());
+
         return room;
     }
 

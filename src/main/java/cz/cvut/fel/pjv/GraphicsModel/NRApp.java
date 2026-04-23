@@ -7,7 +7,7 @@ import javafx.application.Application;
 import javafx.stage.Stage;
 
 public class NRApp extends Application {
-    private final GameUnit main = new GameUnit(100, 100, false ,1, Units.DETECTIVE);
+    private final GameUnit main = new GameUnit(100, 100, true ,1, Units.DETECTIVE);
     private final Model model = new Model(new GameUnit[]{main}, main);
     private GameView gameView;
 //    private MenuView menuView;

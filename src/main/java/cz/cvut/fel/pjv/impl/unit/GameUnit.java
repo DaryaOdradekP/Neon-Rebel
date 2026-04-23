@@ -7,13 +7,17 @@ import cz.cvut.fel.pjv.impl.items.Inventory;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.utils.Constants;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Set;
 
 public class GameUnit extends GameItem {
+    private static final Logger log = LoggerFactory.getLogger(GameUnit.class);
 
     // Movement
     private double vx;
@@ -61,6 +65,7 @@ public class GameUnit extends GameItem {
                 unitData.getReach(),
                 0
         );
+        this.attack = new Attack(this, Attacks.PUNCTURE);
     }
 
     // Identity getters
@@ -252,6 +257,8 @@ public class GameUnit extends GameItem {
     }
 
     public void onHit() {
+        posY -= 30;
+
     }
 
     public void update() {
@@ -275,7 +282,8 @@ public class GameUnit extends GameItem {
         } else {
             posY += actVy;
         }
-
+        if(this.attack != null) attack.updateCD();
+        if(this.skill != null) skill.updateCD();
     }
 
     // Effects

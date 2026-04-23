@@ -17,7 +17,7 @@ public class MouseController implements EventHandler<MouseEvent> {
 
     @Override
     public void handle(MouseEvent mouseEvent) {
-        if (mouseEvent.getEventType().equals(MouseEvent.MOUSE_DRAGGED)) {
+        if (mouseEvent.getEventType().equals(MouseEvent.MOUSE_MOVED)) {
             Cursor.setCursorX(mouseEvent.getSceneX());
             Cursor.setCursorY(mouseEvent.getSceneY());
         } else if (mouseEvent.getEventType().equals(MouseEvent.MOUSE_CLICKED)) {

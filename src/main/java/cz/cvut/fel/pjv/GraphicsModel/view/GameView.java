@@ -3,6 +3,7 @@ package cz.cvut.fel.pjv.GraphicsModel.view;
 import cz.cvut.fel.pjv.GraphicsModel.Drawable;
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.GraphicsModel.Model;
+import cz.cvut.fel.pjv.GraphicsModel.controller.Cursor;
 import cz.cvut.fel.pjv.GraphicsModel.controller.KbdController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;
@@ -37,6 +38,8 @@ public class GameView {
         scene = new Scene(pane, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
         KbdController kbdController = new KbdController(model, this);
         scene.setOnKeyPressed(kbdController); scene.setOnKeyReleased(kbdController);
+        MouseController mouseController = new MouseController(model);
+        scene.setOnMouseMoved(mouseController); scene.setOnMouseClicked(mouseController);
         timer = new TimerController(model, this);
         loadImages();
     }
@@ -68,7 +71,6 @@ public class GameView {
 
         gc.fillRect(0, Constants.getRoomYmax(), Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT - Constants.getRoomYmax());
         gc.fillRect(Constants.getRoomXmax(), Constants.getRoomYmin(), Constants.WINDOW_WIDTH - Constants.getRoomXmax(), Constants.getRoomHeight());
-
     }
 
     public void drawRotatedImage( Drawable image, double angle) {
