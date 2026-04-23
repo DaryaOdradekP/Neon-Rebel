@@ -2,12 +2,14 @@ package cz.cvut.fel.pjv.impl.unit;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
+import cz.cvut.fel.pjv.impl.Main;
 import cz.cvut.fel.pjv.impl.items.Inventory;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
+import cz.cvut.fel.pjv.impl.utils.Constants;
 
 import java.util.Set;
 
@@ -17,6 +19,7 @@ public class GameUnit extends GameItem {
     private double vx;
     private double vy;
     private double direction;
+    private static double sqrt2 = Math.sqrt(2);
 
     // Identity
     private final boolean ally;
@@ -252,6 +255,14 @@ public class GameUnit extends GameItem {
     }
 
     public void update() {
+        double actVx = Math.abs(vx * vy) > this.getSpeed() ? vx/sqrt2 : vx;
+        double actVy = Math.abs(vx * vy) > this.getSpeed() ? vy/sqrt2 : vy;
+
+        posX += posX >= Constants.getRoomXmin() ? (posX <= Constants.getRoomXmax() ? actVx : (actVx <= 0 ? actVx : 0))
+                : (actVx >= 0 ? actVx : 0);
+        posY += posY >= Constants.getRoomYmin() ? (posY <= Constants.getRoomYmax()? actVy : (actVy <= 0 ? actVy : 0))
+                : (actVy >= 0 ? actVy : 0);
+
     }
 
     // Effects

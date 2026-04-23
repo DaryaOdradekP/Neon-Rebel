@@ -43,9 +43,9 @@ public class Model {
 
     public void update() {
         EnemyAI.update();
-
         for (GameUnit player : players) {
             player.update();
+//            System.out.println(player.posY + " " + player.posX);
         }
 
         for (GameUnit enemy : currentLevel.getCurrentRoom().getEnemies()) {
@@ -69,7 +69,7 @@ public class Model {
                     currentLevel.initRoom(name);
                 } else {
                     currentLevel = levels[++currentLevelId];
-                    currentLevel.initRoom('S'); // init start room of the next level
+                    currentLevel.initRoom('Z'); // init start room of the next level
                 }
             }
         }
@@ -98,6 +98,13 @@ public class Model {
             applyGameData(gameData);
             levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players);
             levels = levelSaver.initLevels();
+            if (levels == null || levels.length == 0) {
+                System.err.println("ERROR: couldn't load levels");
+                return;
+            }
+            currentLevel = levels[0];
+            currentLevelId = 0;
+            currentLevel.initRoom('Z');
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -235,6 +242,7 @@ public class Model {
     public Drawable[] getDrawables() {
         LinkedList<Drawable> drawables = new LinkedList<>();
         drawables.add(new Drawable(currentLevel.getCurrentRoom().getBgr(), Constants.getRoomXmin(), Constants.getRoomYmin()));
+
         for (GameUnit unit : LevelUnitPositions.get()) {
             drawables.add(new Drawable(unit.imgId, unit.getPosX(), unit.getPosY()));
         }
@@ -244,6 +252,7 @@ public class Model {
         for (GameItem Interactable : currentLevel.getCurrentRoom().getInteractables()) {
             drawables.add(new Drawable(Interactable.imgId, Interactable.getPosX(), Interactable.getPosY()));
         }
+
         return drawables.toArray(new Drawable[0]);
     }
 }

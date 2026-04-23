@@ -41,7 +41,7 @@ public class Level {
     }
 
     public void setCurrentRoom(char name) {
-        if (name == secret.getName()) this.currentRoom = secret;
+        if (name == 'S' && secret != null) this.currentRoom = secret;
         for (Room room : rooms) {
             if (room.getName() == name) this.currentRoom = room;
         }
@@ -57,7 +57,7 @@ public class Level {
     }
 
     public boolean hasRoomName(char name) {
-        if (name == secret.getName()) return true;
+        if (secret != null && name == secret.getName()) return true;
         for (Room room : rooms) {
             if (room.getName() == name) return true;
         }
@@ -65,7 +65,7 @@ public class Level {
     }
 
     public Room getRoomByName(char name) {
-        if (name == secret.getName()) return secret;
+        if (secret != null && name == secret.getName()) return secret;
         for (Room room : rooms) {
             if (room.getName() == name) return room;
         }

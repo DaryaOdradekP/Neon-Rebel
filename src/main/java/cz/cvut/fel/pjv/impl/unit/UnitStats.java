@@ -18,7 +18,7 @@ public class UnitStats {
         this.health = health;
         this.maxHealth = maxHealth;
         this.concentrationPoints = concentrationPoints;
-        this.speed = speed;
+        this.speed = 100;
         this.reach = reach;
         this.coins = coins;
     }
@@ -26,7 +26,7 @@ public class UnitStats {
     public int getHealth() { return health; }
     public int getMaxHealth() { return maxHealth; }
     public int getConcentrationPoints() { return concentrationPoints; }
-    public int getSpeed() { return speed; }
+    public int getSpeed() { return this.speed; }
     public int getReach() { return reach; }
     public int getCoins() { return coins; }
 

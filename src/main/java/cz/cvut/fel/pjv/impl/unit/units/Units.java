@@ -73,7 +73,7 @@ public enum Units {
     }
 
     public int getSpeed() {
-        return speed;
+        return 100;
     }
 
     public void setSpeed(int speed) {
