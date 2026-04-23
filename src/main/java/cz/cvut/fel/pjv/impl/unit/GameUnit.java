@@ -319,6 +319,10 @@ public abstract class GameUnit extends GameItem {
         return unitProgress.getTotalGoldCollected();
     }
 
+    public int getMaxConcentrationPoints() {
+        return stats.getMaxConcentrationPoints();
+    }
+
     public void setTotalGoldCollected(int totalGoldCollected) {
         unitProgress.setTotalGoldCollected(totalGoldCollected);
     }

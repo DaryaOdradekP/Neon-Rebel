@@ -18,7 +18,7 @@ public class DoubleHold implements Skill {
 
     @Override
     public void executeSkill() {
-        if (CDTimer > 0 || unit.getConcentrationPoints() >= cPointsNeed) return;
+        if (CDTimer > 0 || unit.getConcentrationPoints() < cPointsNeed) return;
         CDTimer = CD;
         duration = initDuration;
 

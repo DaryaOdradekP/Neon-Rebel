@@ -1,15 +1,10 @@
 package cz.cvut.fel.pjv.impl.unit;
 
-import cz.cvut.fel.pjv.impl.items.Inventory;
-import cz.cvut.fel.pjv.impl.items.ItemType;
-
-import java.util.EnumSet;
-import java.util.Set;
-
 public class UnitStats {
     private int health;
     private int maxHealth;
     private int concentrationPoints;
+    private int maxConcentrationPoints;
     private int speed;
     private int reach;
     private int coins;
@@ -18,6 +13,7 @@ public class UnitStats {
         this.health = health;
         this.maxHealth = maxHealth;
         this.concentrationPoints = concentrationPoints;
+        this.maxConcentrationPoints = concentrationPoints;
         this.speed = speed;
         this.reach = reach;
         this.coins = coins;
@@ -26,6 +22,7 @@ public class UnitStats {
     public int getHealth() { return health; }
     public int getMaxHealth() { return maxHealth; }
     public int getConcentrationPoints() { return concentrationPoints; }
+    public int getMaxConcentrationPoints() { return maxConcentrationPoints; }
     public int getSpeed() { return speed; }
     public int getReach() { return reach; }
     public int getCoins() { return coins; }
@@ -44,13 +41,13 @@ public class UnitStats {
 
     public void spendMana(int amount) {
         if (amount > 0) {
-            concentrationPoints -= amount;
+            concentrationPoints = Math.max(0, concentrationPoints - amount);
         }
     }
 
     public void restoreMana(int amount) {
         if (amount > 0) {
-            concentrationPoints += amount;
+            concentrationPoints = Math.min(maxConcentrationPoints, concentrationPoints + amount);
         }
     }
 
@@ -78,5 +75,8 @@ public class UnitStats {
 
     public void setSpeed(int speed) { this.speed = speed; }
     public void setReach(int reach) { this.reach = reach; }
-    public void setConcentrationPoints(int concentrationPoints) { this.concentrationPoints = concentrationPoints; }
+
+    public void setConcentrationPoints(int concentrationPoints) {
+        this.concentrationPoints = Math.max(0, Math.min(concentrationPoints, maxConcentrationPoints));
+    }
 }

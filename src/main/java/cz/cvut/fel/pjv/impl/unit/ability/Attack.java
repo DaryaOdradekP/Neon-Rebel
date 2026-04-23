@@ -7,7 +7,7 @@ import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 public class Attack {
     protected final int damage, reach, width, CD;
     protected final GameUnit user;
-    protected int CDTimer = 0;
+    protected double CDTimer = 0;
 
     protected final ItemEffectManager itemEffectManager = new ItemEffectManager();
 
@@ -31,6 +31,10 @@ public class Attack {
         return width;
     }
 
+    public double getCDTimer() {
+        return CDTimer;
+    }
+
     public void onAttack() {
         if (CDTimer > 0) return;
         else CDTimer = CD;
@@ -48,11 +52,11 @@ public class Attack {
 
                 itemEffectManager.applyFragmentationEffect(user, target, finalDamage);
                 itemEffectManager.applyOnHitEffects(user, target, finalDamage);
-                itemEffectManager.applyQuantumOverloadBonus(user);
             }
         }
 
         if (unitsHurt.length != 0) {
+            itemEffectManager.applyQuantumOverloadBonus(user);
             user.incrementAttackCounter();
             System.out.println("hit!");
         }
@@ -65,6 +69,11 @@ public class Attack {
     }
 
     public void updateCD() {
-        if (CDTimer > 0) this.CDTimer--;
+        if (CDTimer > 0) {
+            CDTimer -= itemEffectManager.getAttackSpeedMultiplier(user);
+            if (CDTimer < 0) {
+                CDTimer = 0;
+            }
+        }
     }
 }
