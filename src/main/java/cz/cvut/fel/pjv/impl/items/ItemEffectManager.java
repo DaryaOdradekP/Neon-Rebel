@@ -92,8 +92,7 @@ public class ItemEffectManager {
     // every N-th hit
     public boolean isEnergyCondenserShot(GameUnit unit) {
         return unit.hasItem(ItemType.ENERGY_CONDENSER)
-                && unit.getAttackCounter() > 0
-                && unit.getAttackCounter() % CONDENSER_HIT_INTERVAL == 0;
+                && (unit.getAttackCounter() + 1) % CONDENSER_HIT_INTERVAL == 0;
     }
 
     public double getEnergyCondenserMultiplier(GameUnit unit) {
@@ -186,6 +185,9 @@ public class ItemEffectManager {
 
         for (GameUnit enemy : enemies) {
             if (enemy == null) continue;
+
+            if (enemy == target) continue;
+
             if (enemy.isAlly() == attacker.isAlly()) continue;
 
             enemy.incrementHealthBy(damage);
