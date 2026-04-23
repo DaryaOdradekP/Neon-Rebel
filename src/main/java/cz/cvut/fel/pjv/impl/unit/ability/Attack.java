@@ -9,7 +9,7 @@ public class Attack {
     protected final GameUnit user;
     protected int CDTimer = 0;
 
-    private final ItemEffectManager itemEffectManager = new ItemEffectManager();
+    protected final ItemEffectManager itemEffectManager = new ItemEffectManager();
 
     public Attack(GameUnit user, int damage, int reach, int width, int cd) {
         this.user = user;
@@ -46,6 +46,7 @@ public class Attack {
                 target.incrementHealthBy(finalDamage);
                 target.onHit();
 
+                itemEffectManager.applyFragmentationEffect(user, target, finalDamage);
                 itemEffectManager.applyOnHitEffects(user, target);
             }
         }
@@ -56,7 +57,7 @@ public class Attack {
         }
     }
 
-    private int getFinalDamage() {
+    protected int getFinalDamage() {
         int modifiedDamage = itemEffectManager.getModifiedAttackDamage(user);
         double condenserMultiplier = itemEffectManager.getEnergyCondenserMultiplier(user);
         return (int) Math.round(modifiedDamage * condenserMultiplier);

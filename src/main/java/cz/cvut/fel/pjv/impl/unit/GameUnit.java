@@ -4,6 +4,7 @@ import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.items.Inventory;
 import cz.cvut.fel.pjv.impl.items.Item;
+import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
@@ -12,9 +13,6 @@ import cz.cvut.fel.pjv.impl.unit.units.Units;
 import java.util.Set;
 
 public abstract class GameUnit extends GameItem {
-
-    private static final int DEFIBRILLATOR_HEAL_AMOUNT = 3;
-    private static final int DEFIBRILLATOR_INVULNERABILITY_DURATION = 300;
 
     // Movement
     private double vx;
@@ -36,6 +34,7 @@ public abstract class GameUnit extends GameItem {
     private final UnitInventoryData inventoryData = new UnitInventoryData();
     private final UnitStats stats;
     private final UnitEffects effects = new UnitEffects();
+    private final ItemEffectManager itemEffectManager = new ItemEffectManager();
 
     public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
                     int concentrationPoints, int speed, int reach,
@@ -161,7 +160,7 @@ public abstract class GameUnit extends GameItem {
         stats.takeDamage(increment);
 
         if (getHealth() <= 0) {
-            triggerAutoDefibrillatorIfAvailable();
+            itemEffectManager.tryTriggerAutoDefibrillator(this);
         }
     }
 
@@ -169,26 +168,11 @@ public abstract class GameUnit extends GameItem {
         stats.spendMana(increment);
     }
 
-    private void triggerAutoDefibrillatorIfAvailable() {
-        if (!hasItem(ItemType.AUTO_DEFIBRILLATOR)) {
-            return;
-        }
-
-        if (isAutoDefibrillatorUsed()) {
-            return;
-        }
-
-        setAutoDefibrillatorUsed(true);
-        heal(DEFIBRILLATOR_HEAL_AMOUNT);
-        setInvulnerabilityTimer(DEFIBRILLATOR_INVULNERABILITY_DURATION);
-    }
-
     public void update() {
         effects.update(this);
     }
 
     // Inventory
-
     public Inventory getInventory() {
         return inventoryData.getInventory();
     }
@@ -338,4 +322,5 @@ public abstract class GameUnit extends GameItem {
     public void setTotalGoldCollected(int totalGoldCollected) {
         unitProgress.setTotalGoldCollected(totalGoldCollected);
     }
+
 }

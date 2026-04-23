@@ -5,7 +5,8 @@ import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class ChainLighting extends Attack {
     private final int repeats;
-    public ChainLighting(GameUnit user, int damage, int reach, int width, int repeats,  int cd) {
+
+    public ChainLighting(GameUnit user, int damage, int reach, int width, int repeats, int cd) {
         super(user, damage, reach, width, cd);
         this.repeats = repeats;
     }
@@ -14,14 +15,31 @@ public class ChainLighting extends Attack {
     public void onAttack() {
         if (CDTimer > 0) return;
         else CDTimer = CD;
+
+        int finalDamage = getFinalDamage();
+
         GameUnit target = LevelUnitPositions.findClosetAlignmentUnit(user, !user.isAlly());
-        target.incrementHealthBy(damage);
+        if (target == null) {
+            return;
+        }
+
+        target.incrementHealthBy(finalDamage);
         target.onHit();
+        itemEffectManager.applyFragmentationEffect(user, target, finalDamage);
+        itemEffectManager.applyOnHitEffects(user, target);
 
         for (int i = 0; i < repeats; i++) {
             target = LevelUnitPositions.findClosetAlignmentUnit(target, !user.isAlly());
-            target.incrementHealthBy(damage);
+            if (target == null) {
+                break;
+            }
+
+            target.incrementHealthBy(finalDamage);
             target.onHit();
+            itemEffectManager.applyFragmentationEffect(user, target, finalDamage);
+            itemEffectManager.applyOnHitEffects(user, target);
         }
+
+        user.incrementAttackCounter();
     }
 }

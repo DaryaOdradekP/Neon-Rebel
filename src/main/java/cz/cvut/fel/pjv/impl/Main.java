@@ -7,29 +7,20 @@ import cz.cvut.fel.pjv.impl.scrap.TestUnit;
 
 public class Main {
     public static void main(String[] args) {
-        TestUnit unit = new TestUnit(null, true, 10, 10, 5, 5, 5, null, 1);
+        TestUnit unit = new TestUnit(null, true, 3, 10, 5, 5, 5, null, 1);
         ItemService itemService = new ItemService();
 
-        Item item1 = new Item(ItemType.NEON_EMITTER, 5);
-        Item item2 = new Item(ItemType.NEON_EMITTER, 5);
-        Item item3 = new Item(ItemType.DATA_PARASITE, 6);
+        Item defibrillator = new Item(ItemType.AUTO_DEFIBRILLATOR, 8);
+        boolean obtained = itemService.tryObtainItem(unit, defibrillator);
 
-        boolean firstObtain = itemService.tryObtainItem(unit, item1);
-        boolean secondObtain = itemService.tryObtainItem(unit, item2);
-        boolean thirdObtain = itemService.tryObtainItem(unit, item3);
+        System.out.println("Defibrillator obtained: " + obtained);
+        System.out.println("Health before damage: " + unit.getHealth());
+        System.out.println("Defibrillator used before damage: " + unit.isAutoDefibrillatorUsed());
 
-        System.out.println("First NEON_EMITTER obtained: " + firstObtain);
-        System.out.println("Second NEON_EMITTER obtained: " + secondObtain);
-        System.out.println("DATA_PARASITE obtained: " + thirdObtain);
+        unit.incrementHealthBy(5);
 
-        System.out.println("Has NEON_EMITTER: " + unit.hasItem(ItemType.NEON_EMITTER));
-        System.out.println("Has DATA_PARASITE: " + unit.hasItem(ItemType.DATA_PARASITE));
-        System.out.println("Count NEON_EMITTER: " + unit.countItem(ItemType.NEON_EMITTER));
-        System.out.println("Count DATA_PARASITE: " + unit.countItem(ItemType.DATA_PARASITE));
-
-        System.out.println("Inventory:");
-        for (Item item : unit.getInventory().getItems()) {
-            System.out.println(item.getType());
-        }
+        System.out.println("Health after lethal damage: " + unit.getHealth());
+        System.out.println("Defibrillator used after damage: " + unit.isAutoDefibrillatorUsed());
+        System.out.println("Is invulnerable: " + unit.isInvulnerable());
     }
 }

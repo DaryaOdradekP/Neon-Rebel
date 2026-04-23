@@ -24,6 +24,9 @@ public class ItemEffectManager {
     private static final int FRAGMENTATION_PROJECTILE_COUNT = 3;
     private static final double FRAGMENTATION_DAMAGE_MULTIPLIER = 0.4;
 
+    private static final int DEFIBRILLATOR_HEAL_AMOUNT = 3;
+    private static final int DEFIBRILLATOR_INVULNERABILITY_DURATION = 300;
+
     private final Random random = new Random();
 
     // NEON EMITTER
@@ -124,6 +127,47 @@ public class ItemEffectManager {
         }
 
         return 1.0;
+    }
+
+    public void applyFragmentationEffect(GameUnit attacker, GameUnit target, int finalDamage) {
+        if (attacker == null || target == null) {
+            return;
+        }
+
+        if (!attacker.hasItem(ItemType.FRAGMENTATION_CORE)) {
+            return;
+        }
+
+        int fragmentDamage = (int) Math.round(finalDamage * FRAGMENTATION_DAMAGE_MULTIPLIER);
+
+        for (int i = 0; i < FRAGMENTATION_PROJECTILE_COUNT; i++) {
+            target.incrementHealthBy(fragmentDamage);
+        }
+    }
+
+    // AUTO DEFIBRILLATOR
+    public boolean tryTriggerAutoDefibrillator(GameUnit unit) {
+        if (unit == null) {
+            return false;
+        }
+
+        if (!unit.hasItem(ItemType.AUTO_DEFIBRILLATOR)) {
+            return false;
+        }
+
+        if (unit.isAutoDefibrillatorUsed()) {
+            return false;
+        }
+
+        unit.setAutoDefibrillatorUsed(true);
+
+        int missingHealth = DEFIBRILLATOR_HEAL_AMOUNT - unit.getHealth();
+        if (missingHealth > 0) {
+            unit.heal(missingHealth);
+        }
+
+        unit.setInvulnerabilityTimer(DEFIBRILLATOR_INVULNERABILITY_DURATION);
+        return true;
     }
 
     public void applyOnHitEffects(GameUnit attacker, GameUnit target) {
