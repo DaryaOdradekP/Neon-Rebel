@@ -47,7 +47,8 @@ public class Attack {
                 target.onHit();
 
                 itemEffectManager.applyFragmentationEffect(user, target, finalDamage);
-                itemEffectManager.applyOnHitEffects(user, target);
+                itemEffectManager.applyOnHitEffects(user, target, finalDamage);
+                itemEffectManager.applyQuantumOverloadBonus(user);
             }
         }
 

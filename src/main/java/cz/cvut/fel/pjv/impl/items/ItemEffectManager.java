@@ -2,34 +2,64 @@ package cz.cvut.fel.pjv.impl.items;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 import java.util.Random;
 
 public class ItemEffectManager {
+    // GENERAL CONSTANTS
+    private static final double DEFAULT_MULTIPLIER = 1.0;
 
+    // NEON EMITTER
+    // +15% damage
     private static final double NEON_EMITTER_DAMAGE_MULTIPLIER = 1.15;
 
-    private static final int DEFAULT_CONCENTRATION_REGEN_DELAY_TICKS = 1000;
-    private static final double OVERCLOCK_CHIP_ATTACK_SPEED_MULTIPLIER = 1.25;
-    private static final int OVERCLOCK_CHIP_REGEN_DELAY_TICKS = 1500;
+    // OVERCLOCK CHIP
+    private static final double OVERCLOCK_ATTACK_SPEED_MULTIPLIER = 1.25;
 
-    private static final double ENERGY_CONDENSER_DAMAGE_MULTIPLIER = 1.5;
+    // regen delay (ticks)
+    private static final int DEFAULT_REGEN_DELAY = 1000;
+    private static final int OVERCLOCK_REGEN_DELAY = 1500;
 
+    // ENERGY CONDENSER + SET
+    private static final int CONDENSER_HIT_INTERVAL = 5;
+
+    // base bonus: +50%
+    private static final double CONDENSER_DAMAGE_MULTIPLIER = 1.5;
+
+    // set bonus: +80%
+    private static final double QUANTUM_OVERLOAD_DAMAGE_MULTIPLIER = 1.8;
+    private static final int QUANTUM_OVERLOAD_MANA_RESTORE = 2;
+
+    // DATA PARASITE
+    // slow = 30%
     private static final double DATA_PARASITE_SLOW_MULTIPLIER = 0.7;
-    private static final int DATA_PARASITE_DURATION_TICKS = 600;
+    private static final int DATA_PARASITE_DURATION = 600;
 
-    private static final double RESONANCE_CRYSTAL_CHANCE = 0.25;
-    private static final double RESONANCE_CRYSTAL_DAMAGE_MULTIPLIER = 0.5;
+    // RESONANCE CRYSTAL
+    private static final double RESONANCE_CHANCE = 0.25;
+    private static final double RESONANCE_DAMAGE_MULTIPLIER = 0.5;
 
+    private static final int RESONANCE_RADIUS = 100;
+
+    // FRAGMENTATION CORE + SET
     private static final int FRAGMENTATION_PROJECTILE_COUNT = 3;
     private static final double FRAGMENTATION_DAMAGE_MULTIPLIER = 0.4;
 
+    // Neon Chaos set
+    private static final int NEON_CHAOS_PROJECTILE_COUNT = 5;
+    private static final double NEON_CHAOS_DAMAGE_MULTIPLIER = 0.35;
+
+    private static final int FRAGMENTATION_RADIUS = 120;
+
+    // AUTO DEFIBRILLATOR
     private static final int DEFIBRILLATOR_HEAL_AMOUNT = 3;
     private static final int DEFIBRILLATOR_INVULNERABILITY_DURATION = 300;
 
     private final Random random = new Random();
 
-    // NEON EMITTER
+    // DAMAGE MODIFIERS
+    // Base attack damage + Neon emitter bonus
     public int getModifiedAttackDamage(GameUnit unit) {
         Attack attack = unit.getAttack();
         if (attack == null) {
@@ -45,34 +75,51 @@ public class ItemEffectManager {
         return (int) Math.round(damage);
     }
 
-    // OVERCLOCK CHIP
+    // OVERCLOCK
     public double getAttackSpeedMultiplier(GameUnit unit) {
-        if (unit.hasItem(ItemType.OVERCLOCK_CHIP)) {
-            return OVERCLOCK_CHIP_ATTACK_SPEED_MULTIPLIER;
-        }
-
-        return 1.0;
+        return unit.hasItem(ItemType.OVERCLOCK_CHIP)
+                ? OVERCLOCK_ATTACK_SPEED_MULTIPLIER
+                : DEFAULT_MULTIPLIER;
     }
 
     public int getConcentrationRegenDelayTicks(GameUnit unit) {
-        if (unit.hasItem(ItemType.OVERCLOCK_CHIP)) {
-            return OVERCLOCK_CHIP_REGEN_DELAY_TICKS;
-        }
-
-        return DEFAULT_CONCENTRATION_REGEN_DELAY_TICKS;
+        return unit.hasItem(ItemType.OVERCLOCK_CHIP)
+                ? OVERCLOCK_REGEN_DELAY
+                : DEFAULT_REGEN_DELAY;
     }
 
     // ENERGY CONDENSER
+    // every N-th hit
+    public boolean isEnergyCondenserShot(GameUnit unit) {
+        return unit.hasItem(ItemType.ENERGY_CONDENSER)
+                && unit.getAttackCounter() > 0
+                && unit.getAttackCounter() % CONDENSER_HIT_INTERVAL == 0;
+    }
+
     public double getEnergyCondenserMultiplier(GameUnit unit) {
-        if (!unit.hasItem(ItemType.ENERGY_CONDENSER)) {
-            return 1.0;
+        if (!isEnergyCondenserShot(unit)) {
+            return DEFAULT_MULTIPLIER;
         }
 
-        if (unit.getAttackCounter() > 0 && unit.getAttackCounter() % 5 == 0) {
-            return ENERGY_CONDENSER_DAMAGE_MULTIPLIER;
-        }
+        return hasQuantumOverloadSet(unit)
+                ? QUANTUM_OVERLOAD_DAMAGE_MULTIPLIER
+                : CONDENSER_DAMAGE_MULTIPLIER;
+    }
 
-        return 1.0;
+    // applies ONLY side effect of the set (mana restore)
+    public void applyQuantumOverloadBonus(GameUnit unit) {
+        if (unit == null) return;
+        if (!isEnergyCondenserShot(unit)) return;
+        if (!hasQuantumOverloadSet(unit)) return;
+
+        unit.setConcentrationPoints(
+                unit.getConcentrationPoints() + QUANTUM_OVERLOAD_MANA_RESTORE
+        );
+    }
+
+    private boolean hasQuantumOverloadSet(GameUnit unit) {
+        return unit.hasItem(ItemType.OVERCLOCK_CHIP)
+                && unit.hasItem(ItemType.ENERGY_CONDENSER);
     }
 
     // DATA PARASITE
@@ -81,101 +128,101 @@ public class ItemEffectManager {
             return;
         }
 
-        target.applySlow(DATA_PARASITE_SLOW_MULTIPLIER, DATA_PARASITE_DURATION_TICKS);
+        target.applySlow(DATA_PARASITE_SLOW_MULTIPLIER, DATA_PARASITE_DURATION);
     }
 
-    // RESONANCE CRYSTAL
-    public boolean shouldTriggerResonanceEffect(GameUnit unit) {
-        if (!unit.hasItem(ItemType.RESONANCE_CRYSTAL)) {
-            return false;
-        }
-
-        return random.nextDouble() < RESONANCE_CRYSTAL_CHANCE;
+    // RESONANCE CRYSTAL (AoE)
+    private boolean shouldTriggerResonance(GameUnit unit) {
+        return unit.hasItem(ItemType.RESONANCE_CRYSTAL)
+                && random.nextDouble() < RESONANCE_CHANCE;
     }
 
-    public double getResonanceDamageMultiplier(GameUnit unit) {
-        if (unit.hasItem(ItemType.RESONANCE_CRYSTAL)) {
-            return RESONANCE_CRYSTAL_DAMAGE_MULTIPLIER;
-        }
-
-        return 0.0;
-    }
-
-    private void applyResonanceIfTriggered(GameUnit attacker, GameUnit target) {
-        if (!shouldTriggerResonanceEffect(attacker)) {
+    private void applyResonance(GameUnit attacker, GameUnit target, int finalDamage) {
+        if (!shouldTriggerResonance(attacker)) {
             return;
         }
 
-        double multiplier = getResonanceDamageMultiplier(attacker);
-        int extraDamage = (int) Math.round(attacker.getAttackDamage() * multiplier);
+        int damage = (int) Math.round(finalDamage * RESONANCE_DAMAGE_MULTIPLIER);
 
-        target.incrementHealthBy(extraDamage);
+        GameUnit[] enemies = LevelUnitPositions.findUnitsInRadius(
+                target.getPosX(),
+                target.getPosY(),
+                RESONANCE_RADIUS
+        );
+
+        for (GameUnit enemy : enemies) {
+            if (enemy == null) continue;
+            if (enemy == target) continue;
+            if (enemy.isAlly() == attacker.isAlly()) continue;
+
+            enemy.incrementHealthBy(damage);
+            enemy.onHit();
+        }
     }
 
     // FRAGMENTATION CORE
-    public int getFragmentationProjectileCount(GameUnit unit) {
-        if (unit.hasItem(ItemType.FRAGMENTATION_CORE)) {
-            return FRAGMENTATION_PROJECTILE_COUNT;
-        }
-
-        return 1;
-    }
-
-    public double getFragmentationDamageMultiplier(GameUnit unit) {
-        if (unit.hasItem(ItemType.FRAGMENTATION_CORE)) {
-            return FRAGMENTATION_DAMAGE_MULTIPLIER;
-        }
-
-        return 1.0;
-    }
-
     public void applyFragmentationEffect(GameUnit attacker, GameUnit target, int finalDamage) {
-        if (attacker == null || target == null) {
-            return;
+        if (attacker == null || target == null) return;
+        if (!attacker.hasItem(ItemType.FRAGMENTATION_CORE)) return;
+
+        int projectileCount = FRAGMENTATION_PROJECTILE_COUNT;
+        double multiplier = FRAGMENTATION_DAMAGE_MULTIPLIER;
+
+        // Neon Chaos set override
+        if (hasNeonChaosSet(attacker)) {
+            projectileCount = NEON_CHAOS_PROJECTILE_COUNT;
+            multiplier = NEON_CHAOS_DAMAGE_MULTIPLIER;
         }
 
-        if (!attacker.hasItem(ItemType.FRAGMENTATION_CORE)) {
-            return;
-        }
+        int damage = (int) Math.round(finalDamage * multiplier);
 
-        int fragmentDamage = (int) Math.round(finalDamage * FRAGMENTATION_DAMAGE_MULTIPLIER);
+        GameUnit[] enemies = LevelUnitPositions.findUnitsInRadius(
+                target.getPosX(),
+                target.getPosY(),
+                FRAGMENTATION_RADIUS
+        );
 
-        for (int i = 0; i < FRAGMENTATION_PROJECTILE_COUNT; i++) {
-            target.incrementHealthBy(fragmentDamage);
+        int applied = 0;
+
+        for (GameUnit enemy : enemies) {
+            if (enemy == null) continue;
+            if (enemy.isAlly() == attacker.isAlly()) continue;
+
+            enemy.incrementHealthBy(damage);
+            enemy.onHit();
+
+            applied++;
+            if (applied >= projectileCount) break;
         }
+    }
+
+    private boolean hasNeonChaosSet(GameUnit unit) {
+        return unit.hasItem(ItemType.NEON_EMITTER)
+                && unit.hasItem(ItemType.FRAGMENTATION_CORE);
     }
 
     // AUTO DEFIBRILLATOR
     public boolean tryTriggerAutoDefibrillator(GameUnit unit) {
-        if (unit == null) {
-            return false;
-        }
-
-        if (!unit.hasItem(ItemType.AUTO_DEFIBRILLATOR)) {
-            return false;
-        }
-
-        if (unit.isAutoDefibrillatorUsed()) {
-            return false;
-        }
+        if (unit == null) return false;
+        if (!unit.hasItem(ItemType.AUTO_DEFIBRILLATOR)) return false;
+        if (unit.isAutoDefibrillatorUsed()) return false;
 
         unit.setAutoDefibrillatorUsed(true);
 
-        int missingHealth = DEFIBRILLATOR_HEAL_AMOUNT - unit.getHealth();
-        if (missingHealth > 0) {
-            unit.heal(missingHealth);
+        int missing = DEFIBRILLATOR_HEAL_AMOUNT - unit.getHealth();
+        if (missing > 0) {
+            unit.heal(missing);
         }
 
         unit.setInvulnerabilityTimer(DEFIBRILLATOR_INVULNERABILITY_DURATION);
         return true;
     }
 
-    public void applyOnHitEffects(GameUnit attacker, GameUnit target) {
-        if (attacker == null || target == null) {
-            return;
-        }
+    // ON-HIT PIPELINE
+    public void applyOnHitEffects(GameUnit attacker, GameUnit target, int finalDamage) {
+        if (attacker == null || target == null) return;
 
         applyDataParasite(attacker, target);
-        applyResonanceIfTriggered(attacker, target);
+        applyResonance(attacker, target, finalDamage);
     }
 }
