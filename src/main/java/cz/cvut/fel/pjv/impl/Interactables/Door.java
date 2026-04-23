@@ -4,11 +4,10 @@ import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
 // Door is an interactable object that allows a unit to move to another room.
-// For now, it only checks whether the unit is close enough to interact with it.
 
 public class Door extends IntractableGameItem {
 
-    private static final double INTERACTION_DISTANCE = 60.0;
+    private static final double INTERACTION_DISTANCE = 150.0;
     private final char name;
 
     public Door(double posX, double posY, char name) {

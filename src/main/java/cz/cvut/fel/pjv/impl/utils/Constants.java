@@ -1,14 +1,18 @@
 package cz.cvut.fel.pjv.impl.utils;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class Constants {
-    public static double WINDOW_WIDTH = 1080;
-    public static double WINDOW_HEIGHT = 720;
+    public static double WINDOW_WIDTH = 720;
+    public static double WINDOW_HEIGHT = 480;
     private static double roomWidth = 500;
     private static double roomHeight = 500;
     private static double roomXmin = 290;
     private static double roomXmax = 790;
     private static double roomYmin = 110;
     private static double roomYmax = 610;
+    private static final Logger logger = LoggerFactory.getLogger(Constants.class);
 
     private static double defaultX = 10;
     public static double getRoomXmin() {
@@ -44,6 +48,7 @@ public class Constants {
         Constants.roomWidth = roomWidth;
         roomXmin = WINDOW_WIDTH/2 - roomWidth/2;
         roomXmax = WINDOW_WIDTH/2 + roomWidth/2;
+        logger.info("Room width was set to " + roomWidth + "Xmin and Xmax are now " + roomXmin + " " + roomXmax);
     }
 
     public static double getRoomHeight() {
@@ -54,5 +59,6 @@ public class Constants {
         Constants.roomHeight = roomHeight;
         roomYmin = WINDOW_HEIGHT/2 - roomHeight/2;
         roomYmax = WINDOW_HEIGHT/2 + roomHeight/2;
+        logger.info("Room width was set to " + roomHeight + "Ymin and Ymax are now " + roomYmin + " " + roomYmax);
     }
 }

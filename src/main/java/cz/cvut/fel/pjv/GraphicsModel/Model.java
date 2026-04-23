@@ -18,6 +18,8 @@ import cz.cvut.fel.pjv.save.ItemData;
 import cz.cvut.fel.pjv.save.PlayerData;
 import cz.cvut.fel.pjv.save.StatsData;
 import cz.cvut.fel.pjv.impl.LevelObject.Level;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
@@ -36,16 +38,22 @@ public class Model {
     private final GameUnit main;
     private int currentLevelId = 0;
 
+    private static final Logger logger = LoggerFactory.getLogger(Model.class);
+
     public Model(GameUnit[] players, GameUnit main) {
         this.players = players;
         this.main = main;
     }
 
+    private int counter = 0;
     public void update() {
         EnemyAI.update();
         for (GameUnit player : players) {
             player.update();
-//            System.out.println(player.posY + " " + player.posX);
+            if (counter++ >= 30) {
+                logger.info("Playet position is at" + main.posX + " " + main.posY);
+                counter = 0;
+            }
         }
 
         for (GameUnit enemy : currentLevel.getCurrentRoom().getEnemies()) {
@@ -241,16 +249,17 @@ public class Model {
 
     public Drawable[] getDrawables() {
         LinkedList<Drawable> drawables = new LinkedList<>();
+        // room bgr
         drawables.add(new Drawable(currentLevel.getCurrentRoom().getBgr(), Constants.getRoomXmin(), Constants.getRoomYmin()));
 
-        for (GameUnit unit : LevelUnitPositions.get()) {
-            drawables.add(new Drawable(unit.imgId, unit.getPosX(), unit.getPosY()));
-        }
         for (Door door : currentLevel.getCurrentRoom().getDoors()) {
             drawables.add(new Drawable(door.imgId, door.getPosX(), door.getPosY()));
         }
         for (GameItem Interactable : currentLevel.getCurrentRoom().getInteractables()) {
             drawables.add(new Drawable(Interactable.imgId, Interactable.getPosX(), Interactable.getPosY()));
+        }
+        for (GameUnit unit : LevelUnitPositions.get()) {
+            drawables.add(new Drawable(unit.imgId, unit.getPosX(), unit.getPosY()));
         }
 
         return drawables.toArray(new Drawable[0]);

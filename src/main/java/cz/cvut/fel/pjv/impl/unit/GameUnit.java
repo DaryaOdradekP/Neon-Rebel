@@ -257,11 +257,24 @@ public class GameUnit extends GameItem {
     public void update() {
         double actVx = Math.abs(vx * vy) > this.getSpeed() ? vx/sqrt2 : vx;
         double actVy = Math.abs(vx * vy) > this.getSpeed() ? vy/sqrt2 : vy;
+        double actX = posX + this.getWidth()/2;
+        double actY = posY + this.getHeight()/2;
 
-        posX += posX >= Constants.getRoomXmin() ? (posX <= Constants.getRoomXmax() ? actVx : (actVx <= 0 ? actVx : 0))
-                : (actVx >= 0 ? actVx : 0);
-        posY += posY >= Constants.getRoomYmin() ? (posY <= Constants.getRoomYmax()? actVy : (actVy <= 0 ? actVy : 0))
-                : (actVy >= 0 ? actVy : 0);
+        if (actX < Constants.getRoomXmin()) {
+            posX += actVx > 0 ? actVx : 0;
+        } else if (actX > Constants.getRoomXmax()) {
+            posX += actVx < 0 ? actVx : 0;
+        }
+        else {
+            posX += actVx;
+        }
+        if (actY < Constants.getRoomYmin()) {
+            posY += actVy > 0 ? actVy : 0;
+        } else if (actY > Constants.getRoomYmax()) {
+            posY += actVy < 0 ? actVy : 0;
+        } else {
+            posY += actVy;
+        }
 
     }
 

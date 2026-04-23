@@ -18,7 +18,7 @@ public class UnitStats {
         this.health = health;
         this.maxHealth = maxHealth;
         this.concentrationPoints = concentrationPoints;
-        this.speed = 100;
+        this.speed = speed;
         this.reach = reach;
         this.coins = coins;
     }

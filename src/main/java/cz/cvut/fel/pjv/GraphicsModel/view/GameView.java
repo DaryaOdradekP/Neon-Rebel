@@ -13,6 +13,8 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
 import javafx.stage.Stage;
 
 import java.util.HashMap;
@@ -54,10 +56,19 @@ public class GameView {
     }
 
     public void render() {
-        gc.clearRect(0, 0, Constants.WINDOW_HEIGHT, Constants.WINDOW_HEIGHT);
+        gc.clearRect(0, 0, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
         for (Drawable d : model.getDrawables()) {
             gc.drawImage(images.get(d.imgId()), d.x(), d.y());
         }
+
+        // fill out of level
+        gc.setFill(Color.BLACK);
+        gc.fillRect(0, 0, Constants.WINDOW_WIDTH, Constants.getRoomYmin());
+        gc.fillRect(0, 0, Constants.getRoomXmin(), Constants.WINDOW_HEIGHT);
+
+        gc.fillRect(0, Constants.getRoomYmax(), Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT - Constants.getRoomYmax());
+        gc.fillRect(Constants.getRoomXmax(), Constants.getRoomYmin(), Constants.WINDOW_WIDTH - Constants.getRoomXmax(), Constants.getRoomHeight());
+
     }
 
     public void drawRotatedImage( Drawable image, double angle) {

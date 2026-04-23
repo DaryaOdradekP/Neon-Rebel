@@ -176,11 +176,11 @@ public class GetLevelDataFromFile {
         }
         // add doors
         if(prev != 0) {
-            doors.add(createDoor(prev, Constants.getRoomXmin(), Constants.getRoomYmin() + Constants.getWindowHeight()/2));
+            doors.add(createDoor(prev, Constants.getRoomXmin(), Constants.getRoomYmin() + Constants.getRoomHeight()/2));
             LOG.info("In room '" + name + "' door to previous room '" + prev + "' was created");
         }
         if(next != 0) {
-            doors.add(createDoor(next, Constants.getRoomXmax(), Constants.getRoomYmin() + Constants.getWindowHeight()/2));
+            doors.add(createDoor(next, Constants.getRoomXmax() - 80, Constants.getRoomYmin() + Constants.getRoomHeight()/2));
             LOG.info("In room '" + name + "' door to next room '" + next + "' was created");
         }
 
