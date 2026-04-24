@@ -28,6 +28,6 @@ public class ChainLighting extends Attack {
             target.incrementHealthBy(damage);
             target.onHit();
         }
-        LevelUnitPositions.updateUnitStatus();
+//        LevelUnitPositions.updateUnitStatus();
     }
 }

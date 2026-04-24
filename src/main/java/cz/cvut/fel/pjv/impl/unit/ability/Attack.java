@@ -51,7 +51,7 @@ public class   Attack {
             }
         }
         logger.info("{} units hit", unitsHurt.length);
-        LevelUnitPositions.updateUnitStatus();
+//        LevelUnitPositions.updateUnitStatus();
     }
 
     public void updateCD() {

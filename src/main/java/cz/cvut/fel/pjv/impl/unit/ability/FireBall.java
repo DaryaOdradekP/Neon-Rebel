@@ -34,6 +34,6 @@ public class FireBall extends Attack {
         }
         if (hurtUnit.isAlly() != user.isAlly()) hurtUnit.incrementHealthBy(damage);
         hurtUnit.onHit();
-        LevelUnitPositions.updateUnitStatus();
+//        LevelUnitPositions.updateUnitStatus();
     }
 }

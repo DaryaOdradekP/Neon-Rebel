@@ -77,8 +77,14 @@ public class LevelUnitPositions {
         return (gameUnit.getPosY() + gameUnit.getHitBox().getyOffset() - Math.tan(gameUnit.getDirection()) * (gameUnit.getPosX() + gameUnit.getHitBox().getxOffset() - posX));
     }
 
-    public static void updateUnitStatus() {
+    public static GameUnit[] updateUnitStatus() {
+        LinkedList<GameUnit> ret = new LinkedList<>();
+        for (GameUnit unit : units) {
+            if (unit.getHealth() <= 0) ret.add(unit);
+        }
+
         units.removeIf(unit -> unit.getHealth() <= 0);
+        return ret.toArray(new GameUnit[0]);
     }
 
     public static GameUnit findClosestTo(GameUnit gameUnit) {

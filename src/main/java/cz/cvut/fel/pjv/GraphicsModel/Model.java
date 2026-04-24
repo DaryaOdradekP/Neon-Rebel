@@ -23,9 +23,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 
 public class Model {
 
@@ -38,6 +36,10 @@ public class Model {
     private final GameUnit main;
     private int currentLevelId = 0;
 
+    private static final int afterDeathTick = 120;
+    private GameUnit[] inDeathState;
+    private final Map<GameItem, Long> deathVisuals = new HashMap<>();
+
     private static final Logger logger = LoggerFactory.getLogger(Model.class);
 
     public Model(GameUnit[] players, GameUnit main) {
@@ -45,21 +47,22 @@ public class Model {
         this.main = main;
     }
 
-//    private int counter = 0;
-    public void update() {
+    public void update(long tick) {
         EnemyAI.update();
         for (GameUnit player : players) {
             player.update();
-//            if (counter++ >= 30) {
-//                logger.info("Playet position is at" + main.posX + " " + main.posY);
-//                counter = 0;
-//            }
         }
         main.setDirection(LevelUnitPositions.angleToCursor(main));
 
         if (LevelUnitPositions.get().size() - players.length <= 0) currentLevel.getCurrentRoom().setCleared(true);
         for (GameUnit enemy : LevelUnitPositions.get()) {
             enemy.update();
+        }
+
+        if (tick % 30 == 0) {
+            // on each 30th tick -> each half sec
+            inDeathState = LevelUnitPositions.updateUnitStatus();
+            updateDeathVisuals(tick);
         }
     }
 
@@ -266,10 +269,25 @@ public class Model {
         for (GameItem Interactable : currentLevel.getCurrentRoom().getInteractables()) {
             drawables.add(new Drawable(Interactable.imgId, Interactable.getPosX(), Interactable.getPosY()));
         }
+        for (GameItem item : deathVisuals.keySet()) {
+            drawables.add(new Drawable(item.imgId, item.posX, item.posY));
+        }
         for (GameUnit unit : LevelUnitPositions.get()) {
             drawables.add(new Drawable(unit.imgId, unit.getPosX(), unit.getPosY()));
         }
 
         return drawables.toArray(new Drawable[0]);
+    }
+
+    public void updateDeathVisuals(long tick) {
+        GameUnit unit;
+        for (GameUnit gameUnit : inDeathState) {
+            unit = gameUnit;
+            deathVisuals.put(new GameItem(unit.posX, unit.posY, unit.imgId), tick);
+        }
+        if (deathVisuals.isEmpty()) return;
+        for (Long time : deathVisuals.values()) {
+            if (tick - time > afterDeathTick) deathVisuals.remove(time);
+        }
     }
 }
