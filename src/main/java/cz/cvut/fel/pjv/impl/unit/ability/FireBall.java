@@ -15,17 +15,36 @@ public class FireBall extends Attack {
     public void onAttack() {
         if (CDTimer > 0) return;
         else CDTimer = CD;
+
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
         GameUnit hurtUnit = LevelUnitPositions.findClosestToFromList(user, unitsHurt);
         if (hurtUnit == null) return;
 
-        GameUnit[] unitsHutBlast = LevelUnitPositions.findUnitsInRadius(hurtUnit.getPosX(), hurtUnit.getPosY(), this.radius);
+        GameUnit[] unitsHutBlast = LevelUnitPositions.findUnitsInRadius(
+                hurtUnit.getPosX(),
+                hurtUnit.getPosY(),
+                this.radius
+        );
+
         for (GameUnit unit : unitsHutBlast) {
+            if (unit == hurtUnit) continue;
             if (unit.isAlly() == user.isAlly()) continue;
+
             unit.incrementHealthBy(radiusDamage);
             unit.onHit();
         }
-        if (hurtUnit.isAlly() != user.isAlly()) hurtUnit.incrementHealthBy(damage);
-        hurtUnit.onHit();
+
+        if (hurtUnit.isAlly() != user.isAlly()) {
+            int finalDamage = getFinalDamage();
+
+            hurtUnit.incrementHealthBy(finalDamage);
+            hurtUnit.onHit();
+
+            itemEffectManager.applyFragmentationEffect(user, hurtUnit, finalDamage);
+            itemEffectManager.applyOnHitEffects(user, hurtUnit, finalDamage);
+            itemEffectManager.applyQuantumOverloadBonus(user);
+
+            user.incrementAttackCounter();
+        }
     }
 }

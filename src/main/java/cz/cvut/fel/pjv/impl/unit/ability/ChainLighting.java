@@ -23,25 +23,30 @@ public class ChainLighting extends Attack {
             return;
         }
 
+        // first target
         target.incrementHealthBy(finalDamage);
         target.onHit();
+
         itemEffectManager.applyFragmentationEffect(user, target, finalDamage);
         itemEffectManager.applyOnHitEffects(user, target, finalDamage);
-        itemEffectManager.applyQuantumOverloadBonus(user);
 
+        // chain targets
         for (int i = 0; i < repeats; i++) {
             target = LevelUnitPositions.findClosetAlignmentUnit(target, !user.isAlly());
+
             if (target == null) {
                 break;
             }
 
             target.incrementHealthBy(finalDamage);
             target.onHit();
+
             itemEffectManager.applyFragmentationEffect(user, target, finalDamage);
             itemEffectManager.applyOnHitEffects(user, target, finalDamage);
-            itemEffectManager.applyQuantumOverloadBonus(user);
         }
 
+        // apply once per cast
+        itemEffectManager.applyQuantumOverloadBonus(user);
         user.incrementAttackCounter();
     }
 }
