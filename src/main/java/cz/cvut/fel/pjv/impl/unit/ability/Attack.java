@@ -36,29 +36,34 @@ public class Attack {
     }
 
     public void onAttack() {
-        if (CDTimer > 0) return;
-        else CDTimer = CD;
+        if (CDTimer > 0) {
+            return;
+        }
 
-        System.out.println("launch");
+        CDTimer = CD;
 
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
         int finalDamage = getFinalDamage();
 
+        boolean hitEnemy = false;
+
         for (GameUnit target : unitsHurt) {
-            if (target.isAlly() != user.isAlly()) {
-
-                target.incrementHealthBy(finalDamage);
-                target.onHit();
-
-                itemEffectManager.applyFragmentationEffect(user, target, finalDamage);
-                itemEffectManager.applyOnHitEffects(user, target, finalDamage);
+            if (target.isAlly() == user.isAlly()) {
+                continue;
             }
+
+            hitEnemy = true;
+
+            target.incrementHealthBy(finalDamage);
+            target.onHit();
+
+            itemEffectManager.applyFragmentationEffect(user, target, finalDamage);
+            itemEffectManager.applyOnHitEffects(user, target, finalDamage);
         }
 
-        if (unitsHurt.length != 0) {
+        if (hitEnemy) {
             itemEffectManager.applyQuantumOverloadBonus(user);
             user.incrementAttackCounter();
-            System.out.println("hit!");
         }
     }
 

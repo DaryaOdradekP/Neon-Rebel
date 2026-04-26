@@ -226,6 +226,7 @@ public abstract class GameUnit extends GameItem {
         return reactiveShieldAttack;
     }
 
+
     public void setReactiveShieldAttack(Attack reactiveShieldAttack) {
         this.reactiveShieldAttack = reactiveShieldAttack;
     }
