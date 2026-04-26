@@ -9,7 +9,7 @@ import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.unit.units.DetectiveAnim;
-import cz.cvut.fel.pjv.impl.unit.units.GetAnimData;
+import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import org.slf4j.Logger;
@@ -260,7 +260,7 @@ public class GameUnit extends GameItem {
     }
 
     public void onHit() {
-
+        state.setState(States.HIT);
     }
 
     public void update() {
@@ -288,11 +288,11 @@ public class GameUnit extends GameItem {
     }
 
     public int getPrevState() {
-        return state.prevState;
+        return state.StateId;
     }
 
     public void setPrevState(int prevState) {
-        this.state.prevState = prevState;
+        this.state.StateId = prevState;
     }
 
     // Effects

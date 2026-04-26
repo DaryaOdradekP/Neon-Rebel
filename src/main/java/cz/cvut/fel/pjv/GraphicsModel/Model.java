@@ -301,25 +301,44 @@ public class Model {
 
     private ImgSrcData getSrcData(GameUnit unit, long now) {
         ImgSrcData ret;
-        boolean change = false, moving = false;
-        int state = 0;
-        moving = unit.getVx() != 0 || unit.getVy() != 0;
-        if (unit.state.state == States.SHOOTING) {
-            change = (now - unit.state.prevAnimTick > unit.state.animDat.getShootCoolDown());
-            state = change ? ++unit.state.prevState : unit.state.prevState;
-            ret = unit.state.animDat.getShootData(state);
-            if (unit.state.prevState >= unit.state.animDat.getShootFrameCount())  {
-                unit.state.setState(States.IDLE);
+        boolean change = false;
+        int state;
+        if (unit.state.state == States.HIT) {
+            if (unit.state.prevState != States.HIT) {
+                Random rnd = new Random();
+                unit.state.StateId = rnd.nextInt(unit.state.animDat.getHitFrameCount());
+                unit.state.prevState = States.HIT;
+                change = true;
+                ret = unit.state.animDat.getHitData(unit.state.StateId);
+            } else {
+                ret = unit.state.animDat.getHitData(unit.state.StateId);
+                if (now - unit.state.prevAnimTick > unit.state.animDat.getHitCoolDown()) {
+                    unit.state.setState(States.IDLE);
+                }
             }
         }
-        else if (moving) {
+        else if (unit.state.state == States.SHOOTING) {
+            change = (now - unit.state.prevAnimTick > unit.state.animDat.getShootCoolDown());
+            state = change ? ++unit.state.StateId : unit.state.StateId;
+            ret = unit.state.animDat.getShootData(state);
+            if (unit.state.StateId >= unit.state.animDat.getShootFrameCount())  {
+                unit.state.setState(States.IDLE);
+                unit.state.prevState = States.SHOOTING;
+            }
+        }
+        else if (unit.getVx() != 0 || unit.getVy() != 0) {
             change = (now - unit.state.prevAnimTick > unit.state.animDat.getCoolDown());
-            state = change ? ++unit.state.prevState : unit.state.prevState;
+            state = change ? ++unit.state.StateId : unit.state.StateId;
             ret = unit.state.animDat.getData(state);
-            if (unit.state.state != States.MOVING) unit.state.setState(States.MOVING);
+            if (unit.state.state != States.MOVING) {
+                unit.state.setPrevState(unit.state.state);
+                unit.state.setState(States.MOVING);
+            }
         } else {
             ret = unit.state.animDat.getData(0);
+            unit.state.setPrevState(unit.state.state);
             unit.state.state = States.IDLE;
+            change = false;
         }
 
         if (change) unit.state.prevAnimTick = now;
