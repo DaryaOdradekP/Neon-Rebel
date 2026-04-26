@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.impl.unit.ability;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,11 +48,11 @@ public class   Attack {
             if (target.isAlly() != user.isAlly()) {
                 target.incrementHealthBy(damage);
                 target.onHit();
-                logger.info("Unit with id: {} was hit a now his position is {} {}", target.getId(), target.posX, target.posY);
+                logger.info("Unit with id: {} was hit", target.getId());
             }
         }
         logger.info("{} units hit", unitsHurt.length);
-//        LevelUnitPositions.updateUnitStatus();
+        user.state.setState(States.SHOOTING);
     }
 
     public void updateCD() {

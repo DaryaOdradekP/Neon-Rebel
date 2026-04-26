@@ -2,13 +2,14 @@ package cz.cvut.fel.pjv.impl.unit;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
-import cz.cvut.fel.pjv.impl.Main;
 import cz.cvut.fel.pjv.impl.items.Inventory;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
+import cz.cvut.fel.pjv.impl.unit.units.DetectiveAnim;
+import cz.cvut.fel.pjv.impl.unit.units.GetAnimData;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import org.slf4j.Logger;
@@ -23,7 +24,8 @@ public class GameUnit extends GameItem {
     private double vx;
     private double vy;
     private double direction;
-    private static double sqrt2 = Math.sqrt(2);
+    private static final double sqrt2 = Math.sqrt(2);
+    public final UnitState state = new UnitState(DetectiveAnim.POS_0);
 
     // Identity
     private final boolean ally;
@@ -66,6 +68,7 @@ public class GameUnit extends GameItem {
                 0
         );
         this.attack = new Attack(this, Attacks.PUNCTURE);
+        direction = Math.PI/2;
     }
 
     // Identity getters
@@ -257,33 +260,39 @@ public class GameUnit extends GameItem {
     }
 
     public void onHit() {
-        posY -= 30;
 
     }
 
     public void update() {
         double actVx = Math.abs(vx * vy) > this.getSpeed() ? vx/sqrt2 : vx;
         double actVy = Math.abs(vx * vy) > this.getSpeed() ? vy/sqrt2 : vy;
-        double actX = posX + this.getWidth()/2;
-        double actY = posY + this.getHeight()/2;
 
-        if (actX < Constants.getRoomXmin()) {
+
+        if (posX < Constants.getRoomXmin()) {
             posX += actVx > 0 ? actVx : 0;
-        } else if (actX > Constants.getRoomXmax()) {
+        } else if (posX + state.animDat.getData(0).width() > Constants.getRoomXmax()) {
             posX += actVx < 0 ? actVx : 0;
         }
         else {
             posX += actVx;
         }
-        if (actY < Constants.getRoomYmin()) {
+        if (posY < Constants.getRoomYmin()) {
             posY += actVy > 0 ? actVy : 0;
-        } else if (actY > Constants.getRoomYmax()) {
+        } else if (posY + state.animDat.getData(0).height() > Constants.getRoomYmax()) {
             posY += actVy < 0 ? actVy : 0;
         } else {
             posY += actVy;
         }
         if(this.attack != null) attack.updateCD();
         if(this.skill != null) skill.updateCD();
+    }
+
+    public int getPrevState() {
+        return state.prevState;
+    }
+
+    public void setPrevState(int prevState) {
+        this.state.prevState = prevState;
     }
 
     // Effects

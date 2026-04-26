@@ -6,7 +6,7 @@
     "stats" : {
       "damageDealt" : 100.0,
       "range" : 15,
-      "unitOfSpeed" : 10,
+      "unitOfSpeed" : 3,
       "manaAccumulated" : 50.0,
       "totalGoldCollected" : 20
     },

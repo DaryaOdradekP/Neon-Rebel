@@ -9,7 +9,8 @@ public class TimerController extends AnimationTimer {
     private final Model model;
     private final GameView gameView;
     private long prevTick;
-    private long tickcount = 0;
+    private long prev30thTick;
+    private long maxTickTime = 0;
 
     public TimerController(Model model, GameView gameView) {
         this.model = model;
@@ -18,12 +19,20 @@ public class TimerController extends AnimationTimer {
 
     @Override
     public void handle(long now) {
-        if (now - prevTick > 15_000_000) {
-            tickcount++;
-            prevTick = now;
-            model.update(tickcount);
-            gameView.render();
+        if (now - prev30thTick > 450_000_000) {
+            prev30thTick = now;
+            model.updateDeathState();
+            model.updateDeathVisuals();
+            maxTickTime = 0;
         }
+        if (now - prevTick > 15_000_000) {
+//            System.out.println(now - prevTick);
+            prevTick = now;
+            model.update();
+            gameView.render(now);
+
+        }
+
     }
 
 }

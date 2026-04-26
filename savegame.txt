@@ -1,15 +1,27 @@
 Z
-400 400
+700 500
 Trader 200 200
 Officer 100 100
 
 F
-500 500
+1000 500
 Trader 200 200
 
 A
-400 400
+700 500
+Officer 100 100
+Officer 300 300
+Officer 500 500
+
+B
+1000 500
+Drink 500 500
+Officer 100 100
+Officer 300 300
+Officer 800 800
+Trader 200 200
 
 STR
 ZF
 ZAF
+ZBAF

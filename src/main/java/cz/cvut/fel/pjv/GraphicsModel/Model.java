@@ -10,6 +10,8 @@ import cz.cvut.fel.pjv.impl.LevelObject.Room;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.units.ImgSrcData;
+import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import cz.cvut.fel.pjv.impl.utils.Constants;
@@ -36,9 +38,9 @@ public class Model {
     private final GameUnit main;
     private int currentLevelId = 0;
 
-    private static final int afterDeathTick = 120;
+    private static final long afterDeathTick = 120;
     private GameUnit[] inDeathState;
-    private final Map<GameItem, Long> deathVisuals = new HashMap<>();
+    private final LinkedList<GameItem> deathVisuals = new LinkedList<>();
 
     private static final Logger logger = LoggerFactory.getLogger(Model.class);
 
@@ -47,22 +49,16 @@ public class Model {
         this.main = main;
     }
 
-    public void update(long tick) {
+    public void update() {
         EnemyAI.update();
+        main.setDirection(LevelUnitPositions.angleToCursor(main));
         for (GameUnit player : players) {
             player.update();
         }
-        main.setDirection(LevelUnitPositions.angleToCursor(main));
 
         if (LevelUnitPositions.get().size() - players.length <= 0) currentLevel.getCurrentRoom().setCleared(true);
         for (GameUnit enemy : LevelUnitPositions.get()) {
             enemy.update();
-        }
-
-        if (tick % 30 == 0) {
-            // on each 30th tick -> each half sec
-            inDeathState = LevelUnitPositions.updateUnitStatus();
-            updateDeathVisuals(tick);
         }
     }
 
@@ -82,6 +78,7 @@ public class Model {
         for (Door door : current.getDoors()) {
             if (door.canInteractWith(player)) {
                 name = door.getName();
+                clearDeathVisuals();
                 if (currentLevel.hasRoomName(name)) {
                     currentLevel.initRoom(name);
                 } else if (++currentLevelId < levels.length){
@@ -269,25 +266,63 @@ public class Model {
         for (GameItem Interactable : currentLevel.getCurrentRoom().getInteractables()) {
             drawables.add(new Drawable(Interactable.imgId, Interactable.getPosX(), Interactable.getPosY()));
         }
-        for (GameItem item : deathVisuals.keySet()) {
-            drawables.add(new Drawable(item.imgId, item.posX, item.posY));
-        }
-        for (GameUnit unit : LevelUnitPositions.get()) {
-            drawables.add(new Drawable(unit.imgId, unit.getPosX(), unit.getPosY()));
-        }
+
 
         return drawables.toArray(new Drawable[0]);
     }
 
-    public void updateDeathVisuals(long tick) {
-        GameUnit unit;
-        for (GameUnit gameUnit : inDeathState) {
-            unit = gameUnit;
-            deathVisuals.put(new GameItem(unit.posX, unit.posY, unit.imgId), tick);
+    public UnitDrawable[] getUnitDrawables(long now) {
+        LinkedList<UnitDrawable> drawables = new LinkedList<>();
+        boolean change = false, moving = false;
+        int state = 0;
+        for (GameUnit unit : LevelUnitPositions.get()) {
+            drawables.add(new UnitDrawable(unit.imgId, unit.getPosX(), unit.getPosY(), Math.toDegrees(unit.getDirection()), getSrcData(unit, now)));
         }
-        if (deathVisuals.isEmpty()) return;
-        for (Long time : deathVisuals.values()) {
-            if (tick - time > afterDeathTick) deathVisuals.remove(time);
+        for (GameItem item : deathVisuals) {
+            drawables.add(new UnitDrawable(item.imgId, item.posX, item.posY, 0, new ImgSrcData(0, 0, 128, 128)));
         }
+
+        return drawables.toArray(new UnitDrawable[0]);
+    }
+
+    public void updateDeathVisuals() {
+        for (GameUnit unit : inDeathState) {
+            deathVisuals.add(new GameItem(unit.posX, unit.posY, unit.imgId));
+        }
+    }
+
+    public void clearDeathVisuals() {
+        deathVisuals.clear();
+    }
+
+    public void updateDeathState() {
+        inDeathState = LevelUnitPositions.updateUnitStatus();
+    }
+
+    private ImgSrcData getSrcData(GameUnit unit, long now) {
+        ImgSrcData ret;
+        boolean change = false, moving = false;
+        int state = 0;
+        moving = unit.getVx() != 0 || unit.getVy() != 0;
+        if (unit.state.state == States.SHOOTING) {
+            change = (now - unit.state.prevAnimTick > unit.state.animDat.getShootCoolDown());
+            state = change ? ++unit.state.prevState : unit.state.prevState;
+            ret = unit.state.animDat.getShootData(state);
+            if (unit.state.prevState >= unit.state.animDat.getShootFrameCount())  {
+                unit.state.setState(States.IDLE);
+            }
+        }
+        else if (moving) {
+            change = (now - unit.state.prevAnimTick > unit.state.animDat.getCoolDown());
+            state = change ? ++unit.state.prevState : unit.state.prevState;
+            ret = unit.state.animDat.getData(state);
+            if (unit.state.state != States.MOVING) unit.state.setState(States.MOVING);
+        } else {
+            ret = unit.state.animDat.getData(0);
+            unit.state.state = States.IDLE;
+        }
+
+        if (change) unit.state.prevAnimTick = now;
+        return ret;
     }
 }

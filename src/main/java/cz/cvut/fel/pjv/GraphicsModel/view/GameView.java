@@ -3,6 +3,7 @@ package cz.cvut.fel.pjv.GraphicsModel.view;
 import cz.cvut.fel.pjv.GraphicsModel.Drawable;
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.GraphicsModel.Model;
+import cz.cvut.fel.pjv.GraphicsModel.UnitDrawable;
 import cz.cvut.fel.pjv.GraphicsModel.controller.Cursor;
 import cz.cvut.fel.pjv.GraphicsModel.controller.KbdController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
@@ -17,6 +18,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.stage.Stage;
+import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -42,6 +44,7 @@ public class GameView {
         scene.setOnMouseMoved(mouseController); scene.setOnMouseClicked(mouseController);
         timer = new TimerController(model, this);
         loadImages();
+        gc.setFill(Color.BLACK);
     }
 
     public void setMenuView(MenuView menuView) {
@@ -58,14 +61,16 @@ public class GameView {
         menuView.show();
     }
 
-    public void render() {
+    public void render(long now) {
         gc.clearRect(0, 0, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
         for (Drawable d : model.getDrawables()) {
             gc.drawImage(images.get(d.imgId()), d.x(), d.y());
         }
+        for (UnitDrawable unitDrawable : model.getUnitDrawables(now)) {
+            drawRotatedImage(unitDrawable);
+        }
 
         // fill out of level
-        gc.setFill(Color.BLACK);
         gc.fillRect(0, 0, Constants.WINDOW_WIDTH, Constants.getRoomYmin());
         gc.fillRect(0, 0, Constants.getRoomXmin(), Constants.WINDOW_HEIGHT);
 
@@ -73,16 +78,15 @@ public class GameView {
         gc.fillRect(Constants.getRoomXmax(), Constants.getRoomYmin(), Constants.WINDOW_WIDTH - Constants.getRoomXmax(), Constants.getRoomHeight());
     }
 
-    public void drawRotatedImage( Drawable image, double angle) {
+    public void drawRotatedImage( UnitDrawable image) {
         gc.save();
 
-        double pivotX = image.x() + image.imgId().getWidth() / 2;
-        double pivotY = image.y() + image.imgId().getHeight() / 2;
+            double pivotX = image.x() + image.width()/ 2;
+        double pivotY = image.y() + image.height() / 2;
 
         gc.translate(pivotX, pivotY);
-        gc.rotate(angle);
-
-        gc.drawImage(images.get(image.imgId()), -image.imgId().getWidth() / 2, image.imgId().getHeight() / 2);
+        gc.rotate(image.rotation() - 90);
+        gc.drawImage(images.get(image.imgId()), image.srcX(), image.srcY(), image.width(), image.height(), -image.width() / 2, -image.height() / 2, image.width(), image.height());
 
         gc.restore();
     }
