@@ -41,6 +41,7 @@ public class Model {
     private static final long afterDeathTick = 120;
     private GameUnit[] inDeathState;
     private final LinkedList<GameItem> deathVisuals = new LinkedList<>();
+    private final Map<GameUnit, Long> deathAnimVis = new HashMap<>();
 
     private static final Logger logger = LoggerFactory.getLogger(Model.class);
 
@@ -278,21 +279,25 @@ public class Model {
         for (GameUnit unit : LevelUnitPositions.get()) {
             drawables.add(new UnitDrawable(unit.imgId, unit.getPosX(), unit.getPosY(), Math.toDegrees(unit.getDirection()), getSrcData(unit, now)));
         }
-        for (GameItem item : deathVisuals) {
+        for (GameItem item : deathAnimVis.keySet()) {
             drawables.add(new UnitDrawable(item.imgId, item.posX, item.posY, 0, new ImgSrcData(0, 0, 128, 128)));
         }
 
         return drawables.toArray(new UnitDrawable[0]);
     }
 
-    public void updateDeathVisuals() {
+    public void updateDeathVisuals(long now) {
+//        for (GameUnit unit : inDeathState) {
+//            deathVisuals.add(new GameItem(unit.posX, unit.posY, unit.imgId));
+//        }
         for (GameUnit unit : inDeathState) {
-            deathVisuals.add(new GameItem(unit.posX, unit.posY, unit.imgId));
+            deathAnimVis.put(unit, now);
         }
     }
 
     public void clearDeathVisuals() {
-        deathVisuals.clear();
+//        deathVisuals.clear();
+        deathAnimVis.clear();
     }
 
     public void updateDeathState() {
@@ -338,7 +343,6 @@ public class Model {
             ret = unit.state.animDat.getData(0);
             unit.state.setPrevState(unit.state.state);
             unit.state.state = States.IDLE;
-            change = false;
         }
 
         if (change) unit.state.prevAnimTick = now;

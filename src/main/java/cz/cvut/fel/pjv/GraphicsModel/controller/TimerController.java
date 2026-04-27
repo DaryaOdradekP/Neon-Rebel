@@ -22,7 +22,7 @@ public class TimerController extends AnimationTimer {
         if (now - prev30thTick > 450_000_000) {
             prev30thTick = now;
             model.updateDeathState();
-            model.updateDeathVisuals();
+            model.updateDeathVisuals(now);
             maxTickTime = 0;
         }
         if (now - prevTick > 15_000_000) {
