@@ -15,4 +15,5 @@ public record Drawable(ImgId imgId, double x, double y) {
     public double y() {
         return y;
     }
+
 }

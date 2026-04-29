@@ -4,7 +4,7 @@ import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
-public class EnergyDrinkMachine extends GameItem implements Interactable {
+public class EnergyDrinkMachine extends IntractableGameItem {
 
     private static final double INTERACTION_DISTANCE = 60.0;
     private static final int PRICE = 5;

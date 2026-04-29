@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Trader extends GameItem implements Interactable {
+public class Trader extends IntractableGameItem {
 
     private static final double INTERACTION_DISTANCE = 60.0;
     private static final int ITEMS_FOR_SALE_COUNT = 3;
