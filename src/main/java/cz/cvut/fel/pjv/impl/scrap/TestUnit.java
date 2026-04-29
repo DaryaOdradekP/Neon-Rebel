@@ -29,6 +29,6 @@ public class TestUnit extends GameUnit {
 
     @Override
     public void update() {
-        // test implementation
+        super.update();
     }
 }

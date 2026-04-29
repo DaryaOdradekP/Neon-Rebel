@@ -55,11 +55,17 @@ public class Model {
         main.setDirection(LevelUnitPositions.angleToCursor(main));
         for (GameUnit player : players) {
             player.update();
+            if (player.getAttack() != null) {
+                player.getAttack().updateCD();
+            }
         }
 
         if (LevelUnitPositions.get().size() - players.length <= 0) currentLevel.getCurrentRoom().setCleared(true);
         for (GameUnit enemy : LevelUnitPositions.get()) {
             enemy.update();
+            if (enemy.getAttack() != null) {
+                enemy.getAttack().updateCD();
+            }
         }
     }
 
@@ -242,6 +248,7 @@ public class Model {
 
         Item item = new Item(itemType, 0);
         unit.addItemToInventory(item);
+        unit.registerCollectedItem(itemType);
     }
 
     public Level[] getLevels() {

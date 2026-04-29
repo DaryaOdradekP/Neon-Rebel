@@ -4,6 +4,7 @@ import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.items.Inventory;
 import cz.cvut.fel.pjv.impl.items.Item;
+import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
@@ -42,8 +43,8 @@ public class GameUnit extends GameItem {
     private final UnitInventoryData inventoryData = new UnitInventoryData();
     private final UnitStats stats;
     private final UnitEffects effects = new UnitEffects();
+    private final ItemEffectManager itemEffectManager = new ItemEffectManager();
 
-    // Constructors
     public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
                     int concentrationPoints, int speed, int reach,
                     UnitHitBox hitBox, int id, double posX, double posY) {
@@ -71,7 +72,7 @@ public class GameUnit extends GameItem {
         direction = Math.PI/2;
     }
 
-    // Identity getters
+    // Identity
     public int getId() {
         return id;
     }
@@ -159,29 +160,30 @@ public class GameUnit extends GameItem {
     }
 
     public void incrementHealthBy(int increment) {
+        if (increment <= 0) {
+            return;
+        }
+
+        if (isInvulnerable()) {
+            return;
+        }
+
         stats.takeDamage(increment);
+
+        if (getHealth() <= 0) {
+            itemEffectManager.tryTriggerAutoDefibrillator(this);
+        }
     }
 
     public void incrementManaBy(int increment) {
         stats.spendMana(increment);
     }
 
-    // Inventory
-    public boolean tryCollectItem(Item item) {
-        ItemType type = item.getType();
-
-        if (hasCollectedItem(type)) {
-            return false;
-        }
-
-        boolean added = addItemToInventory(item);
-        if (added) {
-            registerCollectedItem(type);
-        }
-
-        return added;
+    public void update() {
+        effects.update(this);
     }
 
+    // Inventory
     public Inventory getInventory() {
         return inventoryData.getInventory();
     }
@@ -234,6 +236,7 @@ public class GameUnit extends GameItem {
     public Attack getReactiveShieldAttack() {
         return reactiveShieldAttack;
     }
+
 
     public void setReactiveShieldAttack(Attack reactiveShieldAttack) {
         this.reactiveShieldAttack = reactiveShieldAttack;
@@ -320,6 +323,26 @@ public class GameUnit extends GameItem {
         effects.setReactiveShield(reactiveShield);
     }
 
+    public boolean isInvulnerable() {
+        return effects.isInvulnerable();
+    }
+
+    public void setInvulnerabilityTimer(int invulnerabilityTimer) {
+        effects.setInvulnerabilityTimer(invulnerabilityTimer);
+    }
+
+    public boolean isAutoDefibrillatorUsed() {
+        return effects.isAutoDefibrillatorUsed();
+    }
+
+    public void setAutoDefibrillatorUsed(boolean used) {
+        effects.setAutoDefibrillatorUsed(used);
+    }
+
+    public void applySlow(double multiplier, int duration) {
+        effects.applySlow(this, multiplier, duration);
+    }
+
     // Progress
     public double getDamageDealt() {
         return unitProgress.getDamageDealt();
@@ -341,7 +364,12 @@ public class GameUnit extends GameItem {
         return unitProgress.getTotalGoldCollected();
     }
 
+    public int getMaxConcentrationPoints() {
+        return stats.getMaxConcentrationPoints();
+    }
+
     public void setTotalGoldCollected(int totalGoldCollected) {
         unitProgress.setTotalGoldCollected(totalGoldCollected);
     }
+
 }

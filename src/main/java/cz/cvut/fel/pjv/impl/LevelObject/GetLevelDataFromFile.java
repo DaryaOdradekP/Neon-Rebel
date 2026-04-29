@@ -150,7 +150,6 @@ public class GetLevelDataFromFile {
             posX = Constants.getRoomXmin() + Integer.parseInt(data[1]);
             posY = Constants.getRoomYmin() + Integer.parseInt(data[2]);
 
-            // to be changed
             if (type.equals(codeNames[0]) && secret == null) {
                 LOG.info("Found object: " + codeNames[0]);
                 doors.add(createDoor('S', posX, posY));
@@ -163,6 +162,8 @@ public class GetLevelDataFromFile {
             else if (type.equals(codeNames[2])) {
                 LOG.info("Found object: " + codeNames[2]);
                 interactables.add(createEDM(posX, posY));
+            } else {
+                // temporary: enemy creation disabled
             }
             // to be changed
             else if (type.equals(codeNames[3])) {

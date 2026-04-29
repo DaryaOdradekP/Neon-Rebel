@@ -3,6 +3,7 @@ package cz.cvut.fel.pjv.impl.Interactables;
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.items.Item;
+import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
@@ -26,10 +27,12 @@ public class Trader extends IntractableGameItem {
     );
 
     private final List<Item> itemsForSale;
+    private final ItemService itemService;
 
     public Trader(double posY, double posX) {
         super(posX, posY, ImgId.TRADER);
         this.itemsForSale = generateRandomItems();
+        this.itemService = new ItemService();
     }
 
     private List<Item> generateRandomItems() {
@@ -112,7 +115,7 @@ public class Trader extends IntractableGameItem {
 
         Item item = getItemByIndex(index);
 
-        if (gameUnit.hasCollectedItem(item.getType())) {
+        if (!itemService.canObtainItem(gameUnit, item)) {
             return InteractionResult.ALREADY_OWNED;
         }
 
@@ -132,8 +135,10 @@ public class Trader extends IntractableGameItem {
     }
 
     private void performPurchase(GameUnit gameUnit, Item item) {
-        gameUnit.tryCollectItem(item);
-        gameUnit.spendCoins(item.getPrice());
+        boolean success = itemService.tryObtainItem(gameUnit, item);
+        if (success) {
+            gameUnit.spendCoins(item.getPrice());
+        }
     }
 
     private void removeItemFromSale(int index) {

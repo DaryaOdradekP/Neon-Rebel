@@ -3,25 +3,38 @@ package cz.cvut.fel.pjv.impl;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.scrap.TestUnit;
+import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
 
 public class Main {
     public static void main(String[] args) {
-        TestUnit unit = new TestUnit(null, true, 10, 10, 5, 5, 5, null, 1);
+        UnitHitBox hitBox = new UnitHitBox(10, 0, 0);
 
-        Item item1 = new Item(ItemType.NEON_EMITTER, 5);
-        Item item2 = new Item(ItemType.NEON_EMITTER, 5);
-        Item item3 = new Item(ItemType.DATA_PARASITE, 6);
+        TestUnit normalUnit = new TestUnit(null, true, 20, 20, 4, 5, 100, hitBox, 1);
+        normalUnit.setConcentrationPoints(0);
 
-        unit.addItemToInventory(item1);
-        unit.addItemToInventory(item2);
-        unit.addItemToInventory(item3);
+        TestUnit overclockUnit = new TestUnit(null, true, 20, 20, 4, 5, 100, hitBox, 2);
+        overclockUnit.setConcentrationPoints(0);
+        overclockUnit.addItemToInventory(new Item(ItemType.OVERCLOCK_CHIP, 0));
 
-        System.out.println("Has NEON_EMITTER: " + unit.hasItem(ItemType.NEON_EMITTER));
-        System.out.println("Count NEON_EMITTER: " + unit.countItem(ItemType.NEON_EMITTER));
+        System.out.println("=== START ===");
+        System.out.println("Normal BK: " + normalUnit.getConcentrationPoints());
+        System.out.println("Normal max BK: " + normalUnit.getMaxConcentrationPoints());
+        System.out.println("Overclock BK: " + overclockUnit.getConcentrationPoints());
+        System.out.println("Overclock max BK: " + overclockUnit.getMaxConcentrationPoints());
 
-        System.out.println("Inventory:");
-        for (Item item : unit.getInventory().getItems()) {
-            System.out.println(item.getType());
+        for (int tick = 1; tick <= 5000; tick++) {
+            normalUnit.update();
+            overclockUnit.update();
+
+            if (tick % 500 == 0) {
+                System.out.println("=== TICK " + tick + " ===");
+                System.out.println("Normal BK: " + normalUnit.getConcentrationPoints());
+                System.out.println("Overclock BK: " + overclockUnit.getConcentrationPoints());
+            }
         }
+
+        System.out.println("=== FINAL ===");
+        System.out.println("Normal BK: " + normalUnit.getConcentrationPoints());
+        System.out.println("Overclock BK: " + overclockUnit.getConcentrationPoints());
     }
 }
