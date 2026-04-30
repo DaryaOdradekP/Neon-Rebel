@@ -179,10 +179,6 @@ public class GameUnit extends GameItem {
         stats.spendMana(increment);
     }
 
-    public void update() {
-        effects.update(this);
-    }
-
     // Inventory
     public Inventory getInventory() {
         return inventoryData.getInventory();
@@ -288,6 +284,7 @@ public class GameUnit extends GameItem {
         }
         if(this.attack != null) attack.updateCD();
         if(this.skill != null) skill.updateCD();
+        effects.update(this);
     }
 
     public int getPrevState() {

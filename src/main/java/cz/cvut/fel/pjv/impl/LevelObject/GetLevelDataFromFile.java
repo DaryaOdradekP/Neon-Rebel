@@ -162,9 +162,10 @@ public class GetLevelDataFromFile {
             else if (type.equals(codeNames[2])) {
                 LOG.info("Found object: " + codeNames[2]);
                 interactables.add(createEDM(posX, posY));
-            } else {
-                // temporary: enemy creation disabled
             }
+//            else {
+//                // temporary: enemy creation disabled // explanation?
+//            }
             // to be changed
             else if (type.equals(codeNames[3])) {
                 LOG.info("Found object: " + codeNames[3]);
