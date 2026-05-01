@@ -50,7 +50,7 @@ public class Attack {
         if (CDTimer > 0) {
             return;
         }
-
+        user.state.setState(States.SHOOTING);
         CDTimer = CD;
 
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
