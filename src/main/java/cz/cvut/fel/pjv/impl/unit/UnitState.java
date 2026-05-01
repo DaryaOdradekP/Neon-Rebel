@@ -15,8 +15,10 @@ public class UnitState {
     }
 
     public void setState(States state) {
+        if (state != this.state) {
+            StateId = 0;
+        }
         this.state = state;
-        StateId = 0;
     }
 
     public void setPrevState(States prevState) {

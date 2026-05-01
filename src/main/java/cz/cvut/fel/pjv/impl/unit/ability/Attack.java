@@ -52,7 +52,7 @@ public class Attack {
         }
 
         CDTimer = CD;
-
+        user.state.setState(States.SHOOTING);
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
         int finalDamage = getFinalDamage();
 
