@@ -16,10 +16,10 @@ public class KbdController implements EventHandler<KeyEvent> {
     private final GameUnit main;
     private final Set<KeyCode> activeKeys = new HashSet<>();
 
-    public KbdController(Model model, GameView gameView) {
+    public KbdController(Model model, GameView gameView, GameUnit main) {
         this.model = model;
         this.gameView = gameView;
-        this.main = model.getMain();
+        this.main = main;
     }
 
     @Override

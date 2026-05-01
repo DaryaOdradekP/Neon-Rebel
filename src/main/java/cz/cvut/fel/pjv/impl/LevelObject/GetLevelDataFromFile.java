@@ -29,9 +29,6 @@ public class GetLevelDataFromFile {
     private final GameUnit[] players;
     private final List<Level> levels =  new LinkedList<>();
     private Room secret = null;
-    //    private boolean currentLevelHasSecret = false;
-    private Room start;
-    private Room end;
     private Scanner scanner;
     private PrintWriter printWriter;
     private static final String[] codeNames = {"Secret", "Trader", "Drink", "Officer", "Security", "Chief", "Boss"};
@@ -109,7 +106,6 @@ public class GetLevelDataFromFile {
         LOG.info("Creating room '{}' with previous room '{}' and next room '{}'", name, prev, next);
         // skip to the room name row
         scanner = reinit();
-        StringBuilder sb = new StringBuilder().append(name);
         String liner;
         while (scanner.hasNextLine()) {
             liner = scanner.nextLine();
@@ -132,7 +128,7 @@ public class GetLevelDataFromFile {
         String[] data;
         int contentsFound = 0;
         LOG.info("Looking for room's contents");
-        line=scanner.nextLine();
+        scanner.nextLine();
         while (true) {
             line = scanner.nextLine();
             if (line.isEmpty()) {
@@ -151,16 +147,16 @@ public class GetLevelDataFromFile {
             posY = Constants.getRoomYmin() + Integer.parseInt(data[2]);
 
             if (type.equals(codeNames[0]) && secret == null) {
-                LOG.info("Found object: " + codeNames[0]);
+                LOG.info("Found object: {}", codeNames[0]);
                 doors.add(createDoor('S', posX, posY));
                 secret = createRoom('S', name, (char) 0);
             }
             else if (type.equals(codeNames[1])) {
-                LOG.info("Found object: " + codeNames[1]);
+                LOG.info("Found object: {}", codeNames[1]);
                 interactables.add(createTrader(posX, posY));
             }
             else if (type.equals(codeNames[2])) {
-                LOG.info("Found object: " + codeNames[2]);
+                LOG.info("Found object: {}", codeNames[2]);
                 interactables.add(createEDM(posX, posY));
             }
 //            else {
@@ -168,7 +164,7 @@ public class GetLevelDataFromFile {
 //            }
             // to be changed
             else if (type.equals(codeNames[3])) {
-                LOG.info("Found object: " + codeNames[3]);
+                LOG.info("Found object: {}", codeNames[3]);
                 enemies.add(new GameUnit(posX, posY, false, lastId++, Units.OFFICER));
             }
             else {
@@ -179,10 +175,10 @@ public class GetLevelDataFromFile {
         // add doors
         if(prev != 0) {
             doors.add(createDoor(prev, Constants.getRoomXmin(), Constants.getRoomYmin() + Constants.getRoomHeight()/2));
-            LOG.info("In room '" + name + "' door to previous room '" + prev + "' was created");
+            LOG.info("In room '{}' door to previous room '{}' was created", name, prev);
         }
         doors.add(createDoor(next, Constants.getRoomXmax() - 80, Constants.getRoomYmin() + Constants.getRoomHeight()/2));
-        LOG.info("In room '" + name + "' door to next room '" + next + "' was created");
+        LOG.info("In room '{}' door to next room '{}' was created", name, next);
 
 
         return new Room(ImgId.BGR, name, enemies.toArray(new GameUnit[0]), interactables.toArray(new IntractableGameItem[]{}), doors.toArray(new Door[0]), width, height);

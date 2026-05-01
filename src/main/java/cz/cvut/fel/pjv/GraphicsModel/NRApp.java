@@ -8,7 +8,7 @@ import javafx.stage.Stage;
 
 public class NRApp extends Application {
     private final GameUnit main = new GameUnit(100, 100, true ,1, Units.DETECTIVE);
-    private final Model model = new Model(new GameUnit[]{main}, main);
+    private final Model model = new Model(new GameUnit[]{main});
     private GameView gameView;
 //    private MenuView menuView;
 
@@ -17,7 +17,7 @@ public class NRApp extends Application {
     public void start(Stage stage) throws Exception {
         model.loadGame();
         System.out.println("Levels loaded");
-        gameView = new GameView(model);
+        gameView = new GameView(model, main);
         stage.setTitle("Dino Jump!");
         gameView.show(stage);
         stage.show();

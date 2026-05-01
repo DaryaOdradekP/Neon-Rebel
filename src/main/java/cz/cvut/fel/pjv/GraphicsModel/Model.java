@@ -35,7 +35,6 @@ public class Model {
     private Level[] levels;
     private final GameUnit[] players;
     private Level currentLevel;
-    private final GameUnit main;
     private int currentLevelId = 0;
 
     private static final long afterDeathTick = 120;
@@ -45,14 +44,13 @@ public class Model {
 
     private static final Logger logger = LoggerFactory.getLogger(Model.class);
 
-    public Model(GameUnit[] players, GameUnit main) {
+    public Model(GameUnit[] players) {
         this.players = players;
-        this.main = main;
     }
 
     public void update() {
         EnemyAI.update();
-        main.setDirection(LevelUnitPositions.angleToCursor(main));
+
         for (GameUnit player : players) {
             player.update();
             if (player.getAttack() != null) {
@@ -257,10 +255,6 @@ public class Model {
 
     public GameUnit[] getPlayers() {
         return players;
-    }
-
-    public GameUnit getMain() {
-        return main;
     }
 
     public Drawable[] getDrawables() {

@@ -8,6 +8,8 @@ import cz.cvut.fel.pjv.GraphicsModel.controller.Cursor;
 import cz.cvut.fel.pjv.GraphicsModel.controller.KbdController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;
+import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
@@ -25,23 +27,28 @@ import java.util.Map;
 
 public class GameView {
     private final Model model;
+    private final GameUnit main;
     private final Scene scene;
     private MenuView menuView;
     private final Map<ImgId, Image> images = new HashMap<>();
     private final GraphicsContext gc;
     private final AnimationTimer timer;
 
-    public GameView(Model model) {
+    public GameView(Model model, GameUnit main) {
         this.model = model;
+        this.main = main;
         Canvas canvas = new Canvas(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
-        canvas.setOnMouseClicked(new MouseController(model));
+
         gc = canvas.getGraphicsContext2D();
         Pane pane = new Pane(canvas);
         scene = new Scene(pane, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
-        KbdController kbdController = new KbdController(model, this);
+        KbdController kbdController = new KbdController(model, this, main);
         scene.setOnKeyPressed(kbdController); scene.setOnKeyReleased(kbdController);
-        MouseController mouseController = new MouseController(model);
+
+        MouseController mouseController = new MouseController(model, main);
         scene.setOnMouseMoved(mouseController); scene.setOnMouseClicked(mouseController);
+        canvas.setOnMouseClicked(mouseController);
+
         timer = new TimerController(model, this);
         loadImages();
         gc.setFill(Color.BLACK);
@@ -62,6 +69,7 @@ public class GameView {
     }
 
     public void render(long now) {
+        main.setDirection(LevelUnitPositions.angleToCursor(main));
         gc.clearRect(0, 0, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
         for (Drawable d : model.getDrawables()) {
             gc.drawImage(images.get(d.imgId()), d.x(), d.y());
