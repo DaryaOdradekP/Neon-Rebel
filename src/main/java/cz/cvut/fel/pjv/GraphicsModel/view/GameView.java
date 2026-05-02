@@ -43,6 +43,10 @@ public class GameView {
     private static final int OBJECT_SIZE = 64;
     private static final int UNIT_SIZE = 48;
 
+    private static final int BK_BAR_Y = 60;
+    private static final int BK_BAR_WIDTH = 150;
+    private static final int BK_BAR_HEIGHT = 14;
+
     public GameView(Model model) {
         this.model = model;
 
@@ -145,7 +149,24 @@ public class GameView {
         gc.setFill(Color.WHITE);
         gc.fillText(health + "/" + maxHealth, HUD_X + HP_BAR_WIDTH + 10, HP_BAR_Y + 14);
 
-        gc.fillText("BK: " + model.getMain().getConcentrationPoints(), HUD_X, START_Y + 2 * LINE_HEIGHT);
+        int concentration = model.getMain().getConcentrationPoints();
+        int maxConcentration = model.getMain().getMaxConcentrationPoints();
+
+        double concentrationPercent = (double) concentration / maxConcentration;
+        double currentBkWidth = BK_BAR_WIDTH * concentrationPercent;
+
+        gc.setFill(Color.DARKBLUE);
+        gc.fillRect(HUD_X, BK_BAR_Y, BK_BAR_WIDTH, BK_BAR_HEIGHT);
+
+        gc.setFill(Color.BLUE);
+        gc.fillRect(HUD_X, BK_BAR_Y, currentBkWidth, BK_BAR_HEIGHT);
+
+        gc.setStroke(Color.WHITE);
+        gc.strokeRect(HUD_X, BK_BAR_Y, BK_BAR_WIDTH, BK_BAR_HEIGHT);
+
+        gc.setFill(Color.WHITE);
+        gc.fillText(concentration + "/" + maxConcentration, HUD_X + BK_BAR_WIDTH + 10, BK_BAR_Y + 12);
+
         gc.fillText("Gold: " + model.getMain().getTotalGoldCollected(), HUD_X, START_Y + 3 * LINE_HEIGHT);
     }
 
