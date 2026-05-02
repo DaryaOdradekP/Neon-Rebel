@@ -31,17 +31,36 @@ public class GameView {
     private final GraphicsContext gc;
     private final AnimationTimer timer;
 
+    private static final int HUD_X = 20;
+
+    private static final int HP_BAR_Y = 25;
+    private static final int HP_BAR_WIDTH = 150;
+    private static final int HP_BAR_HEIGHT = 18;
+
+    private static final int LINE_HEIGHT = 25;
+    private static final int START_Y = 25;
+
+    private static final int OBJECT_SIZE = 64;
+    private static final int UNIT_SIZE = 48;
+
     public GameView(Model model) {
         this.model = model;
+
         Canvas canvas = new Canvas(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
         canvas.setOnMouseClicked(new MouseController(model));
+
         gc = canvas.getGraphicsContext2D();
+
         Pane pane = new Pane(canvas);
+
         scene = new Scene(pane, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+
         KbdController kbdController = new KbdController(model, this);
         scene.setOnKeyPressed(kbdController); scene.setOnKeyReleased(kbdController);
+
         MouseController mouseController = new MouseController(model);
         scene.setOnMouseMoved(mouseController); scene.setOnMouseClicked(mouseController);
+
         timer = new TimerController(model, this);
         loadImages();
         gc.setFill(Color.BLACK);
@@ -63,37 +82,106 @@ public class GameView {
 
     public void render(long now) {
         gc.clearRect(0, 0, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+
+        gc.setFill(Color.BLACK);
+        gc.fillRect(0, 0, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+
+        double roomWidth = Constants.getRoomWidth();
+        double roomHeight = Constants.getRoomHeight();
+
+        double offsetX = (Constants.WINDOW_WIDTH - roomWidth) / 2;
+        double offsetY = (Constants.WINDOW_HEIGHT - roomHeight) / 2;
+
+        Image background = images.get(ImgId.BGR);
+        if (background != null) {
+            gc.drawImage(
+                    background,
+                    offsetX,
+                    offsetY,
+                    roomWidth,
+                    roomHeight
+            );
+        }
+
         for (Drawable d : model.getDrawables()) {
-            gc.drawImage(images.get(d.imgId()), d.x(), d.y());
+            if (d.imgId() == ImgId.BGR) {
+                continue;
+            }
+
+            Image image = images.get(d.imgId());
+
+            if (image != null) {
+                gc.drawImage(image, d.x() + offsetX, d.y() + offsetY, OBJECT_SIZE, OBJECT_SIZE);
+            }
         }
+
         for (UnitDrawable unitDrawable : model.getUnitDrawables(now)) {
-            drawRotatedImage(unitDrawable);
+            drawRotatedImage(unitDrawable, offsetX, offsetY);
         }
 
-        // fill out of level
-        gc.fillRect(0, 0, Constants.WINDOW_WIDTH, Constants.getRoomYmin());
-        gc.fillRect(0, 0, Constants.getRoomXmin(), Constants.WINDOW_HEIGHT);
-
-        gc.fillRect(0, Constants.getRoomYmax(), Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT - Constants.getRoomYmax());
-        gc.fillRect(Constants.getRoomXmax(), Constants.getRoomYmin(), Constants.WINDOW_WIDTH - Constants.getRoomXmax(), Constants.getRoomHeight());
+        drawHud();
     }
 
-    public void drawRotatedImage( UnitDrawable image) {
+    private void drawHud() {
+        int health = model.getMain().getHealth();
+        int maxHealth = model.getMain().getMaxHealth();
+
+        double healthPercent = (double) health / maxHealth;
+        double currentHpWidth = HP_BAR_WIDTH * healthPercent;
+
+        // фон полоски
+        gc.setFill(Color.DARKRED);
+        gc.fillRect(HUD_X, HP_BAR_Y, HP_BAR_WIDTH, HP_BAR_HEIGHT);
+
+        // текущее здоровье
+        gc.setFill(Color.RED);
+        gc.fillRect(HUD_X, HP_BAR_Y, currentHpWidth, HP_BAR_HEIGHT);
+
+        // рамка
+        gc.setStroke(Color.WHITE);
+        gc.strokeRect(HUD_X, HP_BAR_Y, HP_BAR_WIDTH, HP_BAR_HEIGHT);
+
+        // текст рядом
+        gc.setFill(Color.WHITE);
+        gc.fillText(health + "/" + maxHealth, HUD_X + HP_BAR_WIDTH + 10, HP_BAR_Y + 14);
+
+        gc.fillText("BK: " + model.getMain().getConcentrationPoints(), HUD_X, START_Y + 2 * LINE_HEIGHT);
+        gc.fillText("Gold: " + model.getMain().getTotalGoldCollected(), HUD_X, START_Y + 3 * LINE_HEIGHT);
+    }
+
+    public void drawRotatedImage(UnitDrawable image, double offsetX, double offsetY) {
         gc.save();
 
-            double pivotX = image.x() + image.width()/ 2;
-        double pivotY = image.y() + image.height() / 2;
+        double pivotX = image.x() + offsetX + image.width() / 2;
+        double pivotY = image.y() + offsetY + image.height() / 2;
 
         gc.translate(pivotX, pivotY);
         gc.rotate(image.rotation() - 90);
-        gc.drawImage(images.get(image.imgId()), image.srcX(), image.srcY(), image.width(), image.height(), -image.width() / 2, -image.height() / 2, image.width(), image.height());
 
+        Image unitImage = images.get(image.imgId());
+
+        if (unitImage != null) {
+            gc.drawImage(
+                    unitImage,
+                    -UNIT_SIZE / 2.0,
+                    -UNIT_SIZE / 2.0,
+                    UNIT_SIZE,
+                    UNIT_SIZE
+            );
+        }
         gc.restore();
     }
 
     private void loadImages() {
         for (ImgId imgId : ImgId.values()) {
-            Image image = new Image(imgId.getImageName());
+            String path = "/" + imgId.getImageName();
+
+            if (getClass().getResource(path) == null) {
+                System.out.println("IMAGE NOT FOUND: " + path);
+                continue;
+            }
+
+            Image image = new Image(getClass().getResource(path).toExternalForm());
             images.put(imgId, image);
             imgId.setWidth(image.getWidth());
             imgId.setHeight(image.getHeight());
