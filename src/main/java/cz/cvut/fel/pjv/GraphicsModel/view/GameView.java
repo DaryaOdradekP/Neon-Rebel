@@ -54,7 +54,7 @@ public class GameView {
         this.model = model;
 
         Canvas canvas = new Canvas(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
-        canvas.setOnMouseClicked(new MouseController(model));
+        canvas.setOnMouseClicked(new MouseController(model, this));
 
         gc = canvas.getGraphicsContext2D();
 
@@ -76,7 +76,7 @@ public class GameView {
         KbdController kbdController = new KbdController(model, this);
         scene.setOnKeyPressed(kbdController); scene.setOnKeyReleased(kbdController);
 
-        MouseController mouseController = new MouseController(model);
+        MouseController mouseController = new MouseController(model, this);
         scene.setOnMouseMoved(mouseController); scene.setOnMouseClicked(mouseController);
 
         timer = new TimerController(model, this);
@@ -227,6 +227,10 @@ public class GameView {
     public void togglePause() {
         paused = !paused;
         pauseView.setVisible(paused);
+    }
+
+    public boolean isPaused() {
+        return paused;
     }
 
 }

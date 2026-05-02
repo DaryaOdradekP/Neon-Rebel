@@ -24,6 +24,10 @@ public class KbdController implements EventHandler<KeyEvent> {
 
     @Override
     public void handle(KeyEvent keyEvent) {
+        if (gameView.isPaused()) {
+            return;
+        }
+
         KeyCode code = keyEvent.getCode();
 
         if (keyEvent.getEventType() == KeyEvent.KEY_PRESSED) {
