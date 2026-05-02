@@ -30,6 +30,9 @@ public class GameView {
     private final Map<ImgId, Image> images = new HashMap<>();
     private final GraphicsContext gc;
     private final AnimationTimer timer;
+    private boolean paused = false;
+    private final Pane root;
+    private final PauseView pauseView;
 
     private static final int HUD_X = 20;
 
@@ -55,9 +58,20 @@ public class GameView {
 
         gc = canvas.getGraphicsContext2D();
 
-        Pane pane = new Pane(canvas);
+        root = new Pane(canvas);
 
-        scene = new Scene(pane, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+        pauseView = new PauseView(
+                this::togglePause,
+                this::goToMenu,
+                () -> System.exit(0)
+        );
+
+        pauseView.setPrefSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+        pauseView.setVisible(false);
+
+        root.getChildren().add(pauseView);
+
+        scene = new Scene(root, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
 
         KbdController kbdController = new KbdController(model, this);
         scene.setOnKeyPressed(kbdController); scene.setOnKeyReleased(kbdController);
@@ -124,6 +138,7 @@ public class GameView {
         }
 
         drawHud();
+
     }
 
     private void drawHud() {
@@ -207,6 +222,11 @@ public class GameView {
             imgId.setWidth(image.getWidth());
             imgId.setHeight(image.getHeight());
         }
+    }
+
+    public void togglePause() {
+        paused = !paused;
+        pauseView.setVisible(paused);
     }
 
 }
