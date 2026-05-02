@@ -1,4 +1,4 @@
-package cz.cvut.fel.pjv.GraphicsModel;
+package cz.cvut.fel.pjv.GraphicsModel.controller;
 
 public class Cursor {
     public static double X, Y;

@@ -4,6 +4,7 @@ import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.utils.Constants;
 
 public class Level {
     private final Room[] rooms;
@@ -14,6 +15,8 @@ public class Level {
     private Room secret;
     private Room start;
     private Room end;
+
+    public static char nextLevelCode = 0;
 
 
     public Level(Room[] rooms, GameUnit[] players) {
@@ -40,7 +43,7 @@ public class Level {
     }
 
     public void setCurrentRoom(char name) {
-        if (name == secret.getName()) this.currentRoom = secret;
+        if (name == 'S' && secret != null) this.currentRoom = secret;
         for (Room room : rooms) {
             if (room.getName() == name) this.currentRoom = room;
         }
@@ -56,7 +59,7 @@ public class Level {
     }
 
     public boolean hasRoomName(char name) {
-        if (name == secret.getName()) return true;
+        if (secret != null && name == secret.getName()) return true;
         for (Room room : rooms) {
             if (room.getName() == name) return true;
         }
@@ -64,7 +67,7 @@ public class Level {
     }
 
     public Room getRoomByName(char name) {
-        if (name == secret.getName()) return secret;
+        if (secret != null && name == secret.getName()) return secret;
         for (Room room : rooms) {
             if (room.getName() == name) return room;
         }
@@ -73,10 +76,18 @@ public class Level {
 
     public Room initRoom(char name) {
         Room room = getRoomByName(name);
+        // room is in this level
         setCurrentRoom(name);
+        Constants.setRoomHeight(currentRoom.getHeight());
+        Constants.setRoomWidth(currentRoom.getWidth());
+        for (int i = 0; i < players.length; i++) {
+            players[i].setPosX(Constants.getRoomXmin() + players[i].getHitBox().getRadius());
+            players[i].setPosY(Constants.getRoomYmin() + players[i].getHitBox().getRadius() * (2 * i + 1));
+        }
         LevelUnitPositions.reset();
         LevelUnitPositions.set(players);
-        LevelUnitPositions.set(room.getEnemies());
+        if (!currentRoom.isCleared()) LevelUnitPositions.set(room.getEnemies());
+
         return room;
     }
 

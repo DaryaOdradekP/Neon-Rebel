@@ -10,6 +10,10 @@ public class ChainLighting extends Attack {
         super(user, damage, reach, width, cd);
         this.repeats = repeats;
     }
+    public ChainLighting(GameUnit user, Attacks attackData) {
+        super(user, attackData.getDamage(), attackData.getReach(), attackData.getWidth(), attackData.getCd());
+        this.repeats = attackData.getOption1();
+    }
 
     @Override
     public void onAttack() {

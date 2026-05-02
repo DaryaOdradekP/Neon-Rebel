@@ -2,7 +2,10 @@ package cz.cvut.fel.pjv.impl.unit.ability;
 
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Attack {
     protected final int damage, reach, width, CD;
@@ -16,7 +19,15 @@ public class Attack {
         this.damage = damage;
         this.reach = reach;
         this.width = width;
-        CD = cd;
+        this.CD = cd;
+    }
+
+    public Attack(GameUnit user, Attacks attackData) {
+        this.user = user;
+        this.damage = attackData.getDamage();
+        this.reach = attackData.getReach();
+        this.width = attackData.getWidth();
+        this.CD = attackData.getCd();
     }
 
     public int getDamage() {
@@ -39,7 +50,7 @@ public class Attack {
         if (CDTimer > 0) {
             return;
         }
-
+        user.state.setState(States.SHOOTING);
         CDTimer = CD;
 
         GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
