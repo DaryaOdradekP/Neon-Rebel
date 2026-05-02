@@ -50,6 +50,7 @@ public class KbdController implements EventHandler<KeyEvent> {
             case A -> main.setVx(-main.getSpeed());
             case E -> model.interact(main);
             case Q -> main.onSkill();
+            case G -> gameView.showGameOver();
             case SPACE -> main.onAttack();
             case ESCAPE -> gameView.togglePause();
         }

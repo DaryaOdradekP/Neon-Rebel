@@ -33,6 +33,7 @@ public class GameView {
     private boolean paused = false;
     private final Pane root;
     private final PauseView pauseView;
+    private final GameOverView gameOverView;
 
     private static final int HUD_X = 20;
 
@@ -65,6 +66,20 @@ public class GameView {
                 this::goToMenu,
                 () -> System.exit(0)
         );
+
+        gameOverView = new GameOverView(
+                () -> {
+                    // restart позже сделаем нормально
+                    goToMenu();
+                },
+                this::goToMenu,
+                () -> System.exit(0)
+        );
+
+        gameOverView.setPrefSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+        gameOverView.setVisible(false);
+
+        root.getChildren().add(gameOverView);
 
         pauseView.setPrefSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
         pauseView.setVisible(false);
@@ -138,6 +153,10 @@ public class GameView {
         }
 
         drawHud();
+
+        if (model.getMain().getHealth() <= 0) {
+            gameOverView.setVisible(true);
+        }
 
     }
 
@@ -231,6 +250,12 @@ public class GameView {
 
     public boolean isPaused() {
         return paused;
+    }
+
+    public void showGameOver() {
+        gameOverView.setVisible(true);
+        paused = true;
+        pauseView.setVisible(false);
     }
 
 }
