@@ -13,7 +13,6 @@ import cz.cvut.fel.pjv.impl.unit.units.Units;
 import java.util.Set;
 
 public abstract class GameUnit extends GameItem {
-
     // Movement
     private double vx;
     private double vy;
