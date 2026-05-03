@@ -34,6 +34,8 @@ public class GameView {
     private final Pane root;
     private final PauseView pauseView;
     private final GameOverView gameOverView;
+    private final InventoryView inventoryView;
+    private boolean inventoryOpen = false;
 
     private static final int HUD_X = 20;
 
@@ -80,6 +82,12 @@ public class GameView {
         gameOverView.setVisible(false);
 
         root.getChildren().add(gameOverView);
+
+        inventoryView = new InventoryView(images);
+        inventoryView.setPrefSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+        inventoryView.setVisible(false);
+
+        root.getChildren().add(inventoryView);
 
         pauseView.setPrefSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
         pauseView.setVisible(false);
@@ -255,6 +263,23 @@ public class GameView {
     public void showGameOver() {
         gameOverView.setVisible(true);
         paused = true;
+        pauseView.setVisible(false);
+    }
+
+    public boolean isInventoryOpen() {
+        return inventoryOpen;
+    }
+
+    public void toggleInventory() {
+        inventoryOpen = !inventoryOpen;
+
+        if (inventoryOpen) {
+            inventoryView.update(model.getMain());
+        }
+
+        inventoryView.setVisible(inventoryOpen);
+
+        paused = inventoryOpen;
         pauseView.setVisible(false);
     }
 

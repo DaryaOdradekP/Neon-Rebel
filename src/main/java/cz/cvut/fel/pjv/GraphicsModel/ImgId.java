@@ -5,7 +5,14 @@ public enum ImgId {
     DETECTIVE("projpjv_MOVE.png"),
     DOOR("images/Door.png"),
     TRADER("images/trader.png"),
-    ENERGY_DRINK_MACHINE("images/edm.png");
+    ENERGY_DRINK_MACHINE("images/edm.png"),
+    NEON_EMITTER("images/neon_emiter.png"),
+    OVERCLOCK_CHIP("images/overlock_chip.png" ),
+    ENERGY_CONDENSER("images/energy_condencer.png" ),
+    DATA_PARASITE("images/data_parasite.png" ),
+    RESONANCE_CRYSTAL("images/resonance_crystal.png" ),
+    FRAGMENTATION_CORE("images/fragmentation_core.png" ),
+    AUTO_DEFIBRILLATOR("images/auto_defibrillator.png" );
 
     private final String imageName;
     private double width, height;

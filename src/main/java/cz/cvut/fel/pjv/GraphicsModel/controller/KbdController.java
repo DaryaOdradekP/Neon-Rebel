@@ -24,11 +24,13 @@ public class KbdController implements EventHandler<KeyEvent> {
 
     @Override
     public void handle(KeyEvent keyEvent) {
-        if (gameView.isPaused()) {
+        KeyCode code = keyEvent.getCode();
+
+        if ((gameView.isPaused() || gameView.isInventoryOpen())
+                && code != KeyCode.ESCAPE
+                && code != KeyCode.TAB) {
             return;
         }
-
-        KeyCode code = keyEvent.getCode();
 
         if (keyEvent.getEventType() == KeyEvent.KEY_PRESSED) {
             if (!activeKeys.contains(code)) {
@@ -53,6 +55,7 @@ public class KbdController implements EventHandler<KeyEvent> {
             case G -> gameView.showGameOver();
             case SPACE -> main.onAttack();
             case ESCAPE -> gameView.togglePause();
+            case TAB -> gameView.toggleInventory();
         }
     }
 
