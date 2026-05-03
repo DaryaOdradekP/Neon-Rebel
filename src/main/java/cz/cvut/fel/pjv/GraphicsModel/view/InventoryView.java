@@ -19,6 +19,7 @@ public class InventoryView extends VBox {
 
     private final GridPane itemGrid;
     private final Map<ImgId, Image> images;
+    private final Label itemInfo;
 
     public InventoryView(Map<ImgId, Image> images) {
         this.images = images;
@@ -39,7 +40,13 @@ public class InventoryView extends VBox {
         itemGrid.setVgap(15);
         itemGrid.setAlignment(Pos.CENTER);
 
-        getChildren().addAll(title, itemGrid);
+        itemInfo = new Label("Hover an item");
+        itemInfo.setStyle(
+                "-fx-text-fill: white;" +
+                        "-fx-font-size: 16px;"
+        );
+
+        getChildren().addAll(title, itemGrid, itemInfo);
     }
 
     public void update(GameUnit unit) {
@@ -100,23 +107,30 @@ public class InventoryView extends VBox {
         name.setStyle("-fx-text-fill: white; -fx-font-size: 11px;");
         slot.getChildren().add(name);
 
-        slot.setOnMouseEntered(e ->
-                slot.setStyle(
-                        "-fx-border-color: #00f5ff;" +
-                                "-fx-border-width: 2px;" +
-                                "-fx-background-color: rgba(20, 20, 60, 0.95);" +
-                                "-fx-padding: 8px;"
-                )
-        );
+        slot.setOnMouseEntered(e -> {
+            slot.setStyle(
+                    "-fx-border-color: #00f5ff;" +
+                            "-fx-border-width: 2px;" +
+                            "-fx-background-color: rgba(20, 20, 60, 0.95);" +
+                            "-fx-padding: 8px;"
+            );
 
-        slot.setOnMouseExited(e ->
-                slot.setStyle(
-                        "-fx-border-color: #00f5ff;" +
-                                "-fx-border-width: 2px;" +
-                                "-fx-background-color: rgba(10, 10, 30, 0.85);" +
-                                "-fx-padding: 8px;"
-                )
-        );
+            itemInfo.setText(
+                    item.getType().getDisplayName() + "\n" +
+                            "Price: " + item.getPrice()
+            );
+        });
+
+        slot.setOnMouseExited(e -> {
+            slot.setStyle(
+                    "-fx-border-color: #00f5ff;" +
+                            "-fx-border-width: 2px;" +
+                            "-fx-background-color: rgba(10, 10, 30, 0.85);" +
+                            "-fx-padding: 8px;"
+            );
+
+            itemInfo.setText("Hover an item");
+        });
 
         return slot;
     }
