@@ -2,6 +2,7 @@ package cz.cvut.fel.pjv.GraphicsModel;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import cz.cvut.fel.pjv.ServerClient.GameModel;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
@@ -12,7 +13,6 @@ import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.ImgSrcData;
 import cz.cvut.fel.pjv.impl.unit.units.States;
-import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import cz.cvut.fel.pjv.save.GameData;
@@ -27,20 +27,20 @@ import java.io.File;
 import java.io.IOException;
 import java.util.*;
 
-public class Model {
+public abstract class Model implements GameModel {
 
-    private static final String SAVE_FILE_PATH = "savegame.json";
-    private static final String LEVEL_SAVE_FILE_PATH = "savegame.txt";
-    private GetLevelDataFromFile levelSaver;
-    private Level[] levels;
-    private final GameUnit[] players;
-    private Level currentLevel;
-    private int currentLevelId = 0;
+    protected static final String SAVE_FILE_PATH = "savegame.json";
+    protected static final String LEVEL_SAVE_FILE_PATH = "savegame.txt";
+    protected GetLevelDataFromFile levelSaver;
+    protected Level[] levels;
+    protected final GameUnit[] players;
+    protected Level currentLevel;
+    protected int currentLevelId = 0;
 
-    private static final long afterDeathTick = 120;
-    private GameUnit[] inDeathState;
-    private final LinkedList<GameItem> deathVisuals = new LinkedList<>();
-    private final Map<GameUnit, Long> deathAnimVis = new HashMap<>();
+    protected static final long afterDeathTick = 120;
+    protected GameUnit[] inDeathState;
+    protected final LinkedList<GameItem> deathVisuals = new LinkedList<>();
+    protected final Map<GameUnit, Long> deathAnimVis = new HashMap<>();
 
     private static final Logger logger = LoggerFactory.getLogger(Model.class);
 
@@ -48,24 +48,7 @@ public class Model {
         this.players = players;
     }
 
-    public void update() {
-        EnemyAI.update();
-
-        for (GameUnit player : players) {
-            player.update();
-            if (player.getAttack() != null) {
-                player.getAttack().updateCD();
-            }
-        }
-
-        if (LevelUnitPositions.get().size() - players.length <= 0) currentLevel.getCurrentRoom().setCleared(true);
-        for (GameUnit enemy : LevelUnitPositions.get()) {
-            enemy.update();
-            if (enemy.getAttack() != null) {
-                enemy.getAttack().updateCD();
-            }
-        }
-    }
+    public abstract void update();
 
     public void interact(GameUnit player) {
         Room current = currentLevel.getCurrentRoom();

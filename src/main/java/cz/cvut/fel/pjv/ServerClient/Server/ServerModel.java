@@ -1,4 +1,4 @@
-package cz.cvut.fel.pjv.Server;
+package cz.cvut.fel.pjv.ServerClient.Server;
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;

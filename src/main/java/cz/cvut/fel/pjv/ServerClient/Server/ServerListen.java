@@ -1,12 +1,17 @@
-package cz.cvut.fel.pjv.Server.Communication;
+package cz.cvut.fel.pjv.ServerClient.Server;
 
-import cz.cvut.fel.pjv.Server.GameModel;
+import cz.cvut.fel.pjv.ServerClient.Communication.ClientData;
+import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
+import cz.cvut.fel.pjv.ServerClient.Communication.GameActionPayload;
+import cz.cvut.fel.pjv.ServerClient.Communication.GameUnitPayload;
+import cz.cvut.fel.pjv.ServerClient.GameModel;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.xml.crypto.Data;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
@@ -14,68 +19,20 @@ import java.net.SocketException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-public class ServerCommunication implements Runnable{
+public class ServerListen implements Runnable{
     private final DatagramSocket socket;
     private final GameModel model;
-    private final ClientManager clientManager = new ClientManager();
+    private final ClientManager clientManager;
     private final byte[] buffer = new byte[1024];
+    private boolean is_running = true;
 
-    private static final Logger log = LoggerFactory.getLogger(ServerCommunication.class);
+    private static final Logger log = LoggerFactory.getLogger(ServerListen.class);
 
-    public ServerCommunication(int port, GameModel model) {
-        try {
-            this.socket = new DatagramSocket(port);
-            this.model = model;
-        } catch (SocketException e) {
-            throw new RuntimeException(e);
-        }
-    }
+    public ServerListen(GameModel model,  DatagramSocket socket, ClientManager clientManager) {
 
-    private void sendUnit(GameUnit unit) {
-        if (unit == null) {
-            return;
-        }
-
-        broadcast(GameUnitPayload.snapshot(unit).toBytes());
-    }
-
-    public void broadcast(byte[] payload) {
-        if (payload == null || payload.length == 0) {
-            return;
-        }
-
-        for (ClientData client : clientManager.getData()) {
-            DatagramPacket packet = new DatagramPacket(
-                    payload,
-                    payload.length,
-                    client.clientAddress(),
-                    client.clientPort()
-            );
-            try {
-                socket.send(packet);
-            } catch (IOException e) {
-                log.error("Unable to send unit payload to {}:{}", client.clientAddress(), client.clientPort(), e);
-            }
-        }
-    }
-
-    private void setUnitData(GameUnitPayload payload) {
-        GameUnit unit;
-        try {
-            unit = LevelUnitPositions.findById(payload.id());
-            if (unit == null) {
-                return;
-            }
-            unit.setPosX(payload.posX());
-            unit.setPosY(payload.posY());
-            unit.setHealth(payload.health());
-
-
-            unit.state.setState(States.fromCode(payload.stateCode()));
-            unit.setDirection(payload.direction());
-        } catch (IllegalArgumentException e) {
-            log.error("Package info corrupted, skipping {}", e.toString());
-        }
+        this.socket = socket;
+        this.model = model;
+        this.clientManager = clientManager;
     }
 
 
@@ -114,17 +71,17 @@ public class ServerCommunication implements Runnable{
 
     @Override
     public void run() {
-        while (true) {
+        while (is_running) {
             DatagramPacket request = new DatagramPacket(this.buffer, this.buffer.length);
             try {
                 socket.receive(request);
-                log.info("Package received. Managing");
-                manageRequest(request);
             } catch (IOException e) {
-                log.error("Waiting too long for data {}", e.getMessage());
+                throw new RuntimeException(e);
             }
+//            log.info("Package received. Managing");
+            manageRequest(request);
             try {
-                Thread.sleep(15, 500_000);
+                Thread.sleep(3);
             } catch (InterruptedException e) {
                 log.error("{} interrupted while sleeping", Thread.currentThread().getName());
             }
@@ -137,9 +94,13 @@ public class ServerCommunication implements Runnable{
             log.error("Got a Action payload with a nonexistent unit Id. Skipping packet");
             return;
         }
-        log.info("Package received applying data {}, {}, {}", payload.vX(), payload.vY(), payload.direction());
+//        log.info("Package received applying data {}, {}, {}", payload.vX(), payload.vY(), payload.direction());
         unit.setVx(payload.vX());
         unit.setVy(payload.vY());
         unit.setDirection(payload.direction());
+    }
+
+    public void setIs_running(boolean is_running) {
+        this.is_running = is_running;
     }
 }

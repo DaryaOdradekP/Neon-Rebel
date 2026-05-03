@@ -1,4 +1,4 @@
-package cz.cvut.fel.pjv.Server;
+package cz.cvut.fel.pjv.ServerClient;
 
 
 import cz.cvut.fel.pjv.GraphicsModel.Drawable;
@@ -23,7 +23,6 @@ import java.util.Map;
 public class ServerGameView implements Viewer {
     private final Model model;
     private final Scene scene;
-    private MenuView menuView;
     private final Map<ImgId, Image> images = new HashMap<>();
     private final GraphicsContext gc;
     private final AnimationTimer timer;
@@ -39,19 +38,12 @@ public class ServerGameView implements Viewer {
         gc.setFill(Color.BLACK);
     }
 
-    public void setMenuView(MenuView menuView) {
-        this.menuView = menuView;
-    }
 
     public void show(Stage stage) {
         stage.setScene(scene);
         timer.start();
     }
 
-    public void goToMenu() {
-        timer.stop();
-        menuView.show();
-    }
 
     public void render(long now) {
         gc.clearRect(0, 0, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);

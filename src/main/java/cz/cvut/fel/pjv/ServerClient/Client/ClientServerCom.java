@@ -1,0 +1,72 @@
+package cz.cvut.fel.pjv.ServerClient.Client;
+
+import cz.cvut.fel.pjv.GraphicsModel.Model;
+import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
+import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+
+public class ClientServerCom {
+    private final DatagramSocket socket;
+    private final InetAddress address;
+    private final ClientSendServer sender;
+    private final ClientListenServer receiver;
+    private final int port;
+
+    private boolean connected = false;
+
+    private static final Logger log = LoggerFactory.getLogger(ClientServerCom.class);
+
+    public ClientServerCom(String hostname, Model gameModel, GameUnit main, int port) {
+        this.port = port;
+        try {
+            this.socket = new DatagramSocket();
+            address = InetAddress.getByName(hostname);
+            sender = new ClientSendServer(port, socket, address, gameModel, main);
+            receiver = new ClientListenServer(port, socket, address, gameModel, main);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void start() {
+        connect();
+        Thread toServer = new Thread(sender);
+        Thread fromServer = new Thread(receiver);
+
+        toServer.start();
+        fromServer.start();
+    }
+
+    public void connect() {
+        byte[] conBuff = new byte[128];
+        ByteBuffer byteBuffer = ByteBuffer.allocate(Integer.BYTES).order(ByteOrder.BIG_ENDIAN);
+        byteBuffer.putInt(ClientManager.START_CODE);
+        while (!connected) {
+            try {
+                socket.send(new DatagramPacket(byteBuffer.array(), Integer.BYTES, address, port));
+                log.info("Request sent");
+                DatagramPacket response = new DatagramPacket(conBuff, conBuff.length);
+                socket.receive(response);
+                log.info("Confirm received");
+                byte[] data = response.getData();
+                if (ByteBuffer.wrap(data, 0, Integer.BYTES)
+                        .order(ByteOrder.BIG_ENDIAN)
+                        .getInt() == ClientManager.START_CODE) connected = true;
+                else {
+                    log.error("Server reply isn't what was anticipated. Connection failed");
+                }
+            } catch (IOException e) {
+                log.error(e.getMessage());
+            }
+        }
+        log.info("Connection was Successful {}", connected);
+    }
+}

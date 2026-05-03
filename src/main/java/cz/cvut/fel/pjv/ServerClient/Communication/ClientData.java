@@ -1,4 +1,4 @@
-package cz.cvut.fel.pjv.Server.Communication;
+package cz.cvut.fel.pjv.ServerClient.Communication;
 
 import java.net.InetAddress;
 

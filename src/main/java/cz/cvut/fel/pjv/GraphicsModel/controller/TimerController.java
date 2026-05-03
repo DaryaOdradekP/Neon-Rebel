@@ -2,7 +2,7 @@ package cz.cvut.fel.pjv.GraphicsModel.controller;
 
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
-import cz.cvut.fel.pjv.Server.Viewer;
+import cz.cvut.fel.pjv.ServerClient.Viewer;
 import javafx.animation.AnimationTimer;
 
 public class TimerController extends AnimationTimer {

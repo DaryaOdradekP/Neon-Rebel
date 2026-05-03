@@ -282,8 +282,6 @@ public class GameUnit extends GameItem {
         } else {
             posY += actVy;
         }
-        if(this.attack != null) attack.updateCD();
-        if(this.skill != null) skill.updateCD();
         effects.update(this);
     }
 

@@ -4,7 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class Constants {
-    public static double WINDOW_WIDTH = 1080;
+    public static double WINDOW_WIDTH = 600;
     public static double WINDOW_HEIGHT = 600;
     private static double roomWidth = 500;
     private static double roomHeight = 500;

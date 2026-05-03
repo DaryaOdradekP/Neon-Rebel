@@ -10,7 +10,7 @@ import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import cz.cvut.fel.pjv.impl.utils.Constants;
-import cz.cvut.fel.pjv.Server.Viewer;
+import cz.cvut.fel.pjv.ServerClient.Viewer;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;

@@ -1,4 +1,4 @@
-package cz.cvut.fel.pjv.Server;
+package cz.cvut.fel.pjv.ServerClient;
 
 import cz.cvut.fel.pjv.GraphicsModel.Drawable;
 import cz.cvut.fel.pjv.GraphicsModel.UnitDrawable;

@@ -1,4 +1,4 @@
-package cz.cvut.fel.pjv.Server;
+package cz.cvut.fel.pjv.ServerClient;
 
 import javafx.application.Application;
 
