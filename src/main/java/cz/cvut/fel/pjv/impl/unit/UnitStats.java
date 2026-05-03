@@ -79,4 +79,8 @@ public class UnitStats {
     public void setConcentrationPoints(int concentrationPoints) {
         this.concentrationPoints = Math.max(0, Math.min(concentrationPoints, maxConcentrationPoints));
     }
+
+    public void setHealth(int health) {
+        this.health = Math.max(0, Math.min(health, maxHealth));
+    }
 }

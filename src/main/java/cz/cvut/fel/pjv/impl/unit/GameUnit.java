@@ -155,15 +155,15 @@ public class GameUnit extends GameItem {
         stats.heal(amount);
     }
 
+    public void setHealth(int health) {
+        stats.setHealth(health);
+    }
+
     public void increaseMaxHealth(int amount) {
         stats.increaseMaxHealth(amount);
     }
 
     public void incrementHealthBy(int increment) {
-        if (increment <= 0) {
-            return;
-        }
-
         if (isInvulnerable()) {
             return;
         }

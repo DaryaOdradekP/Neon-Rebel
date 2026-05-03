@@ -8,9 +8,22 @@ public enum States {
     DYING(4),
     ;
 
-    final int state;
+    private final int state;
 
     States(int state) {
         this.state = state;
+    }
+
+    public int getCode() {
+        return state;
+    }
+
+    public static States fromCode(int code) {
+        for (States s : values()) {
+            if (s.state == code) {
+                return s;
+            }
+        }
+        throw new IllegalArgumentException("Unknown States code: " + code);
     }
 }
