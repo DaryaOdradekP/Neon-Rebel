@@ -2,6 +2,7 @@ package cz.cvut.fel.pjv.GraphicsModel.controller;
 
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.GraphicsModel.Model;
+import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import javafx.event.EventHandler;
 import javafx.scene.input.KeyCode;
@@ -14,12 +15,14 @@ public class KbdController implements EventHandler<KeyEvent> {
     private final Model model;
     private final GameView gameView;
     private final GameUnit main;
+    private final ClientServerCom com;
     private final Set<KeyCode> activeKeys = new HashSet<>();
 
-    public KbdController(Model model, GameView gameView, GameUnit main) {
+    public KbdController(Model model, GameView gameView, GameUnit main, ClientServerCom com) {
         this.model = model;
         this.gameView = gameView;
         this.main = main;
+        this.com = com;
     }
 
     @Override
@@ -44,7 +47,10 @@ public class KbdController implements EventHandler<KeyEvent> {
             case S -> main.setVy(main.getSpeed());
             case D -> main.setVx(main.getSpeed());
             case A -> main.setVx(-main.getSpeed());
-            case E -> model.interact(main);
+            case E -> {
+                model.interact(main);
+
+            }
             case Q -> main.onSkill();
             case SPACE -> main.onAttack();
             case ESCAPE -> gameView.goToMenu();

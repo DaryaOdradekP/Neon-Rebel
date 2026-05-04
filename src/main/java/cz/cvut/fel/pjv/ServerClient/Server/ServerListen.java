@@ -1,9 +1,7 @@
 package cz.cvut.fel.pjv.ServerClient.Server;
 
-import cz.cvut.fel.pjv.ServerClient.Communication.ClientData;
-import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
-import cz.cvut.fel.pjv.ServerClient.Communication.GameActionPayload;
-import cz.cvut.fel.pjv.ServerClient.Communication.GameUnitPayload;
+import cz.cvut.fel.pjv.GraphicsModel.Model;
+import cz.cvut.fel.pjv.ServerClient.Communication.*;
 import cz.cvut.fel.pjv.ServerClient.GameModel;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.States;
@@ -21,15 +19,16 @@ import java.nio.ByteOrder;
 
 public class ServerListen implements Runnable{
     private final DatagramSocket socket;
-    private final GameModel model;
+    private final Model model;
     private final ClientManager clientManager;
     private final byte[] buffer = new byte[1024];
     private boolean is_running = true;
+    private final ServerClientCom com;
 
     private static final Logger log = LoggerFactory.getLogger(ServerListen.class);
 
-    public ServerListen(GameModel model,  DatagramSocket socket, ClientManager clientManager) {
-
+    public ServerListen(Model model,  DatagramSocket socket, ClientManager clientManager, ServerClientCom com) {
+        this.com = com;
         this.socket = socket;
         this.model = model;
         this.clientManager = clientManager;
@@ -64,6 +63,7 @@ public class ServerListen implements Runnable{
             }
             case ClientManager.END_CODE -> clientManager.disconnectClient(request);
             case GameActionPayload.PACKET_TYPE -> applyActionToModel(GameActionPayload.fromBytes(data, length));
+            case InteractionRequest.PACKET_TYPE -> applyInteractionRequest(InteractionRequest.fromBytes(data, length));
             default -> log.error("unknown package type {}", typeCode);
         }
 
@@ -80,11 +80,11 @@ public class ServerListen implements Runnable{
             }
 //            log.info("Package received. Managing");
             manageRequest(request);
-            try {
-                Thread.sleep(3);
-            } catch (InterruptedException e) {
-                log.error("{} interrupted while sleeping", Thread.currentThread().getName());
-            }
+//            try {
+//                Thread.sleep(3);
+//            } catch (InterruptedException e) {
+//                log.error("{} interrupted while sleeping", Thread.currentThread().getName());
+//            }
         }
     }
 
@@ -98,6 +98,19 @@ public class ServerListen implements Runnable{
         unit.setVx(payload.vX());
         unit.setVy(payload.vY());
         unit.setDirection(payload.direction());
+        if (payload.Shooting()) {
+            unit.onAttack();
+        }
+    }
+
+    public void applyInteractionRequest(InteractionRequest payload) {
+        GameUnit unit = LevelUnitPositions.findById(payload.Id());
+        if (unit == null) {
+            log.error("Got a Action payload with a nonexistent unit Id. Skipping packet");
+            return;
+        }
+        model.interact(unit);
+
     }
 
     public void setIs_running(boolean is_running) {

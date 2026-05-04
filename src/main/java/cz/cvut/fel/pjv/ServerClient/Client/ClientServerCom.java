@@ -2,6 +2,7 @@ package cz.cvut.fel.pjv.ServerClient.Client;
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
+import cz.cvut.fel.pjv.ServerClient.Communication.InteractionRequest;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +20,7 @@ public class ClientServerCom {
     private final ClientSendServer sender;
     private final ClientListenServer receiver;
     private final int port;
+    private final GameUnit main;
 
     private boolean connected = false;
 
@@ -26,6 +28,7 @@ public class ClientServerCom {
 
     public ClientServerCom(String hostname, Model gameModel, GameUnit main, int port) {
         this.port = port;
+        this.main = main;
         try {
             this.socket = new DatagramSocket();
             address = InetAddress.getByName(hostname);
@@ -67,6 +70,16 @@ public class ClientServerCom {
                 log.error(e.getMessage());
             }
         }
-        log.info("Connection was Successful {}", connected);
+        log.info("Connection was Successful");
+    }
+
+    public void sendInterRequest() {
+        InteractionRequest serverRequest = new InteractionRequest(main.getId());
+        byte[] buffer = serverRequest.toBytes();
+        try {
+            socket.send(new DatagramPacket(buffer, buffer.length, address, port));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

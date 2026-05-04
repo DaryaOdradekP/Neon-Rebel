@@ -61,7 +61,7 @@ public class ClientListenServer implements Runnable{
             log.error("Unknown unit Id. Skipping");
             return;
         }
-        log.info("Managing package");
+//        log.info("Managing package");
 
         unit.setPosX(payload.posX());
         unit.setPosY(payload.posY());
@@ -75,11 +75,11 @@ public class ClientListenServer implements Runnable{
         while (is_running) {
             listen();
 
-            try {
-                Thread.sleep(3);
-            } catch (InterruptedException e) {
-                log.error("{} interrupted while sleeping", Thread.currentThread().getName());
-            }
+//            try {
+//                Thread.sleep(3);
+//            } catch (InterruptedException e) {
+//                log.error("{} interrupted while sleeping", Thread.currentThread().getName());
+//            }
         }
     }
 
@@ -87,7 +87,7 @@ public class ClientListenServer implements Runnable{
         DatagramPacket request = new DatagramPacket(this.buffer, this.buffer.length);
         try {
             socket.receive(request);
-            log.info("Package received");
+//            log.info("Package received");
             manageRequest(request);
         } catch (IOException e) {
             log.info("Timeout");

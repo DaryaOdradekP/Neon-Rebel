@@ -50,34 +50,7 @@ public abstract class Model implements GameModel {
 
     public abstract void update();
 
-    public void interact(GameUnit player) {
-        Room current = currentLevel.getCurrentRoom();
-        for (Interactable interactable : current.getInteractables()) {
-            if (interactable.canInteractWith(player)) {
-                interactable.onInteraction(player);
-            }
-        }
-
-        if (!currentLevel.getCurrentRoom().isCleared()) {
-            logger.info("Cannot interact with doors, the current room is not cleared. Enemies left {}", LevelUnitPositions.get().size());
-            return;
-        }
-        char name;
-        for (Door door : current.getDoors()) {
-            if (door.canInteractWith(player)) {
-                name = door.getName();
-                clearDeathVisuals();
-                if (currentLevel.hasRoomName(name)) {
-                    currentLevel.initRoom(name);
-                } else if (++currentLevelId < levels.length){
-                    currentLevel = levels[currentLevelId];
-                    currentLevel.initRoom('Z'); // init start room of the next level
-                } else {
-                    logger.info("All levels completed");
-                }
-            }
-        }
-    }
+    public abstract void interact(GameUnit player);
 
     public void saveGame() {
         GameData gameData = createGameData();
