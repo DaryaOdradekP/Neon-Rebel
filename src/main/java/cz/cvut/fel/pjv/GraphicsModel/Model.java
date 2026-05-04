@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
+import cz.cvut.fel.pjv.impl.Interactables.Trader;
 import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
 import cz.cvut.fel.pjv.impl.LevelObject.Room;
 import cz.cvut.fel.pjv.impl.items.Item;
@@ -355,4 +356,17 @@ public class Model {
         if (change) unit.state.prevAnimTick = now;
         return ret;
     }
+
+    public Trader getAvailableTrader(GameUnit player) {
+        Room current = currentLevel.getCurrentRoom();
+
+        for (Interactable interactable : current.getInteractables()) {
+            if (interactable instanceof Trader trader && trader.canInteractWith(player)) {
+                return trader;
+            }
+        }
+
+        return null;
+    }
+
 }

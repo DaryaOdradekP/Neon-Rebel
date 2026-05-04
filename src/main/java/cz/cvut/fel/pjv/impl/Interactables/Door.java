@@ -8,7 +8,7 @@ import cz.cvut.fel.pjv.impl.unit.GameUnit;
 public class Door extends IntractableGameItem {
 
     private static final double INTERACTION_DISTANCE = 150.0;
-    private final char name;
+    private final char name; // where do the door takes us
 
     public Door(double posX, double posY, char name) {
         super(posX, posY, ImgId.DOOR);

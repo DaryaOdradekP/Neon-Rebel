@@ -8,6 +8,8 @@ import cz.cvut.fel.pjv.GraphicsModel.controller.Cursor;
 import cz.cvut.fel.pjv.GraphicsModel.controller.KbdController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;
+import cz.cvut.fel.pjv.impl.items.Item;
+import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
@@ -21,21 +23,24 @@ import javafx.stage.Stage;
 import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class GameView {
     private final Model model;
-    private final Scene scene;
     private MenuView menuView;
     private final Map<ImgId, Image> images = new HashMap<>();
     private final GraphicsContext gc;
-    private final AnimationTimer timer;
     private boolean paused = false;
-    private final Pane root;
-    private final PauseView pauseView;
-    private final GameOverView gameOverView;
-    private final InventoryView inventoryView;
     private boolean inventoryOpen = false;
+    private boolean traderOpen = false;
+    private Scene scene;
+    private AnimationTimer timer;
+    private final Pane root;
+    private PauseView pauseView;
+    private GameOverView gameOverView;
+    private InventoryView inventoryView;
+    private TraderView traderView;
 
     private static final int HUD_X = 20;
 
@@ -56,55 +61,86 @@ public class GameView {
     public GameView(Model model) {
         this.model = model;
 
-        Canvas canvas = new Canvas(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
-        canvas.setOnMouseClicked(new MouseController(model, this));
-
+        Canvas canvas = createCanvas();
         gc = canvas.getGraphicsContext2D();
 
         root = new Pane(canvas);
 
+        createOverlays();
+        createScene();
+        setupControllers();
+        initTimer();
+
+        loadImages();
+        gc.setFill(Color.BLACK);
+    }
+
+    private Canvas createCanvas() {
+        Canvas canvas = new Canvas(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+        return canvas;
+    }
+
+    private void createOverlays() {
+        createPauseView();
+        createGameOverView();
+        createInventoryView();
+        createTraderView();
+    }
+
+    private void createPauseView() {
         pauseView = new PauseView(
                 this::togglePause,
                 this::goToMenu,
                 () -> System.exit(0)
         );
 
+        setupOverlay(pauseView);
+    }
+
+    private void createGameOverView() {
         gameOverView = new GameOverView(
-                () -> {
-                    // restart позже сделаем нормально
-                    goToMenu();
-                },
+                this::goToMenu,
                 this::goToMenu,
                 () -> System.exit(0)
         );
 
-        gameOverView.setPrefSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
-        gameOverView.setVisible(false);
+        setupOverlay(gameOverView);
+    }
 
-        root.getChildren().add(gameOverView);
-
+    private void createInventoryView() {
         inventoryView = new InventoryView(images);
-        inventoryView.setPrefSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
-        inventoryView.setVisible(false);
+        setupOverlay(inventoryView);
+    }
 
-        root.getChildren().add(inventoryView);
+    private void createTraderView() {
+        traderView = new TraderView(this::toggleTrader, images);
+        setupOverlay(traderView);
+    }
 
-        pauseView.setPrefSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
-        pauseView.setVisible(false);
+    private void setupOverlay(Pane pane) {
+        pane.setPrefSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+        pane.setVisible(false);
+        root.getChildren().add(pane);
+    }
 
-        root.getChildren().add(pauseView);
-
+    private void createScene() {
         scene = new Scene(root, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+    }
 
+    private void setupControllers() {
         KbdController kbdController = new KbdController(model, this);
-        scene.setOnKeyPressed(kbdController); scene.setOnKeyReleased(kbdController);
+
+        scene.setOnKeyPressed(kbdController);
+        scene.setOnKeyReleased(kbdController);
 
         MouseController mouseController = new MouseController(model, this);
-        scene.setOnMouseMoved(mouseController); scene.setOnMouseClicked(mouseController);
 
+        scene.setOnMouseMoved(mouseController);
+        scene.setOnMouseClicked(mouseController);
+    }
+
+    private void initTimer() {
         timer = new TimerController(model, this);
-        loadImages();
-        gc.setFill(Color.BLACK);
     }
 
     public void setMenuView(MenuView menuView) {
@@ -281,6 +317,29 @@ public class GameView {
 
         paused = inventoryOpen;
         pauseView.setVisible(false);
+    }
+
+    public void toggleTrader() {
+        traderOpen = !traderOpen;
+
+        if (traderOpen) {
+            traderView.update(List.of(
+                    new Item(ItemType.ENERGY_CONDENSER, 6),
+                    new Item(ItemType.NEON_EMITTER, 12),
+                    new Item(ItemType.OVERCLOCK_CHIP, 8)
+            ));
+        }
+
+        traderView.setVisible(traderOpen);
+
+        paused = traderOpen;
+        pauseView.setVisible(false);
+        inventoryView.setVisible(false);
+        inventoryOpen = false;
+    }
+
+    public boolean isTraderOpen() {
+        return traderOpen;
     }
 
 }
