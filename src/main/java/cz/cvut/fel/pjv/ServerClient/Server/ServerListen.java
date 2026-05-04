@@ -3,6 +3,8 @@ package cz.cvut.fel.pjv.ServerClient.Server;
 import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.*;
 import cz.cvut.fel.pjv.ServerClient.GameModel;
+import cz.cvut.fel.pjv.impl.Interactables.Door;
+import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
@@ -64,6 +66,7 @@ public class ServerListen implements Runnable{
             case ClientManager.END_CODE -> clientManager.disconnectClient(request);
             case GameActionPayload.PACKET_TYPE -> applyActionToModel(GameActionPayload.fromBytes(data, length));
             case InteractionRequest.PACKET_TYPE -> applyInteractionRequest(InteractionRequest.fromBytes(data, length));
+            case ConfirmRequest.PACKET_TYPE -> applyConfirmRequest(new ClientData(request.getAddress(), request.getPort()));
             default -> log.error("unknown package type {}", typeCode);
         }
 
@@ -109,8 +112,15 @@ public class ServerListen implements Runnable{
             log.error("Got a Action payload with a nonexistent unit Id. Skipping packet");
             return;
         }
-        model.interact(unit);
+        Interactable interactable =  model.interact(unit);
+        if (interactable instanceof Door door) {
+            ConfirmRequest request = new ConfirmRequest(ConfirmRequest.ROOM_INIT, door.getName());
+            com.putConfirmRequest(request);
+        }
+    }
 
+    public void applyConfirmRequest(ClientData clientData) {
+        com.removeConfirmRequest(clientData);
     }
 
     public void setIs_running(boolean is_running) {

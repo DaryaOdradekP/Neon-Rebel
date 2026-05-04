@@ -33,13 +33,13 @@ public class ClientModel extends Model {
     }
 
     @Override
-    public void interact(GameUnit player) {
+    public Interactable interact(GameUnit player) {
         Room current = currentLevel.getCurrentRoom();
         for (Interactable interactable : current.getInteractables()) {
             if (interactable.canInteractWith(player)) {
                 interactable.onInteraction(player);
             }
         }
-
+        return null;
     }
 }

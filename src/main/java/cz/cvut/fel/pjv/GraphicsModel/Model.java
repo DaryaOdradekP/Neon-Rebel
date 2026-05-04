@@ -50,7 +50,25 @@ public abstract class Model implements GameModel {
 
     public abstract void update();
 
-    public abstract void interact(GameUnit player);
+    public abstract Interactable interact(GameUnit player);
+
+    public Level getCurrentLevel() {
+        return currentLevel;
+    }
+
+    public int getCurrentLevelId() {
+        return currentLevelId;
+    }
+
+    public void initRoom(char name) {
+        clearDeathVisuals();
+        if (currentLevel.hasRoomName(name)) {
+            currentLevel.initRoom(name);
+        } else if (++currentLevelId < levels.length) {
+            currentLevel = levels[currentLevelId];
+            currentLevel.initRoom('Z'); // init start room of the next level
+        }
+    }
 
     public void saveGame() {
         GameData gameData = createGameData();
@@ -281,8 +299,8 @@ public abstract class Model implements GameModel {
         }
         else if (unit.state.state == States.SHOOTING) {
             change = (now - unit.state.prevAnimTick > unit.state.animDat.getShootCoolDown());
-            state = change ? ++unit.state.StateId : unit.state.StateId;
-            ret = unit.state.animDat.getShootData(state);
+            if (change) unit.state.StateId++;
+            ret = unit.state.animDat.getShootData(unit.state.StateId);
             if (unit.state.StateId >= unit.state.animDat.getShootFrameCount())  {
                 unit.state.setState(States.IDLE);
                 unit.state.prevState = States.SHOOTING;
@@ -290,8 +308,8 @@ public abstract class Model implements GameModel {
         }
         else if (unit.getVx() != 0 || unit.getVy() != 0) {
             change = (now - unit.state.prevAnimTick > unit.state.animDat.getCoolDown());
-            state = change ? ++unit.state.StateId : unit.state.StateId;
-            ret = unit.state.animDat.getData(state);
+            if (change) unit.state.StateId++;
+            ret = unit.state.animDat.getData(unit.state.StateId);
             if (unit.state.state != States.MOVING) {
                 unit.state.setPrevState(unit.state.state);
                 unit.state.setState(States.MOVING);
@@ -304,5 +322,42 @@ public abstract class Model implements GameModel {
 
         if (change) unit.state.prevAnimTick = now;
         return ret;
+
+    }
+
+    public void updateState(GameUnit unit, long now) {
+        boolean change = false;
+        if (unit.state.state == States.HIT) {
+            if (unit.state.prevState != States.HIT) {
+                Random rnd = new Random();
+                unit.state.StateId = rnd.nextInt(unit.state.animDat.getHitFrameCount());
+                unit.state.prevState = States.HIT;
+            } else {
+                if (now - unit.state.prevAnimTick > unit.state.animDat.getHitCoolDown()) {
+                    unit.state.setState(States.IDLE);
+                }
+            }
+        }
+        else if (unit.state.state == States.SHOOTING) {
+            change = (now - unit.state.prevAnimTick > unit.state.animDat.getShootCoolDown());
+            if (change) unit.state.StateId++;
+            if (unit.state.StateId >= unit.state.animDat.getShootFrameCount())  {
+                unit.state.setState(States.IDLE);
+                unit.state.prevState = States.SHOOTING;
+            }
+        }
+        else if (unit.getVx() != 0 || unit.getVy() != 0) {
+            change = (now - unit.state.prevAnimTick > unit.state.animDat.getCoolDown());
+            if (change) unit.state.StateId++;
+            if (unit.state.state != States.MOVING) {
+                unit.state.setPrevState(unit.state.state);
+                unit.state.setState(States.MOVING);
+            }
+        } else {
+            unit.state.setPrevState(unit.state.state);
+            unit.state.state = States.IDLE;
+        }
+
+        if (change) unit.state.prevAnimTick = now;
     }
 }

@@ -10,7 +10,9 @@ import javafx.stage.Stage;
 
 public class NRApp extends Application {
     private final GameUnit main = new GameUnit(100, 100, true ,1, Units.DETECTIVE);
-    private final Model model = new ClientModel(new GameUnit[]{main});
+
+    private final GameUnit pl = new GameUnit(200, 100, true ,2, Units.DETECTIVE);
+    private final Model model = new ClientModel(new GameUnit[]{main, pl});
     private GameView gameView;
 //    private MenuView menuView;
 
@@ -18,13 +20,14 @@ public class NRApp extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         model.loadGame();
+        ClientServerCom com = new ClientServerCom("localhost", model, main, 9876);
         System.out.println("Levels loaded");
-        gameView = new GameView(model, main);
-        stage.setTitle("Dino Jump!");
+        gameView = new GameView(model, main, com);
+        stage.setTitle("Client!");
         gameView.show(stage);
         stage.show();
 
-        ClientServerCom com = new ClientServerCom("localhost", model, main, 9876);
+
         com.connect();
         com.start();
     }

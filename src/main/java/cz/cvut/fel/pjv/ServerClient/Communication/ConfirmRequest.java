@@ -8,8 +8,8 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 public record ConfirmRequest(int requestType, char option) implements Serializable {
-    private static final int ROOM_INIT = 1;
-    private static final int STOP_GAME = 2;
+    public static final int ROOM_INIT = 1;
+    public static final int STOP_GAME = 2;
 
     public static final int PACKET_TYPE = 5;
     public static final int PACKET_SIZE = Integer.BYTES // type

@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.ServerClient.Communication;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.units.States;
 
 import java.io.Serializable;
 import java.nio.ByteBuffer;
@@ -15,7 +16,8 @@ public record GameUnitPayload(
         double posY,
         int health,
         int stateCode,
-        double direction
+        double direction,
+        int state
 ) implements Serializable {
     public static final int PACKET_TYPE = 1;
     public static final int PACKET_SIZE = Integer.BYTES
@@ -24,7 +26,8 @@ public record GameUnitPayload(
             + Double.BYTES
             + Integer.BYTES
             + Integer.BYTES
-            + Double.BYTES;
+            + Double.BYTES
+            + Integer.BYTES;
 
     public static GameUnitPayload snapshot(GameUnit unit) {
         return new GameUnitPayload(
@@ -33,7 +36,8 @@ public record GameUnitPayload(
                 unit.getPosY(),
                 unit.getHealth(),
                 unit.state.state.getCode(),
-                unit.getDirection()
+                unit.getDirection(),
+                unit.state.state.getCode()
         );
     }
 
@@ -46,6 +50,7 @@ public record GameUnitPayload(
         buffer.putInt(health);
         buffer.putInt(stateCode);
         buffer.putDouble(direction);
+        buffer.putInt(state);
         return buffer.array();
     }
 
@@ -65,7 +70,8 @@ public record GameUnitPayload(
                 buffer.getDouble(),
                 buffer.getInt(),
                 buffer.getInt(),
-                buffer.getDouble()
+                buffer.getDouble(),
+                buffer.getInt()
         );
     }
 

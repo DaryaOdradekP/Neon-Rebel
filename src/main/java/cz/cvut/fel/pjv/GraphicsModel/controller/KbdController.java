@@ -49,7 +49,7 @@ public class KbdController implements EventHandler<KeyEvent> {
             case A -> main.setVx(-main.getSpeed());
             case E -> {
                 model.interact(main);
-
+                com.sendInterRequest();
             }
             case Q -> main.onSkill();
             case SPACE -> main.onAttack();

@@ -10,7 +10,8 @@ import javafx.stage.Stage;
 
 public class ServerViewApp extends Application {
     private final GameUnit main = new GameUnit(100, 100, true ,1, Units.DETECTIVE);
-    private final Model model = new ServerModel(new GameUnit[]{main});
+    private final GameUnit pl = new GameUnit(200, 100, true ,2, Units.DETECTIVE);
+    private final Model model = new ServerModel(new GameUnit[]{main, pl});
     private Viewer gameView;
     int port = 9876;
 

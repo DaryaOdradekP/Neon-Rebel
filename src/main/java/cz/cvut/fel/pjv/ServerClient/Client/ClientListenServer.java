@@ -1,8 +1,12 @@
 package cz.cvut.fel.pjv.ServerClient.Client;
 
+import cz.cvut.fel.pjv.GraphicsModel.Model;
+import cz.cvut.fel.pjv.ServerClient.Communication.ConfirmRequest;
 import cz.cvut.fel.pjv.ServerClient.Communication.GameUnitPayload;
 import cz.cvut.fel.pjv.ServerClient.GameModel;
+import cz.cvut.fel.pjv.impl.LevelObject.Level;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +21,7 @@ import java.nio.ByteOrder;
 public class ClientListenServer implements Runnable{
     private static final Logger log = LoggerFactory.getLogger(ClientListenServer.class);
     private final DatagramSocket socket;
-    private final GameModel model;
+    private final Model model;
     private final GameUnit main;
     private final byte[] buffer = new byte[1024];
     private final InetAddress address;
@@ -25,7 +29,7 @@ public class ClientListenServer implements Runnable{
     private boolean connected = false;
     private boolean is_running = true;
 
-    public ClientListenServer(int port, DatagramSocket socket, InetAddress address, GameModel model, GameUnit main) {
+    public ClientListenServer(int port, DatagramSocket socket, InetAddress address, Model model, GameUnit main) {
         this.socket = socket;
         this.model = model;
         this.main = main;
@@ -50,6 +54,7 @@ public class ClientListenServer implements Runnable{
 
         switch (typeCode) {
             case GameUnitPayload.PACKET_TYPE -> applyGameUnitPayloadToModel(GameUnitPayload.fromBytes(data, length));
+            case ConfirmRequest.PACKET_TYPE -> manageConfirm(request);
             default -> log.error("Unknow package type");
         }
 
@@ -67,6 +72,10 @@ public class ClientListenServer implements Runnable{
         unit.setPosY(payload.posY());
         unit.setDirection(payload.direction());
         unit.setHealth(payload.health());
+        States state = States.fromCode(payload.state());
+        if (unit.getId() != main.getId()) {
+            unit.state.setState(state);
+        }
     }
 
 
@@ -92,6 +101,19 @@ public class ClientListenServer implements Runnable{
         } catch (IOException e) {
             log.info("Timeout");
             is_running = false;
+        }
+    }
+
+    private void manageConfirm(DatagramPacket request) {
+        ConfirmRequest confirmRequest = ConfirmRequest.fromBytes(request.getData(), request.getLength());
+        if (confirmRequest.requestType() == ConfirmRequest.ROOM_INIT) {
+            model.initRoom(confirmRequest.option());
+        }
+
+        try {
+            socket.send(request);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 }

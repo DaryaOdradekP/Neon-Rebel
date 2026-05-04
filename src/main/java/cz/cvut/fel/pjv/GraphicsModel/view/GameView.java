@@ -7,6 +7,7 @@ import cz.cvut.fel.pjv.GraphicsModel.UnitDrawable;
 import cz.cvut.fel.pjv.GraphicsModel.controller.KbdController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;
+import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import cz.cvut.fel.pjv.impl.utils.Constants;
@@ -32,7 +33,7 @@ public class GameView implements Viewer {
     private final GraphicsContext gc;
     private final AnimationTimer timer;
 
-    public GameView(Model model, GameUnit main) {
+    public GameView(Model model, GameUnit main, ClientServerCom com) {
         this.model = model;
         this.main = main;
         Canvas canvas = new Canvas(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
@@ -40,7 +41,7 @@ public class GameView implements Viewer {
         gc = canvas.getGraphicsContext2D();
         Pane pane = new Pane(canvas);
         scene = new Scene(pane, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
-        KbdController kbdController = new KbdController(model, this, main);
+        KbdController kbdController = new KbdController(model, this, main, com);
         scene.setOnKeyPressed(kbdController); scene.setOnKeyReleased(kbdController);
 
         MouseController mouseController = new MouseController(model, main);

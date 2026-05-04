@@ -35,20 +35,17 @@ public class ServerModel extends Model {
     }
 
     @Override
-    public void interact(GameUnit player) {
+    public Interactable interact(GameUnit player) {
         Room current = currentLevel.getCurrentRoom();
         char name;
+        if (!currentLevel.getCurrentRoom().isCleared()) return null;
         for (Door door : current.getDoors()) {
             if (door.canInteractWith(player)) {
                 name = door.getName();
-                clearDeathVisuals();
-                if (currentLevel.hasRoomName(name)) {
-                    currentLevel.initRoom(name);
-                } else if (++currentLevelId < levels.length) {
-                    currentLevel = levels[currentLevelId];
-                    currentLevel.initRoom('Z'); // init start room of the next level
-                }
+                initRoom(name);
+                return door;
             }
         }
+        return null;
     }
 }
