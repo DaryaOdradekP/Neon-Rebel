@@ -8,6 +8,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -44,12 +45,21 @@ public class TraderView extends VBox {
         shopGrid.setAlignment(Pos.CENTER);
 
         itemInfo = new Label("Hover an item");
-        itemInfo.setPrefWidth(280);
+        itemInfo.setPrefWidth(360);
+        itemInfo.setMinWidth(360);
+        itemInfo.setMaxWidth(360);
+
+        itemInfo.setPrefHeight(170);
+        itemInfo.setMinHeight(170);
+        itemInfo.setMaxHeight(170);
+
         itemInfo.setWrapText(true);
+        itemInfo.setAlignment(Pos.TOP_LEFT);
+
         itemInfo.setStyle(
                 "-fx-text-fill: white;" +
                         "-fx-font-size: 16px;" +
-                        "-fx-background-color: rgba(0, 0, 0, 0.55);" +
+                        "-fx-background-color: rgba(10, 10, 30, 0.85);" +
                         "-fx-border-color: #ff2fd6;" +
                         "-fx-border-width: 2px;" +
                         "-fx-padding: 15px;"
@@ -61,7 +71,11 @@ public class TraderView extends VBox {
         messageLabel = new Label("");
         messageLabel.setStyle("-fx-text-fill: red;");
 
-        getChildren().addAll(title, shopGrid, itemInfo, messageLabel, closeButton);
+        HBox content = new HBox(40);
+        content.setAlignment(Pos.CENTER);
+        content.getChildren().addAll(shopGrid, itemInfo);
+
+        getChildren().addAll(title, content, messageLabel, closeButton);
     }
 
     public void update(List<Item> itemsForSale) {
@@ -94,7 +108,7 @@ public class TraderView extends VBox {
     private VBox createShopSlot(Item item, int index) {
         VBox slot = new VBox(8);
         slot.setAlignment(Pos.CENTER);
-        slot.setPrefSize(130, 150);
+        slot.setPrefSize(150, 160);
         slot.setStyle(getNormalSlotStyle());
 
         Image image = images.get(item.getType().getIcon());
@@ -108,6 +122,9 @@ public class TraderView extends VBox {
 
         Label name = new Label(item.getType().getDisplayName());
         name.setStyle("-fx-text-fill: white; -fx-font-size: 12px;");
+        name.setWrapText(true);
+        name.setMaxWidth(110);
+        name.setAlignment(Pos.CENTER);
 
         Label price = new Label("Price: " + item.getPrice());
         price.setStyle("-fx-text-fill: #ffd700; -fx-font-size: 12px;");
@@ -123,7 +140,6 @@ public class TraderView extends VBox {
             slot.setStyle(getHoverSlotStyle());
             itemInfo.setText(
                     item.getType().getDisplayName() + "\n\n" +
-                            "Price: " + item.getPrice() + "\n\n" +
                             item.getType().getDescription()
             );
         });
@@ -141,13 +157,35 @@ public class TraderView extends VBox {
         Button button = new Button(text);
         button.setPrefWidth(100);
         button.setPrefHeight(32);
-        button.setStyle(
+
+        String normalStyle =
                 "-fx-background-color: #111122;" +
                         "-fx-text-fill: white;" +
                         "-fx-font-size: 14px;" +
                         "-fx-border-color: #00f5ff;" +
-                        "-fx-border-width: 2px;"
-        );
+                        "-fx-border-width: 2px;";
+
+        String hoverStyle =
+                "-fx-background-color: #00f5ff;" +
+                        "-fx-text-fill: black;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-border-color: #00f5ff;" +
+                        "-fx-border-width: 2px;";
+
+        String pressedStyle =
+                "-fx-background-color: #ff2fd6;" +
+                        "-fx-text-fill: black;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-border-color: #ff2fd6;" +
+                        "-fx-border-width: 2px;";
+
+        button.setStyle(normalStyle);
+
+        button.setOnMouseEntered(e -> button.setStyle(hoverStyle));
+        button.setOnMouseExited(e -> button.setStyle(normalStyle));
+        button.setOnMousePressed(e -> button.setStyle(pressedStyle));
+        button.setOnMouseReleased(e -> button.setStyle(hoverStyle));
+
         return button;
     }
 
