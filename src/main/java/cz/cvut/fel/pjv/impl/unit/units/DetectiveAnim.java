@@ -18,7 +18,7 @@ public enum DetectiveAnim implements GetAnimData{
     ;
     final double srcX, srcY, width, height;
     private final int posCount = 6, shootFrameCount = 3, hitFrameCount = 3;
-    private final long MoveCoolDown = 150_000_000L, shootCoolDown = 60_000_000L, hitCoolDown = 300_000_000L;
+    private final long MoveCoolDown = 150_000_000L, shootCoolDown = 120_000_000L, hitCoolDown = 900_000_000L;
 
     DetectiveAnim(double srcX, double srcY, double width, double height) {
         this.srcX = srcX;

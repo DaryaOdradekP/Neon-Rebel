@@ -76,6 +76,7 @@ public class ClientListenServer implements Runnable{
 
 
         if (unit.getId() != main.getId()) {
+            unit.state.prevState = unit.state.state;
             unit.state.setState(state);
             unit.setVx(payload.Vx());
             unit.setVy(payload.Vy());

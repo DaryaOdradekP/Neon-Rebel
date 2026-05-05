@@ -28,7 +28,6 @@ public class ServerModel extends Model {
         if (LevelUnitPositions.get().size() - players.length <= 0) currentLevel.getCurrentRoom().setCleared(true);
         for (GameUnit enemy : LevelUnitPositions.get()) {
             enemy.update();
-            System.out.println(enemy.getVx());
             if (enemy.getAttack() != null) {
                 enemy.getAttack().updateCD();
             }

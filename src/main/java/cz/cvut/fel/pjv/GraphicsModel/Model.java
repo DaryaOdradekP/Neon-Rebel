@@ -292,6 +292,7 @@ public abstract class Model implements GameModel {
                 Random rnd = new Random();
                 unit.state.StateId = rnd.nextInt(unit.state.animDat.getHitFrameCount());
                 unit.state.prevState = States.HIT;
+                System.out.println("Hit");
             } else {
                 if (now - unit.state.prevAnimTick > unit.state.animDat.getHitCoolDown()) {
                     unit.state.setState(States.IDLE);
