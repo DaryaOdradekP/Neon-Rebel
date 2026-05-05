@@ -1,7 +1,7 @@
 package cz.cvut.fel.pjv.impl.unit.units;
 
 public interface GetAnimData {
-    public ImgSrcData getData(int state);
+    public ImgSrcData getMoveData(int state);
     ImgSrcData getShootData(int state);
     public ImgSrcData getHitData(int state);
     long getCoolDown();

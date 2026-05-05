@@ -4,6 +4,7 @@ import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Viewer;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
+import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 import java.util.concurrent.Executors;

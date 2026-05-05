@@ -13,6 +13,12 @@ public class EnemyAI {
     private static final List<GameUnit> playerControlledUnits = new LinkedList<>();
     private static int timer = 0;
 
+    public static void reset() {
+        controlledBoss.clear();
+        controlledChief.clear();
+        controlledSecurity.clear();
+        controlledOfficer.clear();
+    }
 
     public static void addOfficer(GameUnit officer) {
         System.out.println("Officer added");
@@ -39,8 +45,8 @@ public class EnemyAI {
     // They are designed so any unit can behave itself like any enemy type.
 
     public static void officerUpdate() {
-        attackClosest(controlledOfficer.toArray(new GameUnit[0]));
-//        moveLeftRight(controlledOfficer.toArray(new GameUnit[0]));
+//        attackClosest(controlledOfficer.toArray(new GameUnit[0]));
+        moveLeftRight(controlledOfficer.toArray(new GameUnit[0]));
         for (GameUnit unit : controlledOfficer) {
             unit.update();
         }

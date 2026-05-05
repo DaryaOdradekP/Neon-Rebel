@@ -3,6 +3,7 @@ package cz.cvut.fel.pjv.impl.LevelObject;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 
@@ -86,7 +87,10 @@ public class Level {
         }
         LevelUnitPositions.reset();
         LevelUnitPositions.set(players);
-        if (!currentRoom.isCleared()) LevelUnitPositions.set(room.getEnemies());
+        EnemyAI.reset();
+        if (!currentRoom.isCleared()) {
+            LevelUnitPositions.set(room.getEnemies());
+        }
 
         return room;
     }

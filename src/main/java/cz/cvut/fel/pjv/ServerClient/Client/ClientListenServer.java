@@ -73,8 +73,12 @@ public class ClientListenServer implements Runnable{
         unit.setDirection(payload.direction());
         unit.setHealth(payload.health());
         States state = States.fromCode(payload.state());
+
+
         if (unit.getId() != main.getId()) {
             unit.state.setState(state);
+            unit.setVx(payload.Vx());
+            unit.setVy(payload.Vy());
         }
     }
 

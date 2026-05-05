@@ -165,7 +165,8 @@ public class GetLevelDataFromFile {
             // to be changed
             else if (type.equals(codeNames[3])) {
                 LOG.info("Found object: {}", codeNames[3]);
-                enemies.add(new GameUnit(posX, posY, false, lastId++, Units.OFFICER));
+                GameUnit unit = new GameUnit(posX, posY, false, lastId++, Units.OFFICER);
+                enemies.add(unit);
             }
             else {
                 LOG.error("Unknown object found in '{}' skipping it. Object: {}", name, line);

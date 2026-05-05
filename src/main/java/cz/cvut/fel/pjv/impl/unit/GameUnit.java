@@ -269,7 +269,7 @@ public class GameUnit extends GameItem {
 
         if (posX < Constants.getRoomXmin()) {
             posX += actVx > 0 ? actVx : 0;
-        } else if (posX + state.animDat.getData(0).width() > Constants.getRoomXmax()) {
+        } else if (posX + state.animDat.getMoveData(0).width() > Constants.getRoomXmax()) {
             posX += actVx < 0 ? actVx : 0;
         }
         else {
@@ -277,7 +277,7 @@ public class GameUnit extends GameItem {
         }
         if (posY < Constants.getRoomYmin()) {
             posY += actVy > 0 ? actVy : 0;
-        } else if (posY + state.animDat.getData(0).height() > Constants.getRoomYmax()) {
+        } else if (posY + state.animDat.getMoveData(0).height() > Constants.getRoomYmax()) {
             posY += actVy < 0 ? actVy : 0;
         } else {
             posY += actVy;

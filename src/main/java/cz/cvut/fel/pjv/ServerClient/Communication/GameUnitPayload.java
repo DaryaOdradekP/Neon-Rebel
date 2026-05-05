@@ -14,6 +14,8 @@ public record GameUnitPayload(
         int id,
         double posX,
         double posY,
+        double Vx,
+        double Vy,
         int health,
         int stateCode,
         double direction,
@@ -22,7 +24,9 @@ public record GameUnitPayload(
     public static final int PACKET_TYPE = 1;
     public static final int PACKET_SIZE = Integer.BYTES
             + Integer.BYTES
+            + Double.BYTES // pos
             + Double.BYTES
+            + Double.BYTES // vel
             + Double.BYTES
             + Integer.BYTES
             + Integer.BYTES
@@ -34,6 +38,8 @@ public record GameUnitPayload(
                 unit.getId(),
                 unit.getPosX(),
                 unit.getPosY(),
+                unit.getVx(),
+                unit.getVy(),
                 unit.getHealth(),
                 unit.state.state.getCode(),
                 unit.getDirection(),
@@ -47,6 +53,8 @@ public record GameUnitPayload(
         buffer.putInt(id);
         buffer.putDouble(posX);
         buffer.putDouble(posY);
+        buffer.putDouble(Vx);
+        buffer.putDouble(Vy);
         buffer.putInt(health);
         buffer.putInt(stateCode);
         buffer.putDouble(direction);
@@ -66,6 +74,8 @@ public record GameUnitPayload(
 
         return new GameUnitPayload(
                 buffer.getInt(),
+                buffer.getDouble(),
+                buffer.getDouble(),
                 buffer.getDouble(),
                 buffer.getDouble(),
                 buffer.getInt(),
