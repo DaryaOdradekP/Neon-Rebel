@@ -19,8 +19,12 @@ public class TraderView extends VBox {
 
     private final GridPane shopGrid;
     private final Map<ImgId, Image> images;
+    private final Label itemInfo;
+    private final java.util.function.IntConsumer onBuy;
+    private final Label messageLabel;
 
-    public TraderView(Runnable onClose, Map<ImgId, Image> images) {
+    public TraderView(Runnable onClose, Map<ImgId, Image> images, java.util.function.IntConsumer onBuy) {
+        this.onBuy = onBuy;
         this.images = images;
 
         setSpacing(20);
@@ -39,10 +43,25 @@ public class TraderView extends VBox {
         shopGrid.setVgap(20);
         shopGrid.setAlignment(Pos.CENTER);
 
+        itemInfo = new Label("Hover an item");
+        itemInfo.setPrefWidth(280);
+        itemInfo.setWrapText(true);
+        itemInfo.setStyle(
+                "-fx-text-fill: white;" +
+                        "-fx-font-size: 16px;" +
+                        "-fx-background-color: rgba(0, 0, 0, 0.55);" +
+                        "-fx-border-color: #ff2fd6;" +
+                        "-fx-border-width: 2px;" +
+                        "-fx-padding: 15px;"
+        );
+
         Button closeButton = createButton("Close");
         closeButton.setOnAction(e -> onClose.run());
 
-        getChildren().addAll(title, shopGrid, closeButton);
+        messageLabel = new Label("");
+        messageLabel.setStyle("-fx-text-fill: red;");
+
+        getChildren().addAll(title, shopGrid, itemInfo, messageLabel, closeButton);
     }
 
     public void update(List<Item> itemsForSale) {
@@ -96,11 +115,23 @@ public class TraderView extends VBox {
         Button buyButton = createButton("Buy");
 
         buyButton.setOnAction(e -> {
-            System.out.println("Buy item index: " + index);
+            System.out.println("Buy button clicked: " + index);
+            onBuy.accept(index);
         });
 
-        slot.setOnMouseEntered(e -> slot.setStyle(getHoverSlotStyle()));
-        slot.setOnMouseExited(e -> slot.setStyle(getNormalSlotStyle()));
+        slot.setOnMouseEntered(e -> {
+            slot.setStyle(getHoverSlotStyle());
+            itemInfo.setText(
+                    item.getType().getDisplayName() + "\n\n" +
+                            "Price: " + item.getPrice() + "\n\n" +
+                            item.getType().getDescription()
+            );
+        });
+
+        slot.setOnMouseExited(e -> {
+            slot.setStyle(getNormalSlotStyle());
+            itemInfo.setText("Hover an item");
+        });
 
         slot.getChildren().addAll(name, price, buyButton);
         return slot;
@@ -132,5 +163,9 @@ public class TraderView extends VBox {
                 "-fx-border-width: 2px;" +
                 "-fx-padding: 10px;" +
                 "-fx-background-color: rgba(20, 20, 60, 0.95);";
+    }
+
+    public void showMessage(String message) {
+        itemInfo.setText(message);
     }
 }

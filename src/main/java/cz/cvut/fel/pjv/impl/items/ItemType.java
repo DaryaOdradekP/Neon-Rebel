@@ -100,6 +100,8 @@ public enum ItemType {
         return icon;
     }
 
+    // Finds and returns the ItemType corresponding to the given
+    // codeName string (used when loading items from saved data)
     public static ItemType fromCodeName(String codeName) {
         for (ItemType itemType : values()) {
             if (itemType.codeName.equals(codeName)) {

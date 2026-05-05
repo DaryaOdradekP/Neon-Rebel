@@ -33,6 +33,7 @@ public class Inventory {
         return false;
     }
 
+    // counts items of this type 0/1
     public int countItem(ItemType itemType) {
         int count = 0;
         for (Item item : items) {

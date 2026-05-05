@@ -5,6 +5,7 @@ import cz.cvut.fel.pjv.GraphicsModel.view.MenuView;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.UnitStats;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -27,6 +28,8 @@ public class NRApp extends Application {
 
         model.loadGame();
         System.out.println("Levels loaded");
+
+        main.addCoins(100);
 
         main.addItemToInventory(new Item(ItemType.NEON_EMITTER, 5));
         main.addItemToInventory(new Item(ItemType.OVERCLOCK_CHIP, 7));

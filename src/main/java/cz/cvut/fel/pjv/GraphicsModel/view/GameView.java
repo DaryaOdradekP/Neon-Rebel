@@ -8,6 +8,7 @@ import cz.cvut.fel.pjv.GraphicsModel.controller.Cursor;
 import cz.cvut.fel.pjv.GraphicsModel.controller.KbdController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;
+import cz.cvut.fel.pjv.impl.Interactables.Trader;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.utils.Constants;
@@ -41,6 +42,7 @@ public class GameView {
     private GameOverView gameOverView;
     private InventoryView inventoryView;
     private TraderView traderView;
+    private Trader currentTrader;
 
     private static final int HUD_X = 20;
 
@@ -113,7 +115,7 @@ public class GameView {
     }
 
     private void createTraderView() {
-        traderView = new TraderView(this::toggleTrader, images);
+        traderView = new TraderView(this::toggleTrader, images, this::buyTraderItem);
         setupOverlay(traderView);
     }
 
@@ -202,6 +204,12 @@ public class GameView {
             gameOverView.setVisible(true);
         }
 
+        if (traderOpen && currentTrader != null &&
+                !currentTrader.canInteractWith(model.getMain())) {
+
+            toggleTrader();
+        }
+
     }
 
     private void drawHud() {
@@ -245,7 +253,7 @@ public class GameView {
         gc.setFill(Color.WHITE);
         gc.fillText(concentration + "/" + maxConcentration, HUD_X + BK_BAR_WIDTH + 10, BK_BAR_Y + 12);
 
-        gc.fillText("Gold: " + model.getMain().getTotalGoldCollected(), HUD_X, START_Y + 3 * LINE_HEIGHT);
+        gc.fillText("Gold: " + model.getMain().getCoins(), HUD_X, START_Y + 3 * LINE_HEIGHT);
     }
 
     public void drawRotatedImage(UnitDrawable image, double offsetX, double offsetY) {
@@ -320,26 +328,55 @@ public class GameView {
     }
 
     public void toggleTrader() {
-        traderOpen = !traderOpen;
-
-        if (traderOpen) {
-            traderView.update(List.of(
-                    new Item(ItemType.ENERGY_CONDENSER, 6),
-                    new Item(ItemType.NEON_EMITTER, 12),
-                    new Item(ItemType.OVERCLOCK_CHIP, 8)
-            ));
-        }
-
-        traderView.setVisible(traderOpen);
-
-        paused = traderOpen;
-        pauseView.setVisible(false);
-        inventoryView.setVisible(false);
-        inventoryOpen = false;
+        traderOpen = false;
+        traderView.setVisible(false);
+        paused = false;
     }
 
     public boolean isTraderOpen() {
         return traderOpen;
     }
+
+    private void buyTraderItem(int index) {
+        if (currentTrader == null) return;
+
+        var result = currentTrader.buyItem(model.getMain(), index);
+
+        switch (result) {
+            case SUCCESS -> {
+                traderView.update(currentTrader.getItemsForSale());
+            }
+            case NOT_ENOUGH_COINS -> {
+                System.out.println("Not enough gold");
+            }
+            case ALREADY_OWNED -> {
+                System.out.println("Already owned");
+            }
+            case TOO_FAR -> {
+                toggleTrader();
+            }
+            default -> {}
+        }
+    }
+
+    public boolean openTraderIfAvailable() {
+        currentTrader = model.getAvailableTrader(model.getMain());
+
+        if (currentTrader == null) {
+            return false;
+        }
+
+        traderOpen = true;
+        traderView.update(currentTrader.getItemsForSale());
+        traderView.setVisible(true);
+
+        paused = true;
+        pauseView.setVisible(false);
+        inventoryView.setVisible(false);
+        inventoryOpen = false;
+
+        return true;
+    }
+
 
 }

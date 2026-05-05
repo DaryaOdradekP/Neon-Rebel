@@ -369,4 +369,8 @@ public class GameUnit extends GameItem {
         unitProgress.setTotalGoldCollected(totalGoldCollected);
     }
 
+    public void addCoins(int amount) {
+        stats.addCoins(amount);
+    }
+
 }
