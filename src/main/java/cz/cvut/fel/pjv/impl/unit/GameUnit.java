@@ -26,7 +26,7 @@ public class GameUnit extends GameItem {
     private double vy;
     private double direction;
     private static final double sqrt2 = Math.sqrt(2);
-    public final UnitState state = new UnitState(DetectiveAnim.POS_0);
+    public final UnitState state;
 
     // Identity
     private final boolean ally;
@@ -45,15 +45,15 @@ public class GameUnit extends GameItem {
     private final UnitEffects effects = new UnitEffects();
     private final ItemEffectManager itemEffectManager = new ItemEffectManager();
 
-    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
-                    int concentrationPoints, int speed, int reach,
-                    UnitHitBox hitBox, int id, double posX, double posY) {
-        super(posX, posY, imgId);
-        this.ally = ally;
-        this.id = id;
-        this.hitBox = hitBox;
-        this.stats = new UnitStats(health, maxHealth, concentrationPoints, speed, reach, 0);
-    }
+//    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
+//                    int concentrationPoints, int speed, int reach,
+//                    UnitHitBox hitBox, int id, double posX, double posY) {
+//        super(posX, posY, imgId);
+//        this.ally = ally;
+//        this.id = id;
+//        this.hitBox = hitBox;
+//        this.stats = new UnitStats(health, maxHealth, concentrationPoints, speed, reach, 0);
+//    }
 
     public GameUnit(double posX, double posY, boolean ally, int id, Units unitData) {
         super(posX, posY, unitData.getImgId());
@@ -68,8 +68,8 @@ public class GameUnit extends GameItem {
                 unitData.getReach(),
                 0
         );
-        this.attack = new Attack(this, Attacks.PUNCTURE);
         direction = Math.PI/2;
+        state = new UnitState(unitData.getAnimData());
     }
 
     // Identity
@@ -218,6 +218,7 @@ public class GameUnit extends GameItem {
     }
 
     public void setAttack(Attack attack) {
+        this.stats.setReach(attack.getReach());
         this.attack = attack;
     }
 

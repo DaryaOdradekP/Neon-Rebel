@@ -50,86 +50,87 @@ public class EnemyAI {
     // They are designed so any unit can behave itself like any enemy type.
 
     public void officerUpdate(long now) {
-        attackClosest(controlledOfficer.toArray(new GameUnit[0]));
-        moveToEdgeOfAttack(controlledOfficer.toArray(new GameUnit[0]));
+        for (GameUnit officer : controlledOfficer) {
+            if (LevelUnitPositions.get().contains(officer)) {
+                attackClosest(officer);
+                moveToEdgeOfAttack(officer);
+            }
+        }
     }
 
     public void securityUpdate(long now) {
-        attackClosest(controlledSecurity.toArray(new GameUnit[0]));
-        moveLeftRight(controlledSecurity.toArray(new GameUnit[0]), now );
-        for (GameUnit unit : controlledSecurity) {
-            unit.update();
+        for (GameUnit security : controlledSecurity) {
+            if (LevelUnitPositions.get().contains(security)) {
+                attackClosest(security);
+                moveToEdgeOfAttack(security);
+            }
         }
     }
 
     public void chiefUpdate(long now) {
-        attackClosest(controlledChief.toArray(new GameUnit[0]));
-        moveLeftRight(controlledChief.toArray(new GameUnit[0]), now);
-        for (GameUnit unit : controlledChief) {
-            unit.update();
+        for (GameUnit chief : controlledChief) {
+            if (LevelUnitPositions.get().contains(chief)) {
+                attackClosest(chief);
+                moveToEdgeOfAttack(chief);
+            }
         }
     }
 
     public void bossUpdate(long now) {
-        attackClosest(controlledBoss.toArray(new GameUnit[0]));
-        moveLeftRight(controlledBoss.toArray(new GameUnit[0]), now);
-        for (GameUnit unit : controlledBoss) {
-            unit.update();
-        }
-    }
-
-    private void attackClosest(GameUnit[] units) {
-
-        for (GameUnit unit : units) {
-            GameUnit closest = LevelUnitPositions.findClosestToFromList(unit,
-                    playerControlledUnits);
-
-            // is redundant, since findClosestToFromList returns null only if
-            // units is empty, which will lead to skipping the for cycle
-            assert closest != null && closest != unit;
-
-            double angleToClosest = LevelUnitPositions.angleBetweenUnits(unit, closest);
-            unit.setDirection(angleToClosest);
-
-            if(unit.getAttack() != null) {
-                unit.onAttack();
+        for (GameUnit boss : controlledBoss) {
+            if (LevelUnitPositions.get().contains(boss)) {
+                attackClosest(boss);
+                moveToEdgeOfAttack(boss);
             }
         }
     }
 
-    private void moveLeftRight(GameUnit[] units, long now) {
-        for (GameUnit unit : units) {
-            int dir = now % 600_000_000 > 300_000_000 ? 1 : -1;
-            unit.setVx(unit.getSpeed() * dir);
+    private void attackClosest(GameUnit unit) {
+
+        GameUnit closest = LevelUnitPositions.findClosestToFromList(unit,
+                playerControlledUnits);
+
+        // is redundant, since findClosestToFromList returns null only if
+        // units is empty, which will lead to skipping the for cycle
+        assert closest != null && closest != unit;
+
+        double angleToClosest = LevelUnitPositions.angleBetweenUnits(unit, closest);
+        unit.setDirection(angleToClosest);
+
+        if(unit.getAttack() != null && LevelUnitPositions.unitDistance(closest, unit) < unit.getReach()) {
+            unit.onAttack();
         }
+
     }
 
-    public void moveToPlayerControlledUnit(GameUnit[] units){
+    private void moveLeftRight(GameUnit unit, long now) {
+
+        int dir = now % 600_000_000 > 300_000_000 ? 1 : -1;
+        unit.setVx(unit.getSpeed() * dir);
 
     }
 
-    public void moveToEdgeOfAttack(GameUnit[] units){
-        for (GameUnit unit : units) {
-            GameUnit target = playerControlledUnits[0];
-            double distance = LevelUnitPositions.unitDistance(target, unit);
-            for (GameUnit player : playerControlledUnits) {
-                if (LevelUnitPositions.unitDistance(player, unit) < distance) {
-                    target = player;
-                    distance = LevelUnitPositions.unitDistance(player, unit);
-                }
-            }
-            if (unit.getReach() < distance) {
-                double newVx = unit.getSpeed() * (target.posX - unit.posX > 0 ? 1 : -1);
-                double newVy = unit.getSpeed() * (target.posY - unit.posY > 0 ? 1 : -1);
-                unit.setVx(newVx);
-                unit.setVy(newVy);
-            }
-            else {
-                unit.setVx(0);
-                unit.setVy(0);
-            }
 
+    public void moveToEdgeOfAttack(GameUnit unit){
+        GameUnit target = playerControlledUnits[0];
+        double distance = LevelUnitPositions.unitDistance(target, unit);
+        for (GameUnit player : playerControlledUnits) {
+            if (LevelUnitPositions.unitDistance(player, unit) < distance) {
+                target = player;
+                distance = LevelUnitPositions.unitDistance(player, unit);
+            }
         }
+        if (unit.getReach() < distance) {
+            double newVx = unit.getSpeed() * (target.posX - unit.posX > 0 ? 1 : -1);
+            double newVy = unit.getSpeed() * (target.posY - unit.posY > 0 ? 1 : -1);
+            unit.setVx(newVx);
+            unit.setVy(newVy);
+        }
+        else {
+            unit.setVx(0);
+            unit.setVy(0);
+        }
+
     }
 
 

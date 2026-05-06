@@ -66,7 +66,7 @@ public class LevelUnitPositions {
             when the target is behind a unit, but a part it's the hitbox is in front of the unit
      */
         boolean hitBoxCond = target.getHitBox().getRadius() + gameUnit.getAttack().getWidth() >= hitBoxDist;
-        boolean reachCond = gameUnit.getAttack().getReach() >= Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2));
+        boolean reachCond = gameUnit.getReach() >= Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2));
         boolean dirCond = dirCond(gameUnit, target);
         LOG.info("Attack log: hitBoxCond {} reachCond {} dirCond {}. unit Id: {}, targetId: {}; direction: {}", hitBoxCond, reachCond, dirCond, gameUnit.getId(), target.getId(),gameUnit.getDirection());
         return  hitBoxCond && reachCond && dirCond;

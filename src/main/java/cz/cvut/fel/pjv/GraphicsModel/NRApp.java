@@ -2,6 +2,9 @@ package cz.cvut.fel.pjv.GraphicsModel;
 
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import javafx.application.Application;
@@ -19,6 +22,8 @@ public class NRApp extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         model.loadGame();
+        main.setAttack(new Attack(main, Attacks.PUNCTURE));
+        main.setSkill(new Dash(main, 200, 180));
         System.out.println("Levels loaded");
         gameView = new GameView(model, ai);
         stage.setTitle("Dino Jump!");

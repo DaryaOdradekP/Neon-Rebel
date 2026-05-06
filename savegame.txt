@@ -1,11 +1,11 @@
 Z
 700 500
 Trader 200 200
-Officer 100 100
 
 F
 1000 500
 Trader 200 200
+Security 200 200
 
 A
 700 500
