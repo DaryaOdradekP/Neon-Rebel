@@ -8,6 +8,7 @@ import cz.cvut.fel.pjv.GraphicsModel.controller.Cursor;
 import cz.cvut.fel.pjv.GraphicsModel.controller.KbdController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;
+import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
@@ -31,7 +32,7 @@ public class GameView {
     private final GraphicsContext gc;
     private final AnimationTimer timer;
 
-    public GameView(Model model) {
+    public GameView(Model model, EnemyAI ai) {
         this.model = model;
         Canvas canvas = new Canvas(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
         canvas.setOnMouseClicked(new MouseController(model));
@@ -42,7 +43,7 @@ public class GameView {
         scene.setOnKeyPressed(kbdController); scene.setOnKeyReleased(kbdController);
         MouseController mouseController = new MouseController(model);
         scene.setOnMouseMoved(mouseController); scene.setOnMouseClicked(mouseController);
-        timer = new TimerController(model, this);
+        timer = new TimerController(model, this, ai);
         loadImages();
         gc.setFill(Color.BLACK);
     }

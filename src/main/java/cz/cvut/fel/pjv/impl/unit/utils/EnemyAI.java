@@ -6,79 +6,87 @@ import java.util.LinkedList;
 import java.util.List;
 
 public class EnemyAI {
-    private static final List<GameUnit> controlledOfficer= new LinkedList<>();
-    private static final List<GameUnit> controlledSecurity = new LinkedList<>();
-    private static final List<GameUnit> controlledChief= new LinkedList<>();
-    private static final List<GameUnit> controlledBoss= new LinkedList<>();
-    private static final List<GameUnit> playerControlledUnits = new LinkedList<>();
-    private static int timer = 0;
+    private final List<GameUnit> controlledOfficer= new LinkedList<>();
+    private final List<GameUnit> controlledSecurity = new LinkedList<>();
+    private final List<GameUnit> controlledChief= new LinkedList<>();
+    private final List<GameUnit> controlledBoss= new LinkedList<>();
+    private final GameUnit[] playerControlledUnits;
 
+    public EnemyAI(GameUnit[] playerControlledUnits) {
+        this.playerControlledUnits = playerControlledUnits;
+    }
 
-    public static void addOfficer(GameUnit officer) {
+    public void clear() {
+        controlledOfficer.clear();
+        controlledSecurity.clear();
+        controlledChief.clear();
+        controlledBoss.clear();
+    }
+
+    public void addOfficer(GameUnit officer) {
         System.out.println("Officer added");
         controlledOfficer.add(officer);
     }
 
-    public static void addSecurity(GameUnit security) {
+    public void addOfficers(GameUnit[] officers) {
+        for (GameUnit unit : officers) {
+            addOfficer(unit);
+        }
+    }
+
+    public void addSecurity(GameUnit security) {
         controlledSecurity.add(security);
     }
 
-    public static void addChief(GameUnit chief) {
+    public void addChief(GameUnit chief) {
         controlledChief.add(chief);
     }
 
-    public static void addBoss(GameUnit boss) {
+    public void addBoss(GameUnit boss) {
         controlledBoss.add(boss);
-    }
-
-    public static void addPlayerControlledUnit(GameUnit player) {
-        playerControlledUnits.add(player);
     }
 
     // Updates stated below do not require units to be appropriate types.
     // They are designed so any unit can behave itself like any enemy type.
 
-    public static void officerUpdate() {
+    public void officerUpdate(long now) {
         attackClosest(controlledOfficer.toArray(new GameUnit[0]));
-//        moveLeftRight(controlledOfficer.toArray(new GameUnit[0]));
-        for (GameUnit unit : controlledOfficer) {
-            unit.update();
-        }
+        moveToEdgeOfAttack(controlledOfficer.toArray(new GameUnit[0]));
     }
 
-    public static void securityUpdate() {
+    public void securityUpdate(long now) {
         attackClosest(controlledSecurity.toArray(new GameUnit[0]));
-        moveLeftRight(controlledSecurity.toArray(new GameUnit[0]));
+        moveLeftRight(controlledSecurity.toArray(new GameUnit[0]), now );
         for (GameUnit unit : controlledSecurity) {
             unit.update();
         }
     }
 
-    public static void chiefUpdate() {
+    public void chiefUpdate(long now) {
         attackClosest(controlledChief.toArray(new GameUnit[0]));
-        moveLeftRight(controlledChief.toArray(new GameUnit[0]));
+        moveLeftRight(controlledChief.toArray(new GameUnit[0]), now);
         for (GameUnit unit : controlledChief) {
             unit.update();
         }
     }
 
-    public static void bossUpdate() {
+    public void bossUpdate(long now) {
         attackClosest(controlledBoss.toArray(new GameUnit[0]));
-        moveLeftRight(controlledBoss.toArray(new GameUnit[0]));
+        moveLeftRight(controlledBoss.toArray(new GameUnit[0]), now);
         for (GameUnit unit : controlledBoss) {
             unit.update();
         }
     }
 
-    private static void attackClosest(GameUnit[] units) {
+    private void attackClosest(GameUnit[] units) {
 
         for (GameUnit unit : units) {
             GameUnit closest = LevelUnitPositions.findClosestToFromList(unit,
-                    playerControlledUnits.toArray(new GameUnit[0]));
+                    playerControlledUnits);
 
             // is redundant, since findClosestToFromList returns null only if
             // units is empty, which will lead to skipping the for cycle
-            assert closest != null;
+            assert closest != null && closest != unit;
 
             double angleToClosest = LevelUnitPositions.angleBetweenUnits(unit, closest);
             unit.setDirection(angleToClosest);
@@ -89,27 +97,46 @@ public class EnemyAI {
         }
     }
 
-    private static void moveLeftRight(GameUnit[] units) {
+    private void moveLeftRight(GameUnit[] units, long now) {
         for (GameUnit unit : units) {
-            int dir = timer % 180 >= 90 ? 1 : -1;
+            int dir = now % 600_000_000 > 300_000_000 ? 1 : -1;
             unit.setVx(unit.getSpeed() * dir);
         }
     }
 
-    public static void moveToPlayerControlledUnit(GameUnit[] units){
+    public void moveToPlayerControlledUnit(GameUnit[] units){
 
     }
 
-    public static void moveToEdgeOfAttack(GameUnit[] units){
+    public void moveToEdgeOfAttack(GameUnit[] units){
+        for (GameUnit unit : units) {
+            GameUnit target = playerControlledUnits[0];
+            double distance = LevelUnitPositions.unitDistance(target, unit);
+            for (GameUnit player : playerControlledUnits) {
+                if (LevelUnitPositions.unitDistance(player, unit) < distance) {
+                    target = player;
+                    distance = LevelUnitPositions.unitDistance(player, unit);
+                }
+            }
+            if (unit.getReach() < distance) {
+                double newVx = unit.getSpeed() * (target.posX - unit.posX > 0 ? 1 : -1);
+                double newVy = unit.getSpeed() * (target.posY - unit.posY > 0 ? 1 : -1);
+                unit.setVx(newVx);
+                unit.setVy(newVy);
+            }
+            else {
+                unit.setVx(0);
+                unit.setVy(0);
+            }
 
+        }
     }
 
 
-    public static void update() {
-        timer++;
-        officerUpdate();
-        securityUpdate();
-        chiefUpdate();
-        bossUpdate();
+    public void update(long now) {
+        officerUpdate(now);
+        securityUpdate(now);
+        chiefUpdate(now);
+        bossUpdate(now);
     }
 }

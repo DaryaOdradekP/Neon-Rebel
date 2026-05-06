@@ -37,6 +37,7 @@ public class Model {
     private Level currentLevel;
     private final GameUnit main;
     private int currentLevelId = 0;
+    private final EnemyAI ai;
 
     private static final long afterDeathTick = 120;
     private GameUnit[] inDeathState;
@@ -45,13 +46,13 @@ public class Model {
 
     private static final Logger logger = LoggerFactory.getLogger(Model.class);
 
-    public Model(GameUnit[] players, GameUnit main) {
+    public Model(GameUnit[] players, GameUnit main, EnemyAI ai) {
         this.players = players;
         this.main = main;
+        this.ai = ai;
     }
 
     public void update() {
-        EnemyAI.update();
         main.setDirection(LevelUnitPositions.angleToCursor(main));
         for (GameUnit player : players) {
             player.update();
@@ -88,9 +89,13 @@ public class Model {
                 clearDeathVisuals();
                 if (currentLevel.hasRoomName(name)) {
                     currentLevel.initRoom(name);
+                    ai.clear();
+                    ai.addOfficers(currentLevel.getCurrentRoom().getEnemies());
                 } else if (++currentLevelId < levels.length){
                     currentLevel = levels[currentLevelId];
                     currentLevel.initRoom('Z'); // init start room of the next level
+                    ai.clear();
+                    ai.addOfficers(currentLevel.getCurrentRoom().getEnemies());
                 } else {
                     logger.info("All levels completed");
                 }
@@ -128,6 +133,8 @@ public class Model {
             currentLevel = levels[0];
             currentLevelId = 0;
             currentLevel.initRoom('Z');
+            ai.clear();
+            ai.addOfficers(currentLevel.getCurrentRoom().getEnemies());
         } catch (IOException e) {
             e.printStackTrace();
         }
