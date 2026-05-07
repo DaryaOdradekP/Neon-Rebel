@@ -194,9 +194,10 @@ public class GetLevelDataFromFile {
             }
             else if (type.equals(codeNames[6])) {
                 LOG.info("Found object: " + codeNames[6]);
-                GameUnit boss = new GameUnit(posX, posY, false, lastId++, Units.CHIEF);
+                GameUnit boss = new GameUnit(posX, posY, false, lastId++, Units.ELDERLY_MAN);
                 enemies.add(boss);
-                ai.addBoss(boss);
+
+                ai.addElder(boss);
             }
 
             else {
@@ -212,8 +213,9 @@ public class GetLevelDataFromFile {
         doors.add(createDoor(next, Constants.getRoomXmax() - 80, Constants.getRoomYmin() + Constants.getRoomHeight()/2));
         LOG.info("In room '" + name + "' door to next room '" + next + "' was created");
 
-
-        return new Room(ImgId.BGR, name, enemies.toArray(new GameUnit[0]), interactables.toArray(new IntractableGameItem[]{}), doors.toArray(new Door[0]), width, height);
+        Room room = new Room(ImgId.BGR, name, enemies.toArray(new GameUnit[0]), interactables.toArray(new IntractableGameItem[]{}), doors.toArray(new Door[0]), width, height);
+        room.setLastId(lastId);
+        return room;
     }
 
 

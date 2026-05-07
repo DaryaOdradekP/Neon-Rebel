@@ -11,7 +11,7 @@ A
 700 500
 Officer 100 100
 Officer 300 300
-Officer 500 500
+Officer 444 444
 
 B
 1000 500
@@ -20,7 +20,9 @@ Officer 100 100
 Officer 300 300
 Trader 200 200
 
+C
+1000 500
+Boss 100 100
+
 STR
-ZF
-ZAF
-ZBAF
+ZAC

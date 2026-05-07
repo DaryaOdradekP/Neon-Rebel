@@ -39,7 +39,6 @@ public class Model {
     private int currentLevelId = 0;
     private final EnemyAI ai;
 
-    private static final long afterDeathTick = 120;
     private GameUnit[] inDeathState;
     private final LinkedList<GameItem> deathVisuals = new LinkedList<>();
     private final Map<GameUnit, Long> deathAnimVis = new HashMap<>();
@@ -68,6 +67,9 @@ public class Model {
                 enemy.getAttack().updateCD();
             }
         }
+
+        int lastId = currentLevel.getCurrentRoom().getLastId();
+        currentLevel.getCurrentRoom().setLastId(lastId + ai.updateBossStatus(lastId));
     }
 
     public void interact(GameUnit player) {
@@ -285,7 +287,7 @@ public class Model {
             drawables.add(new UnitDrawable(unit.imgId, unit.getPosX(), unit.getPosY(), Math.toDegrees(unit.getDirection()), getSrcData(unit, now)));
         }
         for (GameUnit item : deathAnimVis.keySet()) {
-            drawables.add(new UnitDrawable(item.imgId, item.posX, item.posY, 0, item.state.animDat.getData(0)));
+            drawables.add(new UnitDrawable(item.imgId, item.posX, item.posY, 90, item.state.animDat.getDeathFrame()));
         }
 
         return drawables.toArray(new UnitDrawable[0]);

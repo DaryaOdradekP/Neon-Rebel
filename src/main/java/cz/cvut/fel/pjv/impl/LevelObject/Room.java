@@ -15,6 +15,7 @@ public class Room {
     private final Door[] doors;
     private boolean cleared = false;
     private final double width, height;
+    private int lastId = 0;
 
     public Room(ImgId bgr, char name, GameUnit[] enemies, IntractableGameItem[] interactables, Door[] doors, double width, double heigth) {
         this.bgr = bgr;
@@ -68,5 +69,13 @@ public class Room {
 
     public Door[] getDoors() {
         return doors;
+    }
+
+    public int getLastId() {
+        return lastId;
+    }
+
+    public void setLastId(int lastId) {
+        this.lastId = lastId;
     }
 }

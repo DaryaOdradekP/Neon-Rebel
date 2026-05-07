@@ -5,6 +5,8 @@ public enum ImgId {
     DETECTIVE("Units/Detective_Pistol.png"),
     SECURITY("Units/Security.png"),
     OFFICER("Units/Officer.png"),
+    ELDERLY("Units/Elder.png"),
+    BOSS("Units/BOss.png"),
     DOOR("Door.png"),
     TRADER("trader.png"),
     ENERGY_DRINK_MACHINE("edm.png");

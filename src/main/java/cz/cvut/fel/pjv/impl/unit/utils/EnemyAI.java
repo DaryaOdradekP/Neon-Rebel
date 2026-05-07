@@ -1,16 +1,26 @@
 package cz.cvut.fel.pjv.impl.unit.utils;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
+import cz.cvut.fel.pjv.impl.unit.units.Units;
+import cz.cvut.fel.pjv.impl.utils.Constants;
 
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 
 public class EnemyAI {
     private final List<GameUnit> controlledOfficer= new LinkedList<>();
     private final List<GameUnit> controlledSecurity = new LinkedList<>();
     private final List<GameUnit> controlledChief= new LinkedList<>();
     private final List<GameUnit> controlledBoss= new LinkedList<>();
+    private final List<GameUnit> controlledElder = new LinkedList<>();
     private final GameUnit[] playerControlledUnits;
+    private final Map<GameUnit, Integer> bossStageMap = new HashMap<>();
+    private static final int NOT_TRANSFORMED = 0;
+
 
     public EnemyAI(GameUnit[] playerControlledUnits) {
         this.playerControlledUnits = playerControlledUnits;
@@ -76,6 +86,14 @@ public class EnemyAI {
         }
     }
 
+    public void updateElder(long now) {
+        for (GameUnit elder : controlledElder) {
+            if (LevelUnitPositions.get().contains(elder)) {
+                moveLeftRight(elder, now);
+            }
+        }
+    }
+
     public void bossUpdate(long now) {
         for (GameUnit boss : controlledBoss) {
             if (LevelUnitPositions.get().contains(boss)) {
@@ -105,7 +123,7 @@ public class EnemyAI {
 
     private void moveLeftRight(GameUnit unit, long now) {
 
-        int dir = now % 600_000_000 > 300_000_000 ? 1 : -1;
+        int dir = now % 2_000_000_000 > 1_000_000_000 ? 1 : -1;
         unit.setVx(unit.getSpeed() * dir);
 
     }
@@ -139,5 +157,27 @@ public class EnemyAI {
         securityUpdate(now);
         chiefUpdate(now);
         bossUpdate(now);
+        updateElder(now);
+    }
+
+    public void addElder(GameUnit unit) {
+        bossStageMap.put(unit, NOT_TRANSFORMED);
+        controlledElder.add(unit);
+    }
+
+    public int updateBossStatus(int roomLastId) {
+        int ret = 0;
+        for (GameUnit unit : bossStageMap.keySet()) {
+            if (unit.getHealth() <= 0 && bossStageMap.get(unit) == NOT_TRANSFORMED) {
+                double x = Constants.getRoomXmin() + Constants.getRoomWidth()/2;
+                GameUnit boss = new GameUnit(x, 100, false, roomLastId, Units.BOSS);
+                boss.setAttack(new Attack(boss, Attacks.BOSS_LASER));
+                LevelUnitPositions.addUnit(boss);
+                addBoss(boss);
+                bossStageMap.remove(unit);
+                ret++;
+            }
+        }
+        return ret;
     }
 }

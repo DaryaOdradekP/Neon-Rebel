@@ -45,7 +45,10 @@ public enum DetectiveAnim implements GetAnimData {
         return new ImgSrcData(posData.srcX, posData.srcY, posData.width, posData.height);
     }
 
-
+    @Override
+    public ImgSrcData getDeathFrame() {
+        return new ImgSrcData(POS_0.srcX, POS_0.srcY, POS_0.width, POS_0.height);
+    }
 
     @Override
     public long getCoolDown() {

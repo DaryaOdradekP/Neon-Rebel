@@ -1,6 +1,9 @@
-package cz.cvut.fel.pjv.impl.unit.units;
+package cz.cvut.fel.pjv.impl.unit.units.anim;
 
-public enum SecAnim implements GetAnimData{
+import cz.cvut.fel.pjv.impl.unit.units.GetAnimData;
+import cz.cvut.fel.pjv.impl.unit.units.ImgSrcData;
+
+public enum SecAnim implements GetAnimData {
     POS_0(0,0,160,111),
     POS_1(160,0,160,111),
     POS_2(320,0,160,111),
@@ -41,7 +44,10 @@ public enum SecAnim implements GetAnimData{
         return new ImgSrcData(POS_0.srcX, POS_0.srcY, POS_0.width, POS_0.height);
     }
 
-
+    @Override
+    public ImgSrcData getDeathFrame() {
+        return new ImgSrcData(POS_0.srcX, POS_0.srcY, POS_0.width, POS_0.height);
+    }
 
     @Override
     public long getCoolDown() {
