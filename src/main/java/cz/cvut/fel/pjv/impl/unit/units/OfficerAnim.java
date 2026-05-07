@@ -1,8 +1,6 @@
 package cz.cvut.fel.pjv.impl.unit.units;
 
-import java.util.Random;
-
-public enum DetectiveAnim implements GetAnimData{
+public enum OfficerAnim implements GetAnimData{
     POS_0(256,128,128,128),
     POS_1(0,0,128,128),
     POS_2(128,0,128,128),
@@ -20,7 +18,7 @@ public enum DetectiveAnim implements GetAnimData{
     private final int posCount = 6, shootFrameCount = 3, hitFrameCount = 3;
     private final long MoveCoolDown = 150_000_000L, shootCoolDown = 60_000_000L, hitCoolDown = 300_000_000L;
 
-    DetectiveAnim(double srcX, double srcY, double width, double height) {
+    OfficerAnim(double srcX, double srcY, double width, double height) {
         this.srcX = srcX;
         this.srcY = srcY;
         this.width = width;
@@ -29,18 +27,18 @@ public enum DetectiveAnim implements GetAnimData{
 
     @Override
     public ImgSrcData getData(int state) {
-        DetectiveAnim posData = DetectiveAnim.valueOf("POS_" + state % posCount);
+        OfficerAnim posData = OfficerAnim.valueOf("POS_" + state % posCount);
         return new ImgSrcData(posData.srcX, posData.srcY, posData.width, posData.height);
     }
 
     @Override
     public ImgSrcData getShootData(int state) {
-        DetectiveAnim posData = DetectiveAnim.valueOf("SHOT_" + state % shootFrameCount);
+        OfficerAnim posData = OfficerAnim.valueOf("SHOT_" + state % shootFrameCount);
         return new ImgSrcData(posData.srcX, posData.srcY, posData.width, posData.height);
     }
 
     public ImgSrcData getHitData(int state) {
-        DetectiveAnim posData = DetectiveAnim.valueOf("HIT_" + state % 3);
+        OfficerAnim posData = OfficerAnim.valueOf("HIT_" + state % 3);
         return new ImgSrcData(posData.srcX, posData.srcY, posData.width, posData.height);
     }
 
