@@ -16,27 +16,45 @@ public class NRApp extends Application {
 
     @Override
     public void start(Stage stage) {
-        menuView = new MenuView(stage, () -> startGame(stage));
+        menuView = new MenuView(
+                stage,
+                () -> startSinglePlayer(stage),
+                () -> startMultiPlayer(stage)
+        );
 
         stage.setTitle("Neon Rebel");
         menuView.show();
     }
 
-    private void startGame(Stage stage) {
+    private void startGame(Stage stage, boolean multiplayer) {
         GameUnit main = new GameUnit(100, 100, true, 1, Units.DETECTIVE);
-        Model model = new Model(new GameUnit[]{main}, main);
+
+        GameUnit[] players;
+
+        if (multiplayer) {
+            GameUnit secondPlayer = new GameUnit(200, 100, true, 2, Units.DETECTIVE);
+            players = new GameUnit[]{main, secondPlayer};
+        } else {
+            players = new GameUnit[]{main};
+        }
+
+        Model model = new Model(players, main);
 
         model.loadGame();
         System.out.println("Levels loaded");
 
         main.addCoins(100);
 
-        main.addItemToInventory(new Item(ItemType.NEON_EMITTER, 5));
-        main.addItemToInventory(new Item(ItemType.OVERCLOCK_CHIP, 7));
-        main.addItemToInventory(new Item(ItemType.ENERGY_CONDENSER, 10));
-
         gameView = new GameView(model);
         gameView.setMenuView(menuView);
         gameView.show(stage);
+    }
+
+    private void startSinglePlayer(Stage stage) {
+        startGame(stage, false);
+    }
+
+    private void startMultiPlayer(Stage stage) {
+        startGame(stage, true);
     }
 }

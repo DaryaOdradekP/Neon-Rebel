@@ -13,7 +13,9 @@ public class MenuView {
     private final Stage stage;
     private final Scene scene;
 
-    public MenuView(Stage stage, Runnable onStartGame) {
+    public MenuView(Stage stage,
+                    Runnable onSinglePlayer,
+                    Runnable onMultiPlayer) {
         this.stage = stage;
 
         Label title = new Label("NEON REBEL");
@@ -38,10 +40,18 @@ public class MenuView {
                         "-fx-font-size: 18px;"
         );
 
-        Button startButton = createMenuButton("Start Game");
+        Button singlePlayerButton = createMenuButton("Singleplayer");
+        Button multiPlayerButton = createMenuButton("Multiplayer");
         Button exitButton = createMenuButton("Exit");
 
-        startButton.setOnAction(event -> onStartGame.run());
+        singlePlayerButton.setOnAction(event -> onSinglePlayer.run());
+
+        multiPlayerButton.setOnAction(event -> onMultiPlayer.run());
+
+        multiPlayerButton.setOnAction(event -> {
+            System.out.println("Multiplayer selected");
+        });
+
         exitButton.setOnAction(event -> stage.close());
 
         VBox root = new VBox(25);
@@ -49,7 +59,7 @@ public class MenuView {
         root.setStyle(
                 "-fx-background-color: linear-gradient(to bottom, #050510, #14001f, #001f2b);"
         );
-        root.getChildren().addAll(title, subtitle, startButton, exitButton);
+        root.getChildren().addAll(title, subtitle, singlePlayerButton, multiPlayerButton, exitButton);
 
         scene = new Scene(root, 800, 600);
     }
