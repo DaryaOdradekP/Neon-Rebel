@@ -23,6 +23,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.*;
 
@@ -90,18 +91,27 @@ public abstract class Model implements GameModel {
         try {
             GameData gameData = objectMapper.readValue(new File(SAVE_FILE_PATH), GameData.class);
             applyGameData(gameData);
-            levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players);
-            levels = levelSaver.initLevels();
-            if (levels == null || levels.length == 0) {
-                System.err.println("ERROR: couldn't load levels");
-                return;
-            }
-            currentLevel = levels[0];
-            currentLevelId = 0;
-            currentLevel.initRoom('Z');
+
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    public void loadLevels() {
+        try {
+            levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players);
+            levels = levelSaver.initLevels();
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        }
+
+        if (levels == null || levels.length == 0) {
+            System.err.println("ERROR: couldn't load levels");
+            return;
+        }
+        currentLevel = levels[0];
+        currentLevelId = 0;
+        currentLevel.initRoom('Z');
     }
 
     private GameData createGameData() {

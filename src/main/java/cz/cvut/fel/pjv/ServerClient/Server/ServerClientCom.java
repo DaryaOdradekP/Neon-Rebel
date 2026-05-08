@@ -30,6 +30,8 @@ public class ServerClientCom {
     public void start() {
         Thread serverSender = new Thread(sender);
         Thread serverReceiver = new Thread(receiver);
+        serverSender.setDaemon(true);
+        serverReceiver.setDaemon(true);
 
         serverReceiver.start();
         serverSender.start();

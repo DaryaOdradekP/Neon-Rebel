@@ -18,8 +18,14 @@ public class ClientManager {
 
 
     public void addClient(DatagramPacket request) {
+        ClientData client = new ClientData(request.getAddress(), request.getPort());
+        if (clientData.contains(client)) {
+            log.info("Client already present in Client list");
+            return;
+        }
+
         log.info("Client added. {}", request.getAddress());
-        clientData.add(new ClientData(request.getAddress(), request.getPort()));
+        clientData.add(client);
     }
 
     public ClientData[] getData() {

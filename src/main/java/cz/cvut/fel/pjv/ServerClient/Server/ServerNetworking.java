@@ -24,8 +24,13 @@ public class ServerNetworking {
     }
 
     public void host() {
-        model.loadGame();
-        ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor();
+        model.loadLevels();
+        ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(runnable -> {
+            Thread t = new Thread(runnable);
+            t.setDaemon(false);
+            return t;
+        });
+
         executor.scheduleAtFixedRate(() -> {
             long now = System.nanoTime();
             model.update();

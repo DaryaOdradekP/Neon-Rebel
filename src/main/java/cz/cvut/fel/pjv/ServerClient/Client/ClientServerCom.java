@@ -21,7 +21,6 @@ public class ClientServerCom {
     private final ClientListenServer receiver;
     private final int port;
     private final GameUnit main;
-
     private boolean connected = false;
 
     private static final Logger log = LoggerFactory.getLogger(ClientServerCom.class);
@@ -32,17 +31,18 @@ public class ClientServerCom {
         try {
             this.socket = new DatagramSocket();
             address = InetAddress.getByName(hostname);
-            sender = new ClientSendServer(port, socket, address, gameModel, main);
-            receiver = new ClientListenServer(port, socket, address, gameModel, main);
+            sender = new ClientSendServer(port, socket, address, gameModel, main, this);
+            receiver = new ClientListenServer(port, socket, address, gameModel, main, this);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
     public void start() {
-        connect();
         Thread toServer = new Thread(sender);
         Thread fromServer = new Thread(receiver);
+        toServer.setDaemon(true);
+        fromServer.setDaemon(true);
 
         toServer.start();
         fromServer.start();
@@ -81,5 +81,13 @@ public class ClientServerCom {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public void setConnected(boolean connected) {
+        this.connected = connected;
+    }
+
+    public boolean isConnected() {
+        return connected;
     }
 }

@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.ServerClient.Client;
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
+import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
 import cz.cvut.fel.pjv.ServerClient.Communication.ConfirmRequest;
 import cz.cvut.fel.pjv.ServerClient.Communication.GameUnitPayload;
 import cz.cvut.fel.pjv.ServerClient.GameModel;
@@ -26,15 +27,16 @@ public class ClientListenServer implements Runnable{
     private final byte[] buffer = new byte[1024];
     private final InetAddress address;
     private final int port;
-    private boolean connected = false;
     private boolean is_running = true;
+    private final ClientServerCom com;
 
-    public ClientListenServer(int port, DatagramSocket socket, InetAddress address, Model model, GameUnit main) {
+    public ClientListenServer(int port, DatagramSocket socket, InetAddress address, Model model, GameUnit main, ClientServerCom com) {
         this.socket = socket;
         this.model = model;
         this.main = main;
         this.address = address;
         this.port = port;
+        this.com = com;
     }
 
     private void manageRequest(DatagramPacket request) {
@@ -55,6 +57,7 @@ public class ClientListenServer implements Runnable{
         switch (typeCode) {
             case GameUnitPayload.PACKET_TYPE -> applyGameUnitPayloadToModel(GameUnitPayload.fromBytes(data, length));
             case ConfirmRequest.PACKET_TYPE -> manageConfirm(request);
+            case ClientManager.START_CODE -> com.setConnected(true);
             default -> log.error("Unknow package type");
         }
 
@@ -88,12 +91,6 @@ public class ClientListenServer implements Runnable{
     public void run() {
         while (is_running) {
             listen();
-
-//            try {
-//                Thread.sleep(3);
-//            } catch (InterruptedException e) {
-//                log.error("{} interrupted while sleeping", Thread.currentThread().getName());
-//            }
         }
     }
 

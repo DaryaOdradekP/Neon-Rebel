@@ -26,8 +26,6 @@ public class NRAppPL extends Application {
         gameView.show(stage);
         stage.show();
 
-
-        com.connect();
         com.start();
     }
 }

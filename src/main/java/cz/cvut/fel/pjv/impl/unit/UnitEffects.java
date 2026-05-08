@@ -29,6 +29,34 @@ public class UnitEffects {
         updateConcentrationRegen(unit);
     }
 
+    public UnitEffects() {
+    }
+
+    /**
+     * Constructor used for restoring state from {@link UnitInventoryEffectsSnapshot}.
+     */
+    public UnitEffects(
+            int attackCounter,
+            boolean doubleHold,
+            boolean reactiveShield,
+            boolean autoDefibrillatorUsed,
+            int invulnerabilityTimer,
+            boolean slowed,
+            int slowTimer,
+            int originalSpeed,
+            int concentrationRegenTimer
+    ) {
+        this.attackCounter = attackCounter;
+        this.doubleHold = doubleHold;
+        this.reactiveShield = reactiveShield;
+        this.autoDefibrillatorUsed = autoDefibrillatorUsed;
+        this.invulnerabilityTimer = invulnerabilityTimer;
+        this.slowed = slowed;
+        this.slowTimer = slowTimer;
+        this.originalSpeed = originalSpeed;
+        this.concentrationRegenTimer = concentrationRegenTimer;
+    }
+
     private void updateInvulnerability() {
         if (invulnerabilityTimer > 0) {
             invulnerabilityTimer--;
@@ -132,5 +160,21 @@ public class UnitEffects {
 
     public boolean isInvulnerable() {
         return invulnerabilityTimer > 0;
+    }
+
+    public boolean isSlowed() {
+        return slowed;
+    }
+
+    public int getSlowTimer() {
+        return slowTimer;
+    }
+
+    public int getOriginalSpeed() {
+        return originalSpeed;
+    }
+
+    public int getConcentrationRegenTimer() {
+        return concentrationRegenTimer;
     }
 }

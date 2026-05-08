@@ -3,6 +3,7 @@ package cz.cvut.fel.pjv.GraphicsModel;
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.ServerClient.Client.ClientModel;
 import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
+import cz.cvut.fel.pjv.ServerClient.Server.ServerNetworking;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import javafx.application.Application;
@@ -20,6 +21,7 @@ public class NRApp extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         model.loadGame();
+        model.loadLevels();
         ClientServerCom com = new ClientServerCom("localhost", model, main, 9876);
         System.out.println("Levels loaded");
         gameView = new GameView(model, main, com);
@@ -28,7 +30,10 @@ public class NRApp extends Application {
         stage.show();
 
 
-        com.connect();
         com.start();
+
+
+//        ServerNetworking serverNetworking = new ServerNetworking(9876);
+//        serverNetworking.host();
     }
 }

@@ -59,6 +59,6 @@ public class Constants {
         Constants.roomHeight = roomHeight;
         roomYmin = WINDOW_HEIGHT/2 - roomHeight/2;
         roomYmax = WINDOW_HEIGHT/2 + roomHeight/2;
-        logger.info("Room width was set to " + roomHeight + "Ymin and Ymax are now " + roomYmin + " " + roomYmax);
+        logger.info("Room height was set to " + roomHeight + "Ymin and Ymax are now " + roomYmin + " " + roomYmax);
     }
 }
