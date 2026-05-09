@@ -12,11 +12,13 @@ import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.unit.units.DetectiveAnim;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Set;
+import java.util.Objects;
 
 public class GameUnit extends GameItem {
     private static final Logger log = LoggerFactory.getLogger(GameUnit.class);
@@ -42,13 +44,21 @@ public class GameUnit extends GameItem {
     private final UnitProgress unitProgress = new UnitProgress();
     private final UnitInventoryData inventoryData = new UnitInventoryData();
     private final UnitStats stats;
-    private final UnitEffects effects = new UnitEffects();
-    private final ItemEffectManager itemEffectManager = new ItemEffectManager();
+    private final UnitEffects effects;
+    private final ItemEffectManager itemEffectManager;
 
     public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
                     int concentrationPoints, int speed, int reach,
                     UnitHitBox hitBox, int id, double posX, double posY) {
+        this(imgId, ally, health, maxHealth, concentrationPoints, speed, reach, hitBox, id, posX, posY, new ItemEffectManager(new UnitManager()));
+    }
+
+    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
+                    int concentrationPoints, int speed, int reach,
+                    UnitHitBox hitBox, int id, double posX, double posY, ItemEffectManager itemEffectManager) {
         super(posX, posY, imgId);
+        this.itemEffectManager = Objects.requireNonNull(itemEffectManager, "itemEffectManager");
+        this.effects = new UnitEffects(this.itemEffectManager);
         this.ally = ally;
         this.id = id;
         this.hitBox = hitBox;
@@ -56,7 +66,13 @@ public class GameUnit extends GameItem {
     }
 
     public GameUnit(double posX, double posY, boolean ally, int id, Units unitData) {
+        this(posX, posY, ally, id, unitData, new ItemEffectManager(new UnitManager()));
+    }
+
+    public GameUnit(double posX, double posY, boolean ally, int id, Units unitData, ItemEffectManager itemEffectManager) {
         super(posX, posY, unitData.getImgId());
+        this.itemEffectManager = Objects.requireNonNull(itemEffectManager, "itemEffectManager");
+        this.effects = new UnitEffects(this.itemEffectManager);
         this.ally = ally;
         this.id = id;
         this.hitBox = unitData.getHitBox();
@@ -68,7 +84,6 @@ public class GameUnit extends GameItem {
                 unitData.getReach(),
                 0
         );
-        this.attack = new Attack(this, Attacks.PUNCTURE);
         direction = Math.PI/2;
     }
 
@@ -361,6 +376,18 @@ public class GameUnit extends GameItem {
 
     public int getMaxConcentrationPoints() {
         return stats.getMaxConcentrationPoints();
+    }
+
+    public void setMaxHealth(int maxHealth) {
+        stats.setMaxHealth(maxHealth);
+    }
+
+    public void setMaxConcentrationPoints(int maxConcentrationPoints) {
+        stats.setMaxConcentrationPoints(maxConcentrationPoints);
+    }
+
+    public void setCoins(int coins) {
+        stats.setCoins(coins);
     }
 
     public void setTotalGoldCollected(int totalGoldCollected) {

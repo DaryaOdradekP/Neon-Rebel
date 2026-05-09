@@ -45,11 +45,22 @@ public class ClientSendServer implements Runnable{
         }
     }
 
+    private void sendMainLoadout(GameUnit unit) {
+        ClientUnitLoadoutPayload payload = ClientUnitLoadoutPayload.snapshot(unit);
+        DatagramPacket packet = new DatagramPacket(payload.toBytes(), ClientUnitLoadoutPayload.PACKET_SIZE, address, port);
+        try {
+            socket.send(packet);
+        } catch (IOException e) {
+            log.error("Failed to send unit loadout packet", e);
+        }
+    }
+
 
 
     @Override
     public void run() {
         setConnet();
+        sendMainLoadout(main);
         while (is_running) {
             sendMainAction(main);
 

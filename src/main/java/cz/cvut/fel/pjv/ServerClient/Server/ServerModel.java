@@ -6,17 +6,18 @@ import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.LevelObject.Room;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
 public class ServerModel extends Model {
-
-    public ServerModel(GameUnit[] players) {
-        super(players);
+    private final EnemyAI ai;
+    public ServerModel(GameUnit[] players, UnitManager unitManager, EnemyAI ai) {
+        this.ai = ai;
+        super(players, unitManager);
     }
 
     @Override
     public void update() {
-        EnemyAI.update();
+        ai.update();
 
         for (GameUnit player : this.players) {
             player.update();
@@ -25,8 +26,8 @@ public class ServerModel extends Model {
             }
         }
 
-        if (LevelUnitPositions.get().size() - players.length <= 0) currentLevel.getCurrentRoom().setCleared(true);
-        for (GameUnit enemy : LevelUnitPositions.get()) {
+        if (unitManager.get().size() - players.length <= 0) currentLevel.getCurrentRoom().setCleared(true);
+        for (GameUnit enemy : unitManager.get()) {
             enemy.update();
             if (enemy.getAttack() != null) {
                 enemy.getAttack().updateCD();
@@ -43,6 +44,14 @@ public class ServerModel extends Model {
             if (door.canInteractWith(player)) {
                 name = door.getName();
                 initRoom(name);
+
+                unitManager.reset();
+                unitManager.set(players);
+                ai.reset();
+                Room currentRoom = currentLevel.getCurrentRoom();
+                if (!currentRoom.isCleared()) {
+                    unitManager.set(currentRoom.getEnemies());
+                }
                 return door;
             }
         }

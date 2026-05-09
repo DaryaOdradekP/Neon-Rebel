@@ -34,4 +34,12 @@ public class DoubleHold implements Skill {
             unit.setDoubleHold(false);
         }
     }
+
+    public int getCD() {
+        return CD;
+    }
+
+    public int getInitDuration() {
+        return initDuration;
+    }
 }

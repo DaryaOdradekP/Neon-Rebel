@@ -6,45 +6,50 @@ import java.util.LinkedList;
 import java.util.List;
 
 public class EnemyAI {
-    private static final List<GameUnit> controlledOfficer= new LinkedList<>();
-    private static final List<GameUnit> controlledSecurity = new LinkedList<>();
-    private static final List<GameUnit> controlledChief= new LinkedList<>();
-    private static final List<GameUnit> controlledBoss= new LinkedList<>();
-    private static final List<GameUnit> playerControlledUnits = new LinkedList<>();
-    private static int timer = 0;
+    private final List<GameUnit> controlledOfficer= new LinkedList<>();
+    private final List<GameUnit> controlledSecurity = new LinkedList<>();
+    private final List<GameUnit> controlledChief= new LinkedList<>();
+    private final List<GameUnit> controlledBoss= new LinkedList<>();
+    private final List<GameUnit> playerControlledUnits = new LinkedList<>();
+    private final UnitManager unitManager;
+    private int timer = 0;
 
-    public static void reset() {
+    public EnemyAI(UnitManager unitManager) {
+        this.unitManager = unitManager;
+    }
+
+    public void reset() {
         controlledBoss.clear();
         controlledChief.clear();
         controlledSecurity.clear();
         controlledOfficer.clear();
     }
 
-    public static void addOfficer(GameUnit officer) {
+    public void addOfficer(GameUnit officer) {
         System.out.println("Officer added");
         controlledOfficer.add(officer);
     }
 
-    public static void addSecurity(GameUnit security) {
+    public void addSecurity(GameUnit security) {
         controlledSecurity.add(security);
     }
 
-    public static void addChief(GameUnit chief) {
+    public void addChief(GameUnit chief) {
         controlledChief.add(chief);
     }
 
-    public static void addBoss(GameUnit boss) {
+    public void addBoss(GameUnit boss) {
         controlledBoss.add(boss);
     }
 
-    public static void addPlayerControlledUnit(GameUnit player) {
+    public void addPlayerControlledUnit(GameUnit player) {
         playerControlledUnits.add(player);
     }
 
     // Updates stated below do not require units to be appropriate types.
     // They are designed so any unit can behave itself like any enemy type.
 
-    public static void officerUpdate() {
+    public void officerUpdate() {
 //        attackClosest(controlledOfficer.toArray(new GameUnit[0]));
         moveLeftRight(controlledOfficer.toArray(new GameUnit[0]));
         for (GameUnit unit : controlledOfficer) {
@@ -52,7 +57,7 @@ public class EnemyAI {
         }
     }
 
-    public static void securityUpdate() {
+    public void securityUpdate() {
         attackClosest(controlledSecurity.toArray(new GameUnit[0]));
         moveLeftRight(controlledSecurity.toArray(new GameUnit[0]));
         for (GameUnit unit : controlledSecurity) {
@@ -60,7 +65,7 @@ public class EnemyAI {
         }
     }
 
-    public static void chiefUpdate() {
+    public void chiefUpdate() {
         attackClosest(controlledChief.toArray(new GameUnit[0]));
         moveLeftRight(controlledChief.toArray(new GameUnit[0]));
         for (GameUnit unit : controlledChief) {
@@ -68,7 +73,7 @@ public class EnemyAI {
         }
     }
 
-    public static void bossUpdate() {
+    public void bossUpdate() {
         attackClosest(controlledBoss.toArray(new GameUnit[0]));
         moveLeftRight(controlledBoss.toArray(new GameUnit[0]));
         for (GameUnit unit : controlledBoss) {
@@ -76,17 +81,17 @@ public class EnemyAI {
         }
     }
 
-    private static void attackClosest(GameUnit[] units) {
+    private void attackClosest(GameUnit[] units) {
 
         for (GameUnit unit : units) {
-            GameUnit closest = LevelUnitPositions.findClosestToFromList(unit,
+            GameUnit closest = unitManager.findClosestToFromList(unit,
                     playerControlledUnits.toArray(new GameUnit[0]));
 
             // is redundant, since findClosestToFromList returns null only if
             // units is empty, which will lead to skipping the for cycle
             assert closest != null;
 
-            double angleToClosest = LevelUnitPositions.angleBetweenUnits(unit, closest);
+            double angleToClosest = unitManager.angleBetweenUnits(unit, closest);
             unit.setDirection(angleToClosest);
 
             if(unit.getAttack() != null) {
@@ -95,23 +100,16 @@ public class EnemyAI {
         }
     }
 
-    private static void moveLeftRight(GameUnit[] units) {
+    private void moveLeftRight(GameUnit[] units) {
         for (GameUnit unit : units) {
             int dir = timer % 180 >= 90 ? 1 : -1;
             unit.setVx(unit.getSpeed() * dir);
         }
     }
 
-    public static void moveToPlayerControlledUnit(GameUnit[] units){
-
-    }
-
-    public static void moveToEdgeOfAttack(GameUnit[] units){
-
-    }
 
 
-    public static void update() {
+    public void update() {
         timer++;
         officerUpdate();
         securityUpdate();

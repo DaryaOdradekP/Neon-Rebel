@@ -3,43 +3,53 @@ package cz.cvut.fel.pjv.impl.unit.ability;
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.States;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
 public class Attack {
-    protected final int damage, reach, width, CD;
+    protected final int damage,  width, CD;
     protected final GameUnit user;
     protected double CDTimer = 0;
+    protected final UnitManager unitManager;
 
-    protected final ItemEffectManager itemEffectManager = new ItemEffectManager();
+    protected final ItemEffectManager itemEffectManager;
 
-    public Attack(GameUnit user, int damage, int reach, int width, int cd) {
-        this.user = user;
-        this.damage = damage;
-        this.reach = reach;
-        this.width = width;
-        this.CD = cd;
+    public Attack(GameUnit user, int damage, int width, int cd, UnitManager unitManager) {
+        this(user, damage, width, cd, unitManager, new ItemEffectManager(unitManager));
     }
 
-    public Attack(GameUnit user, Attacks attackData) {
+    public Attack(GameUnit user, int damage, int width, int cd, UnitManager unitManager, ItemEffectManager itemEffectManager) {
+        this.user = user;
+        this.damage = damage;
+        this.width = width;
+        this.CD = cd;
+        this.unitManager = unitManager;
+        this.itemEffectManager = itemEffectManager;
+    }
+
+    public Attack(GameUnit user, Attacks attackData, UnitManager unitManager) {
+        this(user, attackData, unitManager, new ItemEffectManager(unitManager));
+    }
+
+    public Attack(GameUnit user, Attacks attackData, UnitManager unitManager, ItemEffectManager itemEffectManager) {
         this.user = user;
         this.damage = attackData.getDamage();
-        this.reach = attackData.getReach();
         this.width = attackData.getWidth();
         this.CD = attackData.getCd();
+        this.unitManager = unitManager;
+        this.itemEffectManager = itemEffectManager;
     }
 
     public int getDamage() {
         return damage;
     }
 
-    public int getReach() {
-        return reach;
-    }
 
     public int getWidth() {
         return width;
+    }
+
+    public int getCD() {
+        return CD;
     }
 
     public double getCDTimer() {
@@ -53,7 +63,7 @@ public class Attack {
 
         CDTimer = CD;
         user.state.setState(States.SHOOTING);
-        GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
+        GameUnit[] unitsHurt = unitManager.unitsOnAttackLine(user);
         int finalDamage = getFinalDamage();
 
         boolean hitEnemy = false;

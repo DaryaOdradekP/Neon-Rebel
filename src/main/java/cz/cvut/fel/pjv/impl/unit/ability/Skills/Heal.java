@@ -2,7 +2,7 @@ package cz.cvut.fel.pjv.impl.unit.ability.Skills;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
 public class Heal implements Skill {
     private final int healPower;
@@ -10,11 +10,13 @@ public class Heal implements Skill {
     public int CDTimer = 0;
     private final GameUnit unit;
     private final int cPointsNeed = 2;
+    private final UnitManager unitManager;
 
-    public Heal(GameUnit user, int healPower, int cd) {
-        unit = user;
+    public Heal(GameUnit user, int healPower, int cd, UnitManager unitManager) {
+        this.unit = user;
         this.healPower = healPower;
-        CD = cd;
+        this.CD = cd;
+        this.unitManager = unitManager;
     }
 
     @Override
@@ -22,11 +24,19 @@ public class Heal implements Skill {
         if (CDTimer > 0 || unit.getConcentrationPoints() >= cPointsNeed) return;
         CDTimer = CD;
 
-        LevelUnitPositions.closestToCursor().incrementHealthBy(-healPower);
+        unitManager.closestToCursor().incrementHealthBy(-healPower);
     }
 
     @Override
     public void updateCD() {
         if (CDTimer > 0) this.CDTimer--;
+    }
+
+    public int getHealPower() {
+        return healPower;
+    }
+
+    public int getCD() {
+        return CD;
     }
 }

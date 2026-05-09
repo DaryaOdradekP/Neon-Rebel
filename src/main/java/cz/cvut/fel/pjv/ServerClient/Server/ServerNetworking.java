@@ -1,20 +1,23 @@
 package cz.cvut.fel.pjv.ServerClient.Server;
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
-import cz.cvut.fel.pjv.ServerClient.Viewer;
+import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 public class ServerNetworking {
-    private final GameUnit main = new GameUnit(100, 100, true ,1, Units.DETECTIVE);
-    private final GameUnit pl = new GameUnit(200, 100, true ,2, Units.DETECTIVE);
-    private final Model model = new ServerModel(new GameUnit[]{main, pl});
+    private final UnitManager unitManager = new UnitManager();
+    private final ItemEffectManager itemEffectManager = new ItemEffectManager(unitManager);
+    private final GameUnit main = new GameUnit(100, 100, true ,1, Units.DETECTIVE, itemEffectManager);
+    private final GameUnit pl = new GameUnit(200, 100, true ,2, Units.DETECTIVE, itemEffectManager);
+    private final EnemyAI ai = new EnemyAI(unitManager);
+    private final Model model = new ServerModel(new GameUnit[]{main, pl}, unitManager, ai);
     private final int port;
     long lastSlowUpdate = 0;
     final long slowUpdateInterval = 500_000_000L;
@@ -34,7 +37,7 @@ public class ServerNetworking {
         executor.scheduleAtFixedRate(() -> {
             long now = System.nanoTime();
             model.update();
-            for (GameUnit unit : LevelUnitPositions.get()) {
+            for (GameUnit unit : unitManager.get()) {
                 model.updateState(unit, now);
             }
 
@@ -46,7 +49,7 @@ public class ServerNetworking {
             }
         }, 0, 16, TimeUnit.MILLISECONDS);
 
-        ServerClientCom com = new ServerClientCom(port, model);
+        ServerClientCom com = new ServerClientCom(port, model, unitManager);
         com.start();
     }
 }

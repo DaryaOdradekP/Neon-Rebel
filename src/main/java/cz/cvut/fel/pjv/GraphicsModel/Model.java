@@ -7,12 +7,13 @@ import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
+import cz.cvut.fel.pjv.impl.LevelObject.Room;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.ImgSrcData;
 import cz.cvut.fel.pjv.impl.unit.units.States;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import cz.cvut.fel.pjv.save.GameData;
 import cz.cvut.fel.pjv.save.ItemData;
@@ -41,11 +42,14 @@ public abstract class Model implements GameModel {
     protected GameUnit[] inDeathState;
     protected final LinkedList<GameItem> deathVisuals = new LinkedList<>();
     protected final Map<GameUnit, Long> deathAnimVis = new HashMap<>();
+    protected final UnitManager unitManager;
+
 
     private static final Logger logger = LoggerFactory.getLogger(Model.class);
 
-    public Model(GameUnit[] players) {
+    public Model(GameUnit[] players, UnitManager unitManager) {
         this.players = players;
+        this.unitManager = unitManager;
     }
 
     public abstract void update();
@@ -67,6 +71,15 @@ public abstract class Model implements GameModel {
         } else if (++currentLevelId < levels.length) {
             currentLevel = levels[currentLevelId];
             currentLevel.initRoom('Z'); // init start room of the next level
+        }
+        Room currentRoom = currentLevel.getCurrentRoom();
+        if (!currentRoom.isCleared()) {
+            for (GameUnit unit : currentRoom.getEnemies()) {
+                unitManager.addUnit(unit);
+            }
+        }
+        for (GameUnit player : players) {
+            unitManager.addUnit(player);
         }
     }
 
@@ -112,6 +125,12 @@ public abstract class Model implements GameModel {
         currentLevel = levels[0];
         currentLevelId = 0;
         currentLevel.initRoom('Z');
+        for (GameUnit unit : currentLevel.getCurrentRoom().getEnemies()) {
+            unitManager.addUnit(unit);
+        }
+        for (GameUnit player : players) {
+            unitManager.addUnit(player);
+        }
     }
 
     private GameData createGameData() {
@@ -260,7 +279,7 @@ public abstract class Model implements GameModel {
         LinkedList<UnitDrawable> drawables = new LinkedList<>();
         boolean change = false, moving = false;
         int state = 0;
-        for (GameUnit unit : LevelUnitPositions.get()) {
+        for (GameUnit unit : unitManager.get()) {
             drawables.add(new UnitDrawable(unit.imgId, unit.getPosX(), unit.getPosY(), Math.toDegrees(unit.getDirection()), getSrcData(unit, now)));
         }
         for (GameItem item : deathAnimVis.keySet()) {
@@ -284,7 +303,7 @@ public abstract class Model implements GameModel {
     }
 
     public void updateDeathState() {
-        inDeathState = LevelUnitPositions.updateUnitStatus();
+        inDeathState = unitManager.updateUnitStatus();
     }
 
     private ImgSrcData getSrcData(GameUnit unit, long now) {

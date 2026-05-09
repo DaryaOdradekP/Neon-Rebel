@@ -35,4 +35,12 @@ public class Dash implements Skill {
     public void updateCD() {
         if (CDTimer > 0) this.CDTimer--;
     }
+
+    public int getDashDistance() {
+        return dashDistance;
+    }
+
+    public int getCD() {
+        return CD;
+    }
 }

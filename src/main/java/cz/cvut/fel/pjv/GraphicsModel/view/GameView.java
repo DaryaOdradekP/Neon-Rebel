@@ -9,7 +9,7 @@ import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;
 import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import cz.cvut.fel.pjv.ServerClient.Viewer;
 import javafx.animation.AnimationTimer;
@@ -32,10 +32,12 @@ public class GameView implements Viewer {
     private final Map<ImgId, Image> images = new HashMap<>();
     private final GraphicsContext gc;
     private final AnimationTimer timer;
+    private final UnitManager unitManager;
 
-    public GameView(Model model, GameUnit main, ClientServerCom com) {
+    public GameView(Model model, GameUnit main, ClientServerCom com, UnitManager unitManager) {
         this.model = model;
         this.main = main;
+        this.unitManager = unitManager;
         Canvas canvas = new Canvas(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
 
         gc = canvas.getGraphicsContext2D();
@@ -68,7 +70,7 @@ public class GameView implements Viewer {
     }
 
     public void render(long now) {
-        main.setDirection(LevelUnitPositions.angleToCursor(main));
+        main.setDirection(unitManager.angleToCursor(main));
         gc.clearRect(0, 0, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
         for (Drawable d : model.getDrawables()) {
             gc.drawImage(images.get(d.imgId()), d.x(), d.y());

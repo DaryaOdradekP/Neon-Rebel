@@ -4,11 +4,9 @@ import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
 import cz.cvut.fel.pjv.ServerClient.Communication.ConfirmRequest;
 import cz.cvut.fel.pjv.ServerClient.Communication.GameUnitPayload;
-import cz.cvut.fel.pjv.ServerClient.GameModel;
-import cz.cvut.fel.pjv.impl.LevelObject.Level;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.States;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,14 +27,16 @@ public class ClientListenServer implements Runnable{
     private final int port;
     private boolean is_running = true;
     private final ClientServerCom com;
+    private final UnitManager unitManager;
 
-    public ClientListenServer(int port, DatagramSocket socket, InetAddress address, Model model, GameUnit main, ClientServerCom com) {
+    public ClientListenServer(int port, DatagramSocket socket, InetAddress address, Model model, GameUnit main, ClientServerCom com, UnitManager unitManager) {
         this.socket = socket;
         this.model = model;
         this.main = main;
         this.address = address;
         this.port = port;
         this.com = com;
+        this.unitManager = unitManager;
     }
 
     private void manageRequest(DatagramPacket request) {
@@ -64,7 +64,7 @@ public class ClientListenServer implements Runnable{
     }
 
     public void applyGameUnitPayloadToModel(GameUnitPayload payload) {
-        GameUnit unit = LevelUnitPositions.findById(payload.id());
+        GameUnit unit = unitManager.findById(payload.id());
         if (unit == null) {
             log.error("Unknown unit Id. Skipping");
             return;

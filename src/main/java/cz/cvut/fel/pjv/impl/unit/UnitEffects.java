@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.impl.unit;
 
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
 public class UnitEffects {
 
@@ -16,7 +17,7 @@ public class UnitEffects {
 
     private int concentrationRegenTimer = 0;
 
-    private final ItemEffectManager itemEffectManager = new ItemEffectManager();
+    private final ItemEffectManager itemEffectManager;
 
     // ====== CONSTANTS ======
     private static final int DATA_PARASITE_DURATION = 600;
@@ -30,6 +31,11 @@ public class UnitEffects {
     }
 
     public UnitEffects() {
+        this(new ItemEffectManager(new UnitManager()));
+    }
+
+    public UnitEffects(ItemEffectManager itemEffectManager) {
+        this.itemEffectManager = itemEffectManager;
     }
 
     /**
@@ -46,6 +52,7 @@ public class UnitEffects {
             int originalSpeed,
             int concentrationRegenTimer
     ) {
+        this(new ItemEffectManager(new UnitManager()));
         this.attackCounter = attackCounter;
         this.doubleHold = doubleHold;
         this.reactiveShield = reactiveShield;

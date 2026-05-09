@@ -2,11 +2,13 @@ package cz.cvut.fel.pjv.impl.items;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
 import java.util.Random;
+import java.util.Objects;
 
 public class ItemEffectManager {
+    private final UnitManager unitManager;
     // GENERAL CONSTANTS
     private static final double DEFAULT_MULTIPLIER = 1.0;
 
@@ -57,6 +59,10 @@ public class ItemEffectManager {
     private static final int DEFIBRILLATOR_INVULNERABILITY_DURATION = 300;
 
     private final Random random = new Random();
+
+    public ItemEffectManager(UnitManager unitManager) {
+        this.unitManager = Objects.requireNonNull(unitManager, "unitManager");
+    }
 
     // DAMAGE MODIFIERS
     // Base attack damage + Neon emitter bonus
@@ -143,7 +149,7 @@ public class ItemEffectManager {
 
         int damage = (int) Math.round(finalDamage * RESONANCE_DAMAGE_MULTIPLIER);
 
-        GameUnit[] enemies = LevelUnitPositions.findUnitsInRadius(
+        GameUnit[] enemies = unitManager.findUnitsInRadius(
                 target.getPosX(),
                 target.getPosY(),
                 RESONANCE_RADIUS
@@ -175,7 +181,7 @@ public class ItemEffectManager {
 
         int damage = (int) Math.round(finalDamage * multiplier);
 
-        GameUnit[] enemies = LevelUnitPositions.findUnitsInRadius(
+        GameUnit[] enemies = unitManager.findUnitsInRadius(
                 target.getPosX(),
                 target.getPosY(),
                 FRAGMENTATION_RADIUS

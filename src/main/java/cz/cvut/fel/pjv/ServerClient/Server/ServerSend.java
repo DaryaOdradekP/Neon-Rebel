@@ -2,19 +2,17 @@ package cz.cvut.fel.pjv.ServerClient.Server;
 
 import cz.cvut.fel.pjv.ServerClient.Communication.ClientData;
 import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
-import cz.cvut.fel.pjv.ServerClient.Communication.ConfirmRequest;
 import cz.cvut.fel.pjv.ServerClient.Communication.GameUnitPayload;
 import cz.cvut.fel.pjv.ServerClient.GameModel;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.States;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.util.HashMap;
 
 public class ServerSend implements Runnable{
     private final DatagramSocket socket;
@@ -23,14 +21,16 @@ public class ServerSend implements Runnable{
     private final byte[] buffer = new byte[1024];
     private boolean is_running = true;
     private final ServerClientCom com;
+    private final UnitManager unitManager;
 
     private static final Logger log = LoggerFactory.getLogger(ServerSend.class);
 
-    public ServerSend(GameModel model, DatagramSocket socket, ClientManager clientManager, ServerClientCom com) {
+    public ServerSend(GameModel model, DatagramSocket socket, ClientManager clientManager, ServerClientCom com, UnitManager unitManager) {
         this.com = com;
         this.model = model;
         this.socket = socket;
         this.clientManager = clientManager;
+        this.unitManager = unitManager;
     }
 
     private void sendUnit(GameUnit unit) {
@@ -64,7 +64,7 @@ public class ServerSend implements Runnable{
     private void setUnitData(GameUnitPayload payload) {
         GameUnit unit;
         try {
-            unit = LevelUnitPositions.findById(payload.id());
+            unit = unitManager.findById(payload.id());
             if (unit == null) {
                 return;
             }
@@ -98,7 +98,7 @@ public class ServerSend implements Runnable{
             log.info("no Clients yet");
             return;
         }
-        for (GameUnit unit : LevelUnitPositions.get()) {
+        for (GameUnit unit : unitManager.get()) {
             sendUnit(unit);
         }
     }

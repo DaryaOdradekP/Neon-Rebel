@@ -4,6 +4,7 @@ import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
 import cz.cvut.fel.pjv.ServerClient.Communication.InteractionRequest;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,14 +26,14 @@ public class ClientServerCom {
 
     private static final Logger log = LoggerFactory.getLogger(ClientServerCom.class);
 
-    public ClientServerCom(String hostname, Model gameModel, GameUnit main, int port) {
+    public ClientServerCom(String hostname, Model gameModel, GameUnit main, int port, UnitManager unitManager) {
         this.port = port;
         this.main = main;
         try {
             this.socket = new DatagramSocket();
             address = InetAddress.getByName(hostname);
             sender = new ClientSendServer(port, socket, address, gameModel, main, this);
-            receiver = new ClientListenServer(port, socket, address, gameModel, main, this);
+            receiver = new ClientListenServer(port, socket, address, gameModel, main, this, unitManager);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

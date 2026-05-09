@@ -2,10 +2,9 @@ package cz.cvut.fel.pjv.impl.LevelObject;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
-import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.Interactables.IntractableGameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
 public class Room {
     private final ImgId bgr;
@@ -48,10 +47,6 @@ public class Room {
 
     public void setCleared(boolean cleared) {
         this.cleared = cleared;
-    }
-
-    public void removeUnitById(int id) {
-        LevelUnitPositions.removeUnit(id);
     }
 
     public IntractableGameItem[] getInteractables() {

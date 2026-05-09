@@ -2,20 +2,24 @@ package cz.cvut.fel.pjv.ServerClient.Server;
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.*;
-import cz.cvut.fel.pjv.ServerClient.GameModel;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.units.States;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.ability.ChainLighting;
+import cz.cvut.fel.pjv.impl.unit.ability.FireBall;
+import cz.cvut.fel.pjv.impl.unit.ability.Skill;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.DoubleHold;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.Heal;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.ReactiveShield;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.xml.crypto.Data;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.SocketException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
@@ -26,14 +30,16 @@ public class ServerListen implements Runnable{
     private final byte[] buffer = new byte[1024];
     private boolean is_running = true;
     private final ServerClientCom com;
+    private final UnitManager unitManager;
 
     private static final Logger log = LoggerFactory.getLogger(ServerListen.class);
 
-    public ServerListen(Model model,  DatagramSocket socket, ClientManager clientManager, ServerClientCom com) {
+    public ServerListen(Model model, DatagramSocket socket, ClientManager clientManager, ServerClientCom com, UnitManager unitManager) {
         this.com = com;
         this.socket = socket;
         this.model = model;
         this.clientManager = clientManager;
+        this.unitManager = unitManager;
     }
 
 
@@ -67,6 +73,7 @@ public class ServerListen implements Runnable{
             case GameActionPayload.PACKET_TYPE -> applyActionToModel(GameActionPayload.fromBytes(data, length));
             case InteractionRequest.PACKET_TYPE -> applyInteractionRequest(InteractionRequest.fromBytes(data, length));
             case ConfirmRequest.PACKET_TYPE -> applyConfirmRequest(new ClientData(request.getAddress(), request.getPort()));
+            case ClientUnitLoadoutPayload.PACKET_TYPE -> applyClientUnitLoadout(ClientUnitLoadoutPayload.fromBytes(data, length));
             default -> log.error("unknown package type {}", typeCode);
         }
 
@@ -92,7 +99,7 @@ public class ServerListen implements Runnable{
     }
 
     public void applyActionToModel(GameActionPayload payload) {
-        GameUnit unit = LevelUnitPositions.findById(payload.Id());
+        GameUnit unit = unitManager.findById(payload.Id());
         if (unit == null) {
             log.error("Got a Action payload with a nonexistent unit Id. Skipping packet");
             return;
@@ -107,7 +114,7 @@ public class ServerListen implements Runnable{
     }
 
     public void applyInteractionRequest(InteractionRequest payload) {
-        GameUnit unit = LevelUnitPositions.findById(payload.Id());
+        GameUnit unit = unitManager.findById(payload.Id());
         if (unit == null) {
             log.error("Got a Action payload with a nonexistent unit Id. Skipping packet");
             return;
@@ -121,6 +128,83 @@ public class ServerListen implements Runnable{
 
     public void applyConfirmRequest(ClientData clientData) {
         com.removeConfirmRequest(clientData);
+    }
+
+    public void applyClientUnitLoadout(ClientUnitLoadoutPayload payload) {
+        GameUnit unit = unitManager.findById(payload.id());
+        if (unit == null) {
+            log.error("Got a loadout payload with a nonexistent unit Id. Skipping packet");
+            return;
+        }
+
+        unit.setMaxHealth(payload.maxHealth());
+        unit.setHealth(payload.health());
+        unit.setMaxConcentrationPoints(payload.maxConcentrationPoints());
+        unit.setConcentrationPoints(payload.concentrationPoints());
+        unit.setSpeed(payload.speed());
+        unit.setReach(payload.reach());
+        unit.setCoins(payload.coins());
+
+        unit.setAttack(buildAttack(payload, unit));
+        unit.setSkill(buildSkill(payload, unit));
+    }
+
+    private Attack buildAttack(ClientUnitLoadoutPayload payload, GameUnit unit) {
+        return switch (payload.attackType()) {
+            case ClientUnitLoadoutPayload.ATTACK_FIRE_BALL -> new FireBall(
+                    unit,
+                    payload.attackDamage(),
+                    payload.attackWidth(),
+                    payload.attackCd(),
+                    payload.attackOption1(),
+                    payload.attackOption2(),
+                    unitManager
+            );
+            case ClientUnitLoadoutPayload.ATTACK_CHAIN_LIGHTNING -> new ChainLighting(
+                    unit,
+                    payload.attackDamage(),
+                    payload.attackWidth(),
+                    payload.attackOption1(),
+                    payload.attackCd(),
+                    unitManager
+            );
+            case ClientUnitLoadoutPayload.ATTACK_BASIC -> new Attack(
+                    unit,
+                    payload.attackDamage(),
+                    payload.attackWidth(),
+                    payload.attackCd(),
+                    unitManager
+            );
+            default -> null;
+        };
+    }
+
+    private Skill buildSkill(ClientUnitLoadoutPayload payload, GameUnit unit) {
+        return switch (payload.skillType()) {
+            case ClientUnitLoadoutPayload.SKILL_DASH -> new Dash(
+                    unit,
+                    payload.skillOption1(),
+                    payload.skillCd()
+            );
+            case ClientUnitLoadoutPayload.SKILL_DOUBLE_HOLD -> new DoubleHold(
+                    unit,
+                    payload.skillCd(),
+                    payload.skillOption1()
+            );
+            case ClientUnitLoadoutPayload.SKILL_HEAL -> new Heal(
+                    unit,
+                    payload.skillOption1(),
+                    payload.skillCd(),
+                    unitManager
+            );
+            case ClientUnitLoadoutPayload.SKILL_REACTIVE_SHIELD -> new ReactiveShield(
+                    payload.skillCd(),
+                    payload.skillOption1(),
+                    unit,
+                    unitManager
+            );
+            default -> null;
+        };
     }
 
     public void setIs_running(boolean is_running) {
