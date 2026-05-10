@@ -271,48 +271,70 @@ public class GameView {
         gc.fillText(text, x + 25, y + 22);
     }
 
+    private void drawBar(String label,
+                         int value,
+                         int maxValue,
+                         int x,
+                         int y,
+                         int width,
+                         int height,
+                         Color backgroundColor,
+                         Color fillColor) {
+
+        double percent = maxValue <= 0 ? 0 : (double) value / maxValue;
+        percent = Math.max(0, Math.min(1, percent));
+
+        double currentWidth = width * percent;
+
+        gc.setFill(Color.WHITE);
+        gc.fillText(label, x, y - 5);
+
+        gc.setFill(backgroundColor);
+        gc.fillRect(x, y, width, height);
+
+        gc.setFill(fillColor);
+        gc.fillRect(x, y, currentWidth, height);
+
+        gc.setStroke(Color.WHITE);
+        gc.strokeRect(x, y, width, height);
+
+        gc.setFill(Color.WHITE);
+        gc.fillText(value + "/" + maxValue, x + width + 10, y + height - 4);
+    }
+
     private void drawHud() {
-        int health = model.getMain().getHealth();
-        int maxHealth = model.getMain().getMaxHealth();
+        cz.cvut.fel.pjv.impl.unit.GameUnit main = model.getMain();
 
-        double healthPercent = (double) health / maxHealth;
-        double currentHpWidth = HP_BAR_WIDTH * healthPercent;
+        drawBar(
+                "HP",
+                main.getHealth(),
+                main.getMaxHealth(),
+                HUD_X,
+                HP_BAR_Y,
+                HP_BAR_WIDTH,
+                HP_BAR_HEIGHT,
+                Color.DARKRED,
+                Color.RED
+        );
 
-        // фон полоски
-        gc.setFill(Color.DARKRED);
-        gc.fillRect(HUD_X, HP_BAR_Y, HP_BAR_WIDTH, HP_BAR_HEIGHT);
+        drawBar(
+                "BK",
+                main.getConcentrationPoints(),
+                main.getMaxConcentrationPoints(),
+                HUD_X,
+                BK_BAR_Y,
+                BK_BAR_WIDTH,
+                BK_BAR_HEIGHT,
+                Color.DARKBLUE,
+                Color.BLUE
+        );
 
-        // текущее здоровье
-        gc.setFill(Color.RED);
-        gc.fillRect(HUD_X, HP_BAR_Y, currentHpWidth, HP_BAR_HEIGHT);
-
-        // рамка
-        gc.setStroke(Color.WHITE);
-        gc.strokeRect(HUD_X, HP_BAR_Y, HP_BAR_WIDTH, HP_BAR_HEIGHT);
-
-        // текст рядом
-        gc.setFill(Color.WHITE);
-        gc.fillText(health + "/" + maxHealth, HUD_X + HP_BAR_WIDTH + 10, HP_BAR_Y + 14);
-
-        int concentration = model.getMain().getConcentrationPoints();
-        int maxConcentration = model.getMain().getMaxConcentrationPoints();
-
-        double concentrationPercent = (double) concentration / maxConcentration;
-        double currentBkWidth = BK_BAR_WIDTH * concentrationPercent;
-
-        gc.setFill(Color.DARKBLUE);
-        gc.fillRect(HUD_X, BK_BAR_Y, BK_BAR_WIDTH, BK_BAR_HEIGHT);
-
-        gc.setFill(Color.BLUE);
-        gc.fillRect(HUD_X, BK_BAR_Y, currentBkWidth, BK_BAR_HEIGHT);
-
-        gc.setStroke(Color.WHITE);
-        gc.strokeRect(HUD_X, BK_BAR_Y, BK_BAR_WIDTH, BK_BAR_HEIGHT);
-
-        gc.setFill(Color.WHITE);
-        gc.fillText(concentration + "/" + maxConcentration, HUD_X + BK_BAR_WIDTH + 10, BK_BAR_Y + 12);
-
-        gc.fillText("Gold: " + model.getMain().getCoins(), HUD_X, START_Y + 3 * LINE_HEIGHT);
+        gc.setFill(Color.GOLD);
+        gc.fillText(
+                "Gold: " + main.getCoins(),
+                HUD_X,
+                START_Y + 3 * LINE_HEIGHT
+        );
     }
 
     public void drawRotatedImage(UnitDrawable image, double offsetX, double offsetY) {
