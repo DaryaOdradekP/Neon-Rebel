@@ -82,4 +82,10 @@ public class UiButtonFactory {
         return button;
     }
 
+    public static Button createWideBlueButton(String text) {
+        Button button = createBlueButton(text);
+        button.setPrefWidth(320);
+        return button;
+    }
+
 }

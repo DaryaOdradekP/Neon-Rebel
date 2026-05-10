@@ -6,9 +6,14 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.util.function.Supplier;
+
 public class SettingsOverlayView extends VBox {
 
-    public SettingsOverlayView(Stage stage, Runnable onBack) {
+    public SettingsOverlayView(Stage stage,
+                               Runnable onToggleHints,
+                               Supplier<Boolean> hintsEnabledSupplier,
+                               Runnable onBack) {
         setSpacing(25);
         setAlignment(Pos.CENTER);
         setStyle("-fx-background-color: rgba(0, 0, 0, 0.85);");
@@ -20,12 +25,25 @@ public class SettingsOverlayView extends VBox {
                         "-fx-font-weight: bold;"
         );
 
-        Button fullscreenButton = UiButtonFactory.createBlueButton("Toggle Fullscreen");
-        Button backButton = UiButtonFactory.createBlueButton("Back");
+        Button fullscreenButton = UiButtonFactory.createWideBlueButton("Toggle Fullscreen");
+        Button hintsButton = UiButtonFactory.createWideBlueButton(
+                getHintsButtonText(hintsEnabledSupplier.get())
+        );
+        Button backButton = UiButtonFactory.createWideBlueButton("Back");
 
         fullscreenButton.setOnAction(event -> stage.setFullScreen(!stage.isFullScreen()));
+
+        hintsButton.setOnAction(event -> {
+            onToggleHints.run();
+            hintsButton.setText(getHintsButtonText(hintsEnabledSupplier.get()));
+        });
+
         backButton.setOnAction(event -> onBack.run());
 
-        getChildren().addAll(title, fullscreenButton, backButton);
+        getChildren().addAll(title, fullscreenButton, hintsButton, backButton);
+    }
+
+    private String getHintsButtonText(boolean enabled) {
+        return enabled ? "Interaction Hints: ON" : "Interaction Hints: OFF";
     }
 }

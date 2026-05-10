@@ -13,13 +13,15 @@ import javafx.stage.Stage;
 public class NRApp extends Application {
     private GameView gameView;
     private MenuView menuView;
+    private final GameSettings gameSettings = new GameSettings();
 
     @Override
     public void start(Stage stage) {
         menuView = new MenuView(
                 stage,
                 () -> startSinglePlayer(stage),
-                () -> startMultiPlayer(stage)
+                () -> startMultiPlayer(stage),
+                gameSettings
         );
 
         stage.setTitle("Neon Rebel");
@@ -49,7 +51,7 @@ public class NRApp extends Application {
 
         main.addCoins(10);
 
-        gameView = new GameView(model, () -> startGame(stage, multiplayer), stage);
+        gameView = new GameView(model, () -> startGame(stage, multiplayer), stage, gameSettings);
         gameView.setMenuView(menuView);
         gameView.show(stage);
     }

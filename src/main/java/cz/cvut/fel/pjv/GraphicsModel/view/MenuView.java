@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.GraphicsModel.view;
 
+import cz.cvut.fel.pjv.GraphicsModel.GameSettings;
 import javafx.animation.ScaleTransition;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -17,7 +18,8 @@ public class MenuView {
 
     public MenuView(Stage stage,
                     Runnable onSinglePlayer,
-                    Runnable onMultiPlayer) {
+                    Runnable onMultiPlayer,
+                    GameSettings gameSettings) {
         this.stage = stage;
 
         Label title = new Label("NEON REBEL");
@@ -49,7 +51,12 @@ public class MenuView {
         Button exitButton = UiButtonFactory.createBlueButton("Exit");
 
         controlsView = new ControlsView(stage, this::show);
-        settingsView = new SettingsView(stage, this::show);
+        settingsView = new SettingsView(
+                stage,
+                gameSettings::toggleInteractionHints,
+                gameSettings::areInteractionHintsEnabled,
+                this::show
+        );
 
         singlePlayerButton.setOnAction(event -> onSinglePlayer.run());
 

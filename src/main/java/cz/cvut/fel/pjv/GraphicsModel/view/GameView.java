@@ -1,9 +1,6 @@
 package cz.cvut.fel.pjv.GraphicsModel.view;
 
-import cz.cvut.fel.pjv.GraphicsModel.Drawable;
-import cz.cvut.fel.pjv.GraphicsModel.ImgId;
-import cz.cvut.fel.pjv.GraphicsModel.Model;
-import cz.cvut.fel.pjv.GraphicsModel.UnitDrawable;
+import cz.cvut.fel.pjv.GraphicsModel.*;
 import cz.cvut.fel.pjv.GraphicsModel.controller.Cursor;
 import cz.cvut.fel.pjv.GraphicsModel.controller.KbdController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
@@ -12,6 +9,7 @@ import cz.cvut.fel.pjv.impl.Interactables.EnergyDrinkMachine;
 import cz.cvut.fel.pjv.impl.Interactables.Trader;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
+import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
@@ -51,6 +49,7 @@ public class GameView {
     private SettingsOverlayView settingsOverlayView;
     private boolean settingsOpen = false;
     private final Stage stage;
+    private final GameSettings gameSettings;
 
     private static final int HUD_X = 20;
 
@@ -71,10 +70,11 @@ public class GameView {
     private String statusMessage = null;
     private long statusMessageUntil = 0;
 
-    public GameView(Model model, Runnable onRestart, Stage stage) {
+    public GameView(Model model, Runnable onRestart, Stage stage, GameSettings gameSettings) {
         this.model = model;
         this.onRestart = onRestart;
         this.stage = stage;
+        this.gameSettings = gameSettings;
 
         Canvas canvas = createCanvas();
         gc = canvas.getGraphicsContext2D();
@@ -118,7 +118,13 @@ public class GameView {
     }
 
     private void createSettingsOverlayView() {
-        settingsOverlayView = new SettingsOverlayView(stage, this::backToPauseFromSettings);
+        settingsOverlayView = new SettingsOverlayView(
+                stage,
+                gameSettings::toggleInteractionHints,
+                gameSettings::areInteractionHintsEnabled,
+                this::backToPauseFromSettings
+        );
+
         setupOverlay(settingsOverlayView);
     }
 
@@ -229,10 +235,12 @@ public class GameView {
 
         drawHud();
 
-        String interactionHint = model.getInteractionHint(model.getMain());
+        if (gameSettings.areInteractionHintsEnabled()) {
+            String interactionHint = model.getInteractionHint(model.getMain());
 
-        if (interactionHint != null) {
-            drawInteractionHint(interactionHint);
+            if (interactionHint != null) {
+                drawInteractionHint(interactionHint);
+            }
         }
 
         if (statusMessage != null) {
@@ -303,7 +311,7 @@ public class GameView {
     }
 
     private void drawHud() {
-        cz.cvut.fel.pjv.impl.unit.GameUnit main = model.getMain();
+        GameUnit main = model.getMain();
 
         drawBar(
                 "HP",
@@ -422,7 +430,7 @@ public class GameView {
     }
 
     public void toggleInventory() {
-        if (!inventoryOpen && (paused || traderOpen || controlsOpen)) {
+        if (!inventoryOpen && (paused || traderOpen || controlsOpen || settingsOpen)) {
             return;
         }
 
@@ -568,4 +576,5 @@ public class GameView {
     public boolean isSettingsOpen() {
         return settingsOpen;
     }
+
 }
