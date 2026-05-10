@@ -67,10 +67,10 @@ public abstract class Model {
     public void initRoom(char name) {
         clearDeathVisuals();
         if (currentLevel.hasRoomName(name)) {
-            currentLevel.initRoom(name);
+            currentLevel.initRoom(name, currentLevel.getCurrentRoom().getName());
         } else if (++currentLevelId < levels.length) {
             currentLevel = levels[currentLevelId];
-            currentLevel.initRoom('Z'); // init start room of the next level
+            currentLevel.initRoom('Z', (char) 0); // init start room of the next level
         }
         Room currentRoom = currentLevel.getCurrentRoom();
         if (!currentRoom.isCleared()) {
@@ -119,7 +119,7 @@ public abstract class Model {
         }
         currentLevel = levels[0];
         currentLevelId = 0;
-        currentLevel.initRoom('Z');
+        currentLevel.initRoom('Z', (char) 0);
         for (GameUnit unit : currentLevel.getCurrentRoom().getEnemies()) {
             unitManager.addUnit(unit);
         }

@@ -5,7 +5,11 @@ Officer 100 100
 
 A
 400 400
-Officer 200 200
+Secret 200 10
+
+S
+500 500
+Trader 100 100
 
 F
 400 400

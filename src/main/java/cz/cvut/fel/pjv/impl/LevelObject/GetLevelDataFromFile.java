@@ -30,6 +30,7 @@ public class GetLevelDataFromFile {
     private final GameUnit[] players;
     private final List<Level> levels =  new LinkedList<>();
     private Room secret = null;
+    private char secretNeeded = 0;
     private Scanner scanner;
     private PrintWriter printWriter;
     private static final String[] codeNames = {"Secret", "Trader", "Drink", "Officer", "Security", "Chief", "Boss"};
@@ -93,8 +94,9 @@ public class GetLevelDataFromFile {
         LOG.info("Level initiated with room count: {} . The first room {} null", rooms.size(), rooms.getFirst() == null ? "is" : "is not");
 
         Level level = new Level(rooms.toArray(new Room[0]), this.players);
-        if (secret != null) level.setSecret(secret); // not added at the end, so the END room remains there
+        if (secretNeeded != 0) level.setSecret(createRoom('S',  (char) 0, secretNeeded)); // not added at the end, so the END room remains there
         level.setCurrentRoom('Z');
+        secretNeeded = 0;
         return level;
     }
 
@@ -111,18 +113,28 @@ public class GetLevelDataFromFile {
         scanner = reinit();
         String liner;
         while (scanner.hasNextLine()) {
-            liner = scanner.nextLine();
+            // .trim() removes leading/trailing spaces
+            liner = scanner.nextLine().trim();
+
             if (liner.isEmpty()) continue;
 
-            if (liner.charAt(0) == name) {
+            // Fix: Ensure the line is EXACTLY the room name and only 1 char long
+            if (liner.length() == 1 && liner.charAt(0) == name) {
                 break;
             }
-        } // check if not at the EOF
-        LOG.info("Room with name '{}' found", name);
+        }
+        if (!scanner.hasNext()) {
+            LOG.error("No {} room defined {}", name, scanner.hasNextDouble());
+            return null;
+        }
+
+        LOG.info("Room with name '{}' found {}", name, scanner.hasNextDouble());
 
 
         scanner.useDelimiter("\\s+");
-        width = scanner.nextDouble(); height = scanner.nextDouble(); // read room height and width
+        width = scanner.nextDouble();
+        System.out.println("width set");
+        height = scanner.nextDouble(); // read room height and width
         Constants.setRoomWidth(width); Constants.setRoomHeight(height);
         LOG.info("Rooms width and height set to: {} {}", width, height);
 
@@ -152,7 +164,7 @@ public class GetLevelDataFromFile {
             if (type.equals(codeNames[0]) && secret == null) {
                 LOG.info("Found object: {}", codeNames[0]);
                 doors.add(createDoor('S', posX, posY));
-                secret = createRoom('S', name, (char) 0);
+                secretNeeded = name;
             }
             else if (type.equals(codeNames[1])) {
                 LOG.info("Found object: {}", codeNames[1]);

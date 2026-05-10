@@ -64,4 +64,11 @@ public class Room {
     public Door[] getDoors() {
         return doors;
     }
+
+    public Door getDoor(char name) {
+        for (Door door : doors) {
+            if (door.getName() == name) return door;
+        }
+        return null;
+    }
 }
