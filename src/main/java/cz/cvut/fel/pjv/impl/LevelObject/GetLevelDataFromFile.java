@@ -177,13 +177,23 @@ public class GetLevelDataFromFile {
 
         }
         // add doors
-        if(prev != 0) {
-            doors.add(createDoor(prev, Constants.getRoomXmin(), Constants.getRoomYmin() + Constants.getRoomHeight()/2));
+        if (prev != 0) {
+            doors.add(createDoor(
+                    prev,
+                    0,
+                    Constants.getRoomHeight() / 2 - 32
+            ));
             LOG.info("In room '" + name + "' door to previous room '" + prev + "' was created");
         }
-        doors.add(createDoor(next, Constants.getRoomXmax() - 80, Constants.getRoomYmin() + Constants.getRoomHeight()/2));
-        LOG.info("In room '" + name + "' door to next room '" + next + "' was created");
 
+        if (next != 0) {
+            doors.add(createDoor(
+                    next,
+                    Constants.getRoomWidth() - 80,
+                    Constants.getRoomHeight() / 2 - 32
+            ));
+            LOG.info("In room '" + name + "' door to next room '" + next + "' was created");
+        }
 
         return new Room(ImgId.BGR, name, enemies.toArray(new GameUnit[0]), interactables.toArray(new IntractableGameItem[]{}), doors.toArray(new Door[0]), width, height);
     }

@@ -263,27 +263,26 @@ public class GameUnit extends GameItem {
     }
 
     public void update() {
-        double actVx = Math.abs(vx * vy) > this.getSpeed() ? vx/sqrt2 : vx;
-        double actVy = Math.abs(vx * vy) > this.getSpeed() ? vy/sqrt2 : vy;
+        double actVx = Math.abs(vx * vy) > this.getSpeed() ? vx / sqrt2 : vx;
+        double actVy = Math.abs(vx * vy) > this.getSpeed() ? vy / sqrt2 : vy;
 
+        posX += actVx;
+        posY += actVy;
 
-        if (posX < Constants.getRoomXmin()) {
-            posX += actVx > 0 ? actVx : 0;
-        } else if (posX + state.animDat.getData(0).width() > Constants.getRoomXmax()) {
-            posX += actVx < 0 ? actVx : 0;
+        double unitWidth = state.animDat.getData(0).width();
+        double unitHeight = state.animDat.getData(0).height();
+
+        posX = Math.max(0, Math.min(posX, Constants.getRoomWidth() - unitWidth));
+        posY = Math.max(0, Math.min(posY, Constants.getRoomHeight() - unitHeight));
+
+        if (this.attack != null) {
+            attack.updateCD();
         }
-        else {
-            posX += actVx;
+
+        if (this.skill != null) {
+            skill.updateCD();
         }
-        if (posY < Constants.getRoomYmin()) {
-            posY += actVy > 0 ? actVy : 0;
-        } else if (posY + state.animDat.getData(0).height() > Constants.getRoomYmax()) {
-            posY += actVy < 0 ? actVy : 0;
-        } else {
-            posY += actVy;
-        }
-        if(this.attack != null) attack.updateCD();
-        if(this.skill != null) skill.updateCD();
+
         effects.update(this);
     }
 

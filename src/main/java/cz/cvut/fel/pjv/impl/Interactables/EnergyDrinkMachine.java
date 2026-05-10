@@ -21,19 +21,20 @@ public class EnergyDrinkMachine extends IntractableGameItem {
             return false;
         }
 
-        double unitX = gameUnit.getPosX();
-        double unitY = gameUnit.getPosY();
+        double unitCenterX = gameUnit.getPosX() + gameUnit.getWidth() / 2.0;
+        double unitCenterY = gameUnit.getPosY() + gameUnit.getHeight() / 2.0;
 
-        double centerX = this.posX + getWidth() / 2.0;
-        double centerY = this.posY + getHeight() / 2.0;
+        double traderCenterX = posX + getWidth() / 2.0;
+        double traderCenterY = posY + getHeight() / 2.0;
 
-        double dx = unitX - centerX;
-        double dy = unitY - centerY;
-
+        double dx = unitCenterX - traderCenterX;
+        double dy = unitCenterY - traderCenterY;
 
         double distance = Math.sqrt(dx * dx + dy * dy);
+
         return distance <= INTERACTION_DISTANCE;
     }
+
 
     @Override
     public InteractionResult onInteraction(GameUnit gameUnit) {

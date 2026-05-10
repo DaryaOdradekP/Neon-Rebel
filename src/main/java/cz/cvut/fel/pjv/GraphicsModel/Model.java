@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
+import cz.cvut.fel.pjv.impl.Interactables.EnergyDrinkMachine;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.Interactables.Trader;
 import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
@@ -364,6 +365,44 @@ public class Model {
             if (interactable instanceof Trader trader && trader.canInteractWith(player)) {
                 return trader;
             }
+        }
+
+        return null;
+    }
+
+    public String getInteractionHint(GameUnit player) {
+        if (player == null) {
+            return null;
+        }
+
+        Room current = currentLevel.getCurrentRoom();
+
+        for (Interactable interactable : current.getInteractables()) {
+            if (!interactable.canInteractWith(player)) {
+                continue;
+            }
+
+            if (interactable instanceof Trader) {
+                return "Press E to trade";
+            }
+
+            if (interactable instanceof EnergyDrinkMachine) {
+                return "Press E to use machine";
+            }
+
+            return "Press E to interact";
+        }
+
+        for (Door door : current.getDoors()) {
+            if (!door.canInteractWith(player)) {
+                continue;
+            }
+
+            if (!current.isCleared()) {
+                return "Clear the room first";
+            }
+
+            return "Press E to enter";
         }
 
         return null;

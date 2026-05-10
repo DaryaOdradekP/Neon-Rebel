@@ -200,6 +200,12 @@ public class GameView {
 
         drawHud();
 
+        String interactionHint = model.getInteractionHint(model.getMain());
+
+        if (interactionHint != null) {
+            drawInteractionHint(interactionHint);
+        }
+
         if (model.getMain().getHealth() <= 0) {
             gameOverView.setVisible(true);
         }
@@ -210,6 +216,22 @@ public class GameView {
             toggleTrader();
         }
 
+    }
+
+    private void drawInteractionHint(String text) {
+        double width = 280;
+        double height = 35;
+        double x = Constants.WINDOW_WIDTH / 2.0 - width / 2.0;
+        double y = Constants.WINDOW_HEIGHT - 80;
+
+        gc.setFill(Color.rgb(0, 0, 0, 0.7));
+        gc.fillRect(x, y, width, height);
+
+        gc.setStroke(Color.WHITE);
+        gc.strokeRect(x, y, width, height);
+
+        gc.setFill(Color.WHITE);
+        gc.fillText(text, x + 25, y + 22);
     }
 
     private void drawHud() {
@@ -347,7 +369,7 @@ public class GameView {
 
         switch (result) {
             case SUCCESS -> {
-                traderView.update(currentTrader.getItemsForSale()); 
+                traderView.update(currentTrader.getItemsForSale());
                 traderView.showMessage("Item bought");
             }
             case NOT_ENOUGH_COINS -> traderView.showMessage("Not enough gold");
