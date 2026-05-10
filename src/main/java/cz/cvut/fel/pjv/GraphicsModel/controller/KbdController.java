@@ -26,6 +26,17 @@ public class KbdController implements EventHandler<KeyEvent> {
     public void handle(KeyEvent keyEvent) {
         KeyCode code = keyEvent.getCode();
 
+        if (keyEvent.getEventType() == KeyEvent.KEY_RELEASED) {
+            activeKeys.remove(code);
+            onKeyRelease(code);
+
+            if (opposite(code) != null && activeKeys.contains(opposite(code))) {
+                onKeyPress(opposite(code));
+            }
+
+            return;
+        }
+
         if ((gameView.isPaused()
                 || gameView.isInventoryOpen()
                 || gameView.isTraderOpen()
@@ -40,10 +51,6 @@ public class KbdController implements EventHandler<KeyEvent> {
                 activeKeys.add(code);
                 onKeyPress(code);
             }
-        } else if (keyEvent.getEventType() == KeyEvent.KEY_RELEASED) {
-            activeKeys.remove(code);
-            onKeyRelease(code);
-            if ( opposite(code) != null && activeKeys.contains(opposite(code))) onKeyPress(opposite(code));
         }
     }
 
@@ -55,6 +62,10 @@ public class KbdController implements EventHandler<KeyEvent> {
             case A -> main.setVx(-main.getSpeed());
             case E -> {
                 if (gameView.openTraderIfAvailable()) {
+                    return;
+                }
+
+                if (gameView.useEnergyDrinkMachineIfAvailable()) {
                     return;
                 }
 

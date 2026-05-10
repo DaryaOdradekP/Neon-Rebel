@@ -20,7 +20,10 @@ public class MouseController implements EventHandler<MouseEvent> {
 
     @Override
     public void handle(MouseEvent mouseEvent) {
-        if (gameView.isPaused() || gameView.isInventoryOpen()) {
+        if (gameView.isPaused()
+                || gameView.isInventoryOpen()
+                || gameView.isTraderOpen()
+                || gameView.isControlsOpen()) {
             return;
         }
         if (mouseEvent.getEventType().equals(MouseEvent.MOUSE_MOVED)) {

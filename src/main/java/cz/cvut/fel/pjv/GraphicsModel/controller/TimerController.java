@@ -21,16 +21,23 @@ public class TimerController extends AnimationTimer {
     public void handle(long now) {
         if (now - prev30thTick > 450_000_000) {
             prev30thTick = now;
-            model.updateDeathState();
-            model.updateDeathVisuals(now);
+
+            if (gameView.shouldUpdateGame()) {
+                model.updateDeathState();
+                model.updateDeathVisuals(now);
+            }
+
             maxTickTime = 0;
         }
-        if (now - prevTick > 15_000_000) {
-//            System.out.println(now - prevTick);
-            prevTick = now;
-            model.update();
-            gameView.render(now);
 
+        if (now - prevTick > 15_000_000) {
+            prevTick = now;
+
+            if (gameView.shouldUpdateGame()) {
+                model.update();
+            }
+
+            gameView.render(now);
         }
 
     }

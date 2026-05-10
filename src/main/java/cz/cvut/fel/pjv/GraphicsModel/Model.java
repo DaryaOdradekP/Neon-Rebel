@@ -370,6 +370,18 @@ public class Model {
         return null;
     }
 
+    public EnergyDrinkMachine getAvailableEnergyDrinkMachine(GameUnit player) {
+        Room current = currentLevel.getCurrentRoom();
+
+        for (Interactable interactable : current.getInteractables()) {
+            if (interactable instanceof EnergyDrinkMachine machine && machine.canInteractWith(player)) {
+                return machine;
+            }
+        }
+
+        return null;
+    }
+
     public String getInteractionHint(GameUnit player) {
         if (player == null) {
             return null;

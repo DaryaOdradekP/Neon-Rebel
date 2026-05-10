@@ -147,8 +147,8 @@ public class GetLevelDataFromFile {
             }
             LOG.info("Line was split into: {}. {} {} {}", data.length, data[0], data[1], data[2]);
             type = data[0];
-            posX = Constants.getRoomXmin() + Integer.parseInt(data[1]);
-            posY = Constants.getRoomYmin() + Integer.parseInt(data[2]);
+            posX = Integer.parseInt(data[1]);
+            posY = Integer.parseInt(data[2]);
 
             if (type.equals(codeNames[0]) && secret == null) {
                 LOG.info("Found object: " + codeNames[0]);

@@ -12,7 +12,7 @@ import javafx.util.Duration;
 public class MenuView {
     private final Stage stage;
     private final Scene scene;
-    private ControlsView controlsView;
+    private final ControlsView controlsView;
 
     public MenuView(Stage stage,
                     Runnable onSinglePlayer,
@@ -53,10 +53,6 @@ public class MenuView {
         multiPlayerButton.setOnAction(event -> onMultiPlayer.run());
 
         controlsButton.setOnAction(event -> controlsView.show());
-
-        multiPlayerButton.setOnAction(event -> {
-            System.out.println("Multiplayer selected");
-        });
 
         exitButton.setOnAction(event -> stage.close());
 

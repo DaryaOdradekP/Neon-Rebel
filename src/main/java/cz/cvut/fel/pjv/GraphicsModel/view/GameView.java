@@ -8,6 +8,7 @@ import cz.cvut.fel.pjv.GraphicsModel.controller.Cursor;
 import cz.cvut.fel.pjv.GraphicsModel.controller.KbdController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;
+import cz.cvut.fel.pjv.impl.Interactables.EnergyDrinkMachine;
 import cz.cvut.fel.pjv.impl.Interactables.Trader;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
@@ -62,6 +63,9 @@ public class GameView {
     private static final int BK_BAR_Y = 60;
     private static final int BK_BAR_WIDTH = 150;
     private static final int BK_BAR_HEIGHT = 14;
+
+    private String statusMessage = null;
+    private long statusMessageUntil = 0;
 
     public GameView(Model model, Runnable onRestart) {
         this.model = model;
@@ -217,8 +221,16 @@ public class GameView {
             drawInteractionHint(interactionHint);
         }
 
-        if (model.getMain().getHealth() <= 0) {
-            gameOverView.setVisible(true);
+        if (statusMessage != null) {
+            if (System.currentTimeMillis() < statusMessageUntil) {
+                drawInteractionHint(statusMessage);
+            } else {
+                statusMessage = null;
+            }
+        }
+
+        if (model.getMain().getHealth() <= 0 && !gameOverView.isVisible()) {
+            showGameOver();
         }
 
         if (traderOpen && currentTrader != null &&
@@ -347,8 +359,16 @@ public class GameView {
 
     public void showGameOver() {
         gameOverView.setVisible(true);
-        paused = true;
+
         pauseView.setVisible(false);
+        inventoryView.setVisible(false);
+        traderView.setVisible(false);
+        controlsOverlayView.setVisible(false);
+
+        paused = true;
+        inventoryOpen = false;
+        traderOpen = false;
+        controlsOpen = false;
     }
 
     public boolean isInventoryOpen() {
@@ -356,6 +376,10 @@ public class GameView {
     }
 
     public void toggleInventory() {
+        if (!inventoryOpen && (paused || traderOpen || controlsOpen)) {
+            return;
+        }
+
         inventoryOpen = !inventoryOpen;
 
         if (inventoryOpen) {
@@ -371,6 +395,7 @@ public class GameView {
     public void toggleTrader() {
         traderOpen = false;
         traderView.setVisible(false);
+        currentTrader = null;
         paused = false;
     }
 
@@ -446,4 +471,31 @@ public class GameView {
         onRestart.run();
     }
 
+    public void showStatusMessage(String message) {
+        statusMessage = message;
+        statusMessageUntil = System.currentTimeMillis() + 2000;
+    }
+
+    public boolean useEnergyDrinkMachineIfAvailable() {
+        EnergyDrinkMachine machine = model.getAvailableEnergyDrinkMachine(model.getMain());
+
+        if (machine == null) {
+            return false;
+        }
+
+        var result = machine.onInteraction(model.getMain());
+
+        switch (result) {
+            case SUCCESS -> showStatusMessage("Energy drink used");
+            case NOT_ENOUGH_COINS -> showStatusMessage("Not enough gold");
+            case TOO_FAR -> showStatusMessage("Too far");
+            default -> showStatusMessage("Cannot use machine");
+        }
+
+        return true;
+    }
+
+    public boolean shouldUpdateGame() {
+        return !paused && !inventoryOpen && !traderOpen && !controlsOpen;
+    }
 }

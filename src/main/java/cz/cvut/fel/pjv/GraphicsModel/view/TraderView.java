@@ -133,7 +133,6 @@ public class TraderView extends VBox {
         Button buyButton = UiButtonFactory.createSmallBlueButton("Buy");
 
         buyButton.setOnAction(e -> {
-            System.out.println("Buy button clicked: " + index);
             onBuy.accept(index);
         });
 

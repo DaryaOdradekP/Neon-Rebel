@@ -35,7 +35,6 @@ public class EnergyDrinkMachine extends IntractableGameItem {
         return distance <= INTERACTION_DISTANCE;
     }
 
-
     @Override
     public InteractionResult onInteraction(GameUnit gameUnit) {
         InteractionResult result = getInteractionAvailability(gameUnit);
