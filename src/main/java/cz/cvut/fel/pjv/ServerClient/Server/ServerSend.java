@@ -1,9 +1,9 @@
 package cz.cvut.fel.pjv.ServerClient.Server;
 
+import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.ClientData;
 import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
 import cz.cvut.fel.pjv.ServerClient.Communication.GameUnitPayload;
-import cz.cvut.fel.pjv.ServerClient.GameModel;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
@@ -16,7 +16,7 @@ import java.net.DatagramSocket;
 
 public class ServerSend implements Runnable{
     private final DatagramSocket socket;
-    private final GameModel model;
+    private final Model model;
     private final ClientManager clientManager;
     private final byte[] buffer = new byte[1024];
     private boolean is_running = true;
@@ -25,7 +25,7 @@ public class ServerSend implements Runnable{
 
     private static final Logger log = LoggerFactory.getLogger(ServerSend.class);
 
-    public ServerSend(GameModel model, DatagramSocket socket, ClientManager clientManager, ServerClientCom com, UnitManager unitManager) {
+    public ServerSend(Model model, DatagramSocket socket, ClientManager clientManager, ServerClientCom com, UnitManager unitManager) {
         this.com = com;
         this.model = model;
         this.socket = socket;

@@ -2,6 +2,7 @@ package cz.cvut.fel.pjv.ServerClient.Server;
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
+import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
@@ -21,13 +22,14 @@ public class ServerNetworking {
     private final int port;
     long lastSlowUpdate = 0;
     final long slowUpdateInterval = 500_000_000L;
+    private final ItemService itemService = new ItemService();
 
     public ServerNetworking(int port) {
         this.port = port;
     }
 
     public void host() {
-        model.loadLevels();
+        model.loadLevels(itemService);
         ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(runnable -> {
             Thread t = new Thread(runnable);
             t.setDaemon(false);
@@ -49,7 +51,7 @@ public class ServerNetworking {
             }
         }, 0, 16, TimeUnit.MILLISECONDS);
 
-        ServerClientCom com = new ServerClientCom(port, model, unitManager);
+        ServerClientCom com = new ServerClientCom(port, model, unitManager, itemService);
         com.start();
     }
 }

@@ -35,6 +35,12 @@ public class Trader extends IntractableGameItem {
         this.itemService = new ItemService();
     }
 
+    public Trader(double posY, double posX, ItemService itemService) {
+        super(posX, posY, ImgId.TRADER);
+        this.itemsForSale = generateRandomItems();
+        this.itemService = itemService;
+    }
+
     private List<Item> generateRandomItems() {
         List<Item> shuffledItems = new ArrayList<>(ALL_ITEMS);
         Collections.shuffle(shuffledItems);

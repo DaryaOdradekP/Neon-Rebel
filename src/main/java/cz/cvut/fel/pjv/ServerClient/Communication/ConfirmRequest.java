@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-public record ConfirmRequest(int requestType, char option) implements Serializable {
+public record ConfirmRequest(int requestType, char option) implements Payload {
     public static final int ROOM_INIT = 1;
     public static final int STOP_GAME = 2;
 

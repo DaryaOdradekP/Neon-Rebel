@@ -20,7 +20,7 @@ public record GameUnitPayload(
         int stateCode,
         double direction,
         int state
-) implements Serializable {
+) implements Payload {
     public static final int PACKET_TYPE = 1;
     public static final int PACKET_SIZE = Integer.BYTES
             + Integer.BYTES

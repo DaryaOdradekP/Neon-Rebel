@@ -5,6 +5,7 @@ import cz.cvut.fel.pjv.ServerClient.Client.ClientModel;
 import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
 import cz.cvut.fel.pjv.ServerClient.Server.ServerNetworking;
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
+import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
@@ -27,21 +28,25 @@ public class NRApp extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         main.setAttack(new Attack(main, Attacks.PUNCTURE, unitManager));
-
-        model.loadGame();
-        model.loadLevels();
         ClientServerCom com = new ClientServerCom("localhost", model, main, 9876, unitManager);
         System.out.println("Levels loaded");
+        ItemService itemService = new ItemService(com);
+
+        model.loadGame();
+        model.loadLevels(itemService);
+
         gameView = new GameView(model, main, com, unitManager);
+
+
+
         stage.setTitle("Client!");
         gameView.show(stage);
         stage.show();
 
-
         com.start();
 
 
-//        ServerNetworking serverNetworking = new ServerNetworking(9876);
-//        serverNetworking.host();
+        ServerNetworking serverNetworking = new ServerNetworking(9876);
+        serverNetworking.host();
     }
 }

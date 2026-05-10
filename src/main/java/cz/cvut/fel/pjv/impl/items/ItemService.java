@@ -1,8 +1,17 @@
 package cz.cvut.fel.pjv.impl.items;
 
+import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
+import cz.cvut.fel.pjv.ServerClient.Communication.ClientItemData;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
 public class ItemService {
+    private ClientServerCom clientServerCom;
+    public ItemService(ClientServerCom clientServerCom) {
+        this.clientServerCom = clientServerCom;
+    }
+
+    public ItemService() {
+    }
 
     public boolean canObtainItem(GameUnit unit, Item item) {
         if (unit == null || item == null) {
@@ -28,6 +37,9 @@ public class ItemService {
         boolean added = unit.addItemToInventory(item);
         if (!added) {
             return false;
+        }
+        if (clientServerCom != null) {
+            clientServerCom.addToQueue(ClientItemData.snapshot(item.getType(), unit));
         }
 
         unit.registerCollectedItem(item.getType());

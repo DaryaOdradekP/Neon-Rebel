@@ -1,8 +1,10 @@
 package cz.cvut.fel.pjv.ServerClient.Client;
 
+import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.*;
-import cz.cvut.fel.pjv.ServerClient.GameModel;
+import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.UnitInventoryData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,10 +14,11 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.List;
 
 public class ClientSendServer implements Runnable{
     private final DatagramSocket socket;
-    private final GameModel model;
+    private final Model model;
     private final GameUnit main;
     private final byte[] buffer = new byte[1024];
     private final InetAddress address;
@@ -25,7 +28,7 @@ public class ClientSendServer implements Runnable{
 
     private static final Logger log = LoggerFactory.getLogger(ClientSendServer.class);
 
-    public ClientSendServer(int port, DatagramSocket socket, InetAddress address, GameModel model, GameUnit main, ClientServerCom com) {
+    public ClientSendServer(int port, DatagramSocket socket, InetAddress address, Model model, GameUnit main, ClientServerCom com) {
         this.socket = socket;
         this.model = model;
         this.main = main;
@@ -61,9 +64,10 @@ public class ClientSendServer implements Runnable{
     public void run() {
         setConnet();
         sendMainLoadout(main);
+        sendInventory(main);
         while (is_running) {
             sendMainAction(main);
-
+            handleQueue();
             try {
                 Thread.sleep(15, 500_000);
             } catch (InterruptedException e) {
@@ -87,5 +91,33 @@ public class ClientSendServer implements Runnable{
 
     public void setIs_running(boolean is_running) {
         this.is_running = is_running;
+    }
+
+    public void sendInventory(GameUnit main) {
+        for (Item item : main.getInventory().getItems()) {
+            ClientItemData data = ClientItemData.snapshot(item.getType(), main);
+            sendItem(data);
+        }
+    }
+
+    public void sendItem(ClientItemData itemData) {
+        byte[] data = itemData.toBytes();
+        try {
+            socket.send(new DatagramPacket(data, data.length, address, port));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void handleQueue() {
+        List<Payload> queue = com.getQueue();
+        if (queue.isEmpty()) return;
+        byte[] data = queue.getFirst().toBytes();
+        queue.removeFirst();
+        try {
+            socket.send(new DatagramPacket(data, data.length, address, port));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

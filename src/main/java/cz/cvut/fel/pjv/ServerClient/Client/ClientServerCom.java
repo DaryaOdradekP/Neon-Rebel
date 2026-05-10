@@ -3,17 +3,21 @@ package cz.cvut.fel.pjv.ServerClient.Client;
 import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
 import cz.cvut.fel.pjv.ServerClient.Communication.InteractionRequest;
+import cz.cvut.fel.pjv.ServerClient.Communication.Payload;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.io.Serializable;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.LinkedList;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class ClientServerCom {
     private final DatagramSocket socket;
@@ -23,6 +27,7 @@ public class ClientServerCom {
     private final int port;
     private final GameUnit main;
     private boolean connected = false;
+    private final LinkedList<Payload> queue = new LinkedList<>();
 
     private static final Logger log = LoggerFactory.getLogger(ClientServerCom.class);
 
@@ -90,5 +95,15 @@ public class ClientServerCom {
 
     public boolean isConnected() {
         return connected;
+    }
+
+    public void addToQueue(Payload data) {
+        if (! queue.contains(data)) {
+            queue.add(data);
+        }
+    }
+
+    public LinkedList<Payload> getQueue() {
+        return queue;
     }
 }

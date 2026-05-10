@@ -4,6 +4,7 @@ import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.ServerClient.Client.ClientModel;
 import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
+import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
@@ -22,9 +23,12 @@ public class NRAppPL extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        model.loadGame();
-        model.loadLevels();
+
         ClientServerCom com = new ClientServerCom("localhost", model, main, 9876, unitManager);
+        ItemService itemService = new ItemService(com);
+
+        model.loadGame();
+        model.loadLevels(itemService);
         System.out.println("Levels loaded");
         gameView = new GameView(model, main, com, unitManager);
         stage.setTitle("Client!");

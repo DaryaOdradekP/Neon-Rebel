@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.impl.unit;
 
+import cz.cvut.fel.pjv.ServerClient.Communication.UnitInventoryEffectsSnapshot;
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 

@@ -2,13 +2,13 @@ package cz.cvut.fel.pjv.GraphicsModel;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import cz.cvut.fel.pjv.ServerClient.GameModel;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
 import cz.cvut.fel.pjv.impl.LevelObject.Room;
 import cz.cvut.fel.pjv.impl.items.Item;
+import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.ImgSrcData;
@@ -28,7 +28,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.*;
 
-public abstract class Model implements GameModel {
+public abstract class Model {
 
     protected static final String SAVE_FILE_PATH = "savegame.json";
     protected static final String LEVEL_SAVE_FILE_PATH = "savegame.txt";
@@ -78,9 +78,6 @@ public abstract class Model implements GameModel {
                 unitManager.addUnit(unit);
             }
         }
-        for (GameUnit player : players) {
-            unitManager.addUnit(player);
-        }
     }
 
     public void saveGame() {
@@ -89,8 +86,6 @@ public abstract class Model implements GameModel {
         objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
 
         try {
-            levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players);
-            levelSaver.saveData(currentLevelId);
 
             objectMapper.writeValue(new File(SAVE_FILE_PATH), gameData);
         } catch (IOException e) {
@@ -110,9 +105,9 @@ public abstract class Model implements GameModel {
         }
     }
 
-    public void loadLevels() {
+    public void loadLevels(ItemService itemService) {
         try {
-            levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players);
+            levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players, itemService);
             levels = levelSaver.initLevels();
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e);

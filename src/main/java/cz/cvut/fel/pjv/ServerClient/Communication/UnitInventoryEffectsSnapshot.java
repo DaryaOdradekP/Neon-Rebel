@@ -1,7 +1,9 @@
-package cz.cvut.fel.pjv.impl.unit;
+package cz.cvut.fel.pjv.ServerClient.Communication;
 
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemType;
+import cz.cvut.fel.pjv.impl.unit.UnitEffects;
+import cz.cvut.fel.pjv.impl.unit.UnitInventoryData;
 
 import java.io.Serializable;
 import java.util.List;

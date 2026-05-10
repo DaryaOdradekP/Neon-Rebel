@@ -13,7 +13,7 @@ public record GameActionPayload(
         double vY,
         double direction,
         boolean Shooting
-    ) implements Serializable {
+    ) implements Payload {
     public static final int PACKET_TYPE = 2;
     public static final int PACKET_SIZE = Integer.BYTES // type
             + Integer.BYTES // id

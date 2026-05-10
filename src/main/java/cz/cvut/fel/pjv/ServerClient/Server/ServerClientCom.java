@@ -4,6 +4,7 @@ import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.ClientData;
 import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
 import cz.cvut.fel.pjv.ServerClient.Communication.ConfirmRequest;
+import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
 import java.net.DatagramSocket;
@@ -16,8 +17,10 @@ public class ServerClientCom {
     private final ServerSend sender;
     private final HashMap<ClientData, ConfirmRequest> requests = new HashMap<>();
     private final UnitManager unitManager;
+    private final ItemService itemService;
 
-    public ServerClientCom(int port, Model model, UnitManager unitManager) {
+    public ServerClientCom(int port, Model model, UnitManager unitManager, ItemService itemService) {
+        this.itemService = itemService;
         try {
             DatagramSocket socket = new DatagramSocket(port);
             clientManager = new ClientManager();
@@ -28,6 +31,10 @@ public class ServerClientCom {
             throw new RuntimeException(e);
         }
 
+    }
+
+    public ItemService getItemService() {
+        return itemService;
     }
 
     public void start() {

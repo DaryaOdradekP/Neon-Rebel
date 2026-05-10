@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-public record InteractionRequest(int Id) implements Serializable {
+public record InteractionRequest(int Id) implements Payload {
 
     public static final int PACKET_TYPE = 3;
     public static final int PACKET_SIZE = Integer.BYTES // type

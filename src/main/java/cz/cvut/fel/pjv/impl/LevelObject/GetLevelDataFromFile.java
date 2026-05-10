@@ -8,6 +8,7 @@ import cz.cvut.fel.pjv.impl.Interactables.IntractableGameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Trader;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemPickup;
+import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.utils.Constants;
@@ -32,14 +33,16 @@ public class GetLevelDataFromFile {
     private Scanner scanner;
     private PrintWriter printWriter;
     private static final String[] codeNames = {"Secret", "Trader", "Drink", "Officer", "Security", "Chief", "Boss"};
+    private final ItemService itemService;
 
     private final Logger LOG = LoggerFactory.getLogger(GetLevelDataFromFile.class);
 
-    public GetLevelDataFromFile(String saveFileName, GameUnit[] players) throws FileNotFoundException {
+    public GetLevelDataFromFile(String saveFileName, GameUnit[] players, ItemService itemService) throws FileNotFoundException {
         this.saveFileName = saveFileName;
         this.scanner = new Scanner(new FileReader(saveFileName));
         this.players = players;
 //        this.printWriter = new PrintWriter(saveFileName);
+        this.itemService = itemService;
     }
 
 
@@ -153,7 +156,7 @@ public class GetLevelDataFromFile {
             }
             else if (type.equals(codeNames[1])) {
                 LOG.info("Found object: {}", codeNames[1]);
-                interactables.add(createTrader(posX, posY));
+                interactables.add(createTrader(posX, posY, itemService));
             }
             else if (type.equals(codeNames[2])) {
                 LOG.info("Found object: {}", codeNames[2]);
@@ -232,8 +235,8 @@ public class GetLevelDataFromFile {
         this.saveLevels(currentLevelID);
     }
 
-    public IntractableGameItem createTrader(double posX, double posY) {
-        return new Trader(posY, posX);
+    public IntractableGameItem createTrader(double posX, double posY, ItemService itemService) {
+        return new Trader(posY, posX, itemService);
     }
 
     public IntractableGameItem createEDM(double posX, double posY) {

@@ -4,6 +4,8 @@ import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.*;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
+import cz.cvut.fel.pjv.impl.items.Item;
+import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.ChainLighting;
@@ -74,6 +76,7 @@ public class ServerListen implements Runnable{
             case InteractionRequest.PACKET_TYPE -> applyInteractionRequest(InteractionRequest.fromBytes(data, length));
             case ConfirmRequest.PACKET_TYPE -> applyConfirmRequest(new ClientData(request.getAddress(), request.getPort()));
             case ClientUnitLoadoutPayload.PACKET_TYPE -> applyClientUnitLoadout(ClientUnitLoadoutPayload.fromBytes(data, length));
+            case ClientItemData.PACKET_TYPE -> addItemToClient(ClientItemData.fromBytes(data, length));
             default -> log.error("unknown package type {}", typeCode);
         }
 
@@ -88,14 +91,18 @@ public class ServerListen implements Runnable{
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-//            log.info("Package received. Managing");
             manageRequest(request);
-//            try {
-//                Thread.sleep(3);
-//            } catch (InterruptedException e) {
-//                log.error("{} interrupted while sleeping", Thread.currentThread().getName());
-//            }
         }
+    }
+
+    public void addItemToClient(ClientItemData payload) {
+        GameUnit unit = unitManager.findById(payload.Id());
+        if (unit == null) {
+            log.error("Got a Action payload with a nonexistent unit Id. Skipping packet");
+            return;
+        }
+        ItemService itemService = com.getItemService();
+        itemService.tryObtainItem(unit, new Item(payload.item(), 0));
     }
 
     public void applyActionToModel(GameActionPayload payload) {
