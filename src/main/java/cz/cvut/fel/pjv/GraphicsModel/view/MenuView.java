@@ -41,10 +41,10 @@ public class MenuView {
                         "-fx-font-size: 18px;"
         );
 
-        Button singlePlayerButton = createMenuButton("Singleplayer");
-        Button multiPlayerButton = createMenuButton("Multiplayer");
-        Button controlsButton = createMenuButton("Controls");
-        Button exitButton = createMenuButton("Exit");
+        Button singlePlayerButton = UiButtonFactory.createBlueButton("Singleplayer");
+        Button multiPlayerButton = UiButtonFactory.createBlueButton("Multiplayer");
+        Button controlsButton = UiButtonFactory.createBlueButton("Controls");
+        Button exitButton = UiButtonFactory.createBlueButton("Exit");
 
         controlsView = new ControlsView(stage, this::show);
 
@@ -68,33 +68,6 @@ public class MenuView {
         root.getChildren().addAll(title, subtitle, singlePlayerButton, multiPlayerButton, controlsButton, exitButton);
 
         scene = new Scene(root, 800, 600);
-    }
-
-    private Button createMenuButton(String text) {
-        Button button = new Button(text);
-        button.setPrefWidth(220);
-        button.setPrefHeight(45);
-
-        String normalStyle =
-                "-fx-background-color: #111122;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-font-size: 18px;" +
-                        "-fx-border-color: #00f5ff;" +
-                        "-fx-border-width: 2px;";
-
-        String hoverStyle =
-                "-fx-background-color: #00f5ff;" +
-                        "-fx-text-fill: black;" +
-                        "-fx-font-size: 18px;" +
-                        "-fx-border-color: #00f5ff;" +
-                        "-fx-border-width: 2px;";
-
-        button.setStyle(normalStyle);
-
-        button.setOnMouseEntered(e -> button.setStyle(hoverStyle));
-        button.setOnMouseExited(e -> button.setStyle(normalStyle));
-
-        return button;
     }
 
     public void show() {

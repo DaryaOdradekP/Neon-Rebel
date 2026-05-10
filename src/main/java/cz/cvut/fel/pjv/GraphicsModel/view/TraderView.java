@@ -65,7 +65,7 @@ public class TraderView extends VBox {
                         "-fx-padding: 15px;"
         );
 
-        Button closeButton = createButton("Close");
+        Button closeButton = UiButtonFactory.createSmallBlueButton("Close");
         closeButton.setOnAction(e -> onClose.run());
 
         messageLabel = new Label("");
@@ -130,7 +130,7 @@ public class TraderView extends VBox {
         Label price = new Label("Price: " + item.getPrice());
         price.setStyle("-fx-text-fill: #ffd700; -fx-font-size: 12px;");
 
-        Button buyButton = createButton("Buy");
+        Button buyButton = UiButtonFactory.createSmallBlueButton("Buy");
 
         buyButton.setOnAction(e -> {
             System.out.println("Buy button clicked: " + index);
@@ -152,42 +152,6 @@ public class TraderView extends VBox {
 
         slot.getChildren().addAll(name, price, buyButton);
         return slot;
-    }
-
-    private Button createButton(String text) {
-        Button button = new Button(text);
-        button.setPrefWidth(100);
-        button.setPrefHeight(32);
-
-        String normalStyle =
-                "-fx-background-color: #111122;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-font-size: 14px;" +
-                        "-fx-border-color: #00f5ff;" +
-                        "-fx-border-width: 2px;";
-
-        String hoverStyle =
-                "-fx-background-color: #00f5ff;" +
-                        "-fx-text-fill: black;" +
-                        "-fx-font-size: 14px;" +
-                        "-fx-border-color: #00f5ff;" +
-                        "-fx-border-width: 2px;";
-
-        String pressedStyle =
-                "-fx-background-color: #ff2fd6;" +
-                        "-fx-text-fill: black;" +
-                        "-fx-font-size: 14px;" +
-                        "-fx-border-color: #ff2fd6;" +
-                        "-fx-border-width: 2px;";
-
-        button.setStyle(normalStyle);
-
-        button.setOnMouseEntered(e -> button.setStyle(hoverStyle));
-        button.setOnMouseExited(e -> button.setStyle(normalStyle));
-        button.setOnMousePressed(e -> button.setStyle(pressedStyle));
-        button.setOnMouseReleased(e -> button.setStyle(hoverStyle));
-
-        return button;
     }
 
     private String getNormalSlotStyle() {

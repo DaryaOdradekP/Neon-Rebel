@@ -25,9 +25,9 @@ public class GameOverView extends VBox {
                         "-fx-font-size: 20px;"
         );
 
-        Button restartButton = createButton("Restart");
-        Button menuButton = createButton("Main Menu");
-        Button exitButton = createButton("Exit");
+        Button restartButton = UiButtonFactory.createRedButton("Restart");
+        Button menuButton = UiButtonFactory.createRedButton("Main Menu");
+        Button exitButton = UiButtonFactory.createRedButton("Exit");
 
         restartButton.setOnAction(event -> onRestart.run());
         menuButton.setOnAction(event -> onMainMenu.run());
@@ -36,29 +36,4 @@ public class GameOverView extends VBox {
         getChildren().addAll(title, subtitle, restartButton, menuButton, exitButton);
     }
 
-    private Button createButton(String text) {
-        Button button = new Button(text);
-        button.setPrefWidth(220);
-        button.setPrefHeight(45);
-
-        String normalStyle =
-                "-fx-background-color: #111122;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-font-size: 18px;" +
-                        "-fx-border-color: #ff2f2f;" +
-                        "-fx-border-width: 2px;";
-
-        String hoverStyle =
-                "-fx-background-color: #ff2f2f;" +
-                        "-fx-text-fill: black;" +
-                        "-fx-font-size: 18px;" +
-                        "-fx-border-color: #ff2f2f;" +
-                        "-fx-border-width: 2px;";
-
-        button.setStyle(normalStyle);
-        button.setOnMouseEntered(event -> button.setStyle(hoverStyle));
-        button.setOnMouseExited(event -> button.setStyle(normalStyle));
-
-        return button;
-    }
 }
