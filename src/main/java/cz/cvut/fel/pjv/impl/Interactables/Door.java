@@ -6,7 +6,6 @@ import cz.cvut.fel.pjv.impl.unit.GameUnit;
 public class Door extends IntractableGameItem {
 
     private static final double INTERACTION_DISTANCE = 80.0;
-    private static final double DOOR_SIZE = 64.0;
 
     private final char name;
 
@@ -24,11 +23,8 @@ public class Door extends IntractableGameItem {
         double unitCenterX = gameUnit.getPosX() + gameUnit.getWidth() / 2.0;
         double unitCenterY = gameUnit.getPosY() + gameUnit.getHeight() / 2.0;
 
-        double doorCenterX = posX + DOOR_SIZE / 2.0;
-        double doorCenterY = posY + DOOR_SIZE / 2.0;
-
-        double dx = unitCenterX - doorCenterX;
-        double dy = unitCenterY - doorCenterY;
+        double dx = unitCenterX - getCenterX();
+        double dy = unitCenterY - getCenterY();
 
         double distance = Math.sqrt(dx * dx + dy * dy);
 

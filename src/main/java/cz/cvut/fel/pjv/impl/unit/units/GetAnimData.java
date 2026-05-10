@@ -4,6 +4,7 @@ public interface GetAnimData {
     public ImgSrcData getData(int state);
     ImgSrcData getShootData(int state);
     public ImgSrcData getHitData(int state);
+    ImgSrcData getDeathFrame();
     long getCoolDown();
     long getShootCoolDown();
     long getHitCoolDown();

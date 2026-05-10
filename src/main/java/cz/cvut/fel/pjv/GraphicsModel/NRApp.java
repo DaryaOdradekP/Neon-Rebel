@@ -3,8 +3,13 @@ package cz.cvut.fel.pjv.GraphicsModel;
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.GraphicsModel.view.MenuView;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
+import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import javafx.application.Application;
+import javafx.scene.input.KeyCombination;
 import javafx.stage.Stage;
 
 public class NRApp extends Application {
@@ -23,7 +28,7 @@ public class NRApp extends Application {
 
         stage.setTitle("Neon Rebel");
 
-        stage.setFullScreenExitKeyCombination(javafx.scene.input.KeyCombination.NO_MATCH);
+        stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
         stage.setFullScreenExitHint("");
 
         menuView.show();
@@ -41,14 +46,26 @@ public class NRApp extends Application {
             players = new GameUnit[]{main};
         }
 
-        Model model = new Model(players, main);
+        EnemyAI ai = new EnemyAI(players);
+        Model model = new Model(players, main, ai);
 
         model.loadGame();
+
+        main.setAttack(new Attack(main, Attacks.PUNCTURE));
+        main.setSkill(new Dash(main, 200, 180));
+
         System.out.println("Levels loaded");
 
+        // TODO remove test coins before final version
         main.addCoins(10);
 
-        gameView = new GameView(model, () -> startGame(stage, multiplayer), stage, gameSettings);
+        gameView = new GameView(
+                model,
+                () -> startGame(stage, multiplayer),
+                stage,
+                gameSettings
+        );
+
         gameView.setMenuView(menuView);
         gameView.show(stage);
     }

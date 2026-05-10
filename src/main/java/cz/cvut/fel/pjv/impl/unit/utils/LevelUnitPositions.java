@@ -66,7 +66,7 @@ public class LevelUnitPositions {
             when the target is behind a unit, but a part it's the hitbox is in front of the unit
      */
         boolean hitBoxCond = target.getHitBox().getRadius() + gameUnit.getAttack().getWidth() >= hitBoxDist;
-        boolean reachCond = gameUnit.getAttack().getReach() >= Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2));
+        boolean reachCond = gameUnit.getReach() >= Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2));
         boolean dirCond = dirCond(gameUnit, target);
         LOG.info("Attack log: hitBoxCond {} reachCond {} dirCond {}. unit Id: {}, targetId: {}; direction: {}", hitBoxCond, reachCond, dirCond, gameUnit.getId(), target.getId(),gameUnit.getDirection());
         return  hitBoxCond && reachCond && dirCond;
@@ -173,7 +173,7 @@ public class LevelUnitPositions {
         int mult = unit1.getPosY() <= unit2.getPosY() ? 1 : -1;
         double A = unitDistance(unit1, unit2);
         double B = 1;
-        double C = twoPointDist(unit1.getPosX() + unit1.getHitBox().getxOffset() + B, unit1.getPosY() + unit1.getHitBox().getyOffset(), unit2.getPosX() + unit2.getHitBox().getxOffset() + B, unit2.getPosY() + unit2.getHitBox().getyOffset());
+        double C = twoPointDist(unit1.getPosX() + unit1.getHitBox().getxOffset() + B, unit1.getPosY() + unit1.getHitBox().getyOffset(), unit2.getPosX() + unit2.getHitBox().getxOffset(), unit2.getPosY() + unit2.getHitBox().getyOffset());
 
         double cosAngle = Math.acos((Math.pow(A, 2) + Math.pow(B, 2) - Math.pow(C, 2)) / (2 * A * B));
 
@@ -199,5 +199,6 @@ public class LevelUnitPositions {
     public static double twoPointDist(double x1, double y1, double x2, double y2) {
         return Math.sqrt(Math.pow(x1- x2, 2) + Math.pow(y1 - y2, 2));
     }
+
 
 }

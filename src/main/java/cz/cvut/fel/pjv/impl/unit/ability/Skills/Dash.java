@@ -2,8 +2,11 @@ package cz.cvut.fel.pjv.impl.unit.ability.Skills;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Dash implements Skill {
+    private static final Logger log = LoggerFactory.getLogger(Dash.class);
     private final int dashDistance;
     private final int cPointsNeed = 2;
     private double CoursorX, CoursorY;
@@ -20,7 +23,10 @@ public class Dash implements Skill {
 
     @Override
     public void executeSkill() {
-        if (CDTimer > 0 || unit.getConcentrationPoints() >= cPointsNeed) return;
+        if (CDTimer > 0 || unit.getConcentrationPoints() < cPointsNeed){
+            log.info("CPoints: {}. CD: {}", unit.getConcentrationPoints(), CDTimer);
+            return;
+        }
         else CDTimer = CD;
         unit.setConcentrationPoints(unit.getConcentrationPoints() - cPointsNeed);
 

@@ -1,7 +1,6 @@
 package cz.cvut.fel.pjv.impl.Interactables;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
-import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.items.ItemType;
@@ -29,7 +28,7 @@ public class Trader extends IntractableGameItem {
     private final List<Item> itemsForSale;
     private static final ItemService ITEM_SERVICE = new ItemService();
 
-    public Trader(double posY, double posX) {
+    public Trader(double posX, double posY) {
         super(posX, posY, ImgId.TRADER);
         this.itemsForSale = generateRandomItems();
     }
@@ -55,11 +54,8 @@ public class Trader extends IntractableGameItem {
         double unitCenterX = gameUnit.getPosX() + gameUnit.getWidth() / 2.0;
         double unitCenterY = gameUnit.getPosY() + gameUnit.getHeight() / 2.0;
 
-        double traderCenterX = posX + getWidth() / 2.0;
-        double traderCenterY = posY + getHeight() / 2.0;
-
-        double dx = unitCenterX - traderCenterX;
-        double dy = unitCenterY - traderCenterY;
+        double dx = unitCenterX - getCenterX();
+        double dy = unitCenterY - getCenterY();
 
         double distance = Math.sqrt(dx * dx + dy * dy);
 

@@ -39,21 +39,21 @@ public class Model {
     private Level currentLevel;
     private final GameUnit main;
     private int currentLevelId = 0;
+    private final EnemyAI ai;
 
-    private static final long afterDeathTick = 120;
     private GameUnit[] inDeathState;
     private final LinkedList<GameItem> deathVisuals = new LinkedList<>();
     private final Map<GameUnit, Long> deathAnimVis = new HashMap<>();
 
     private static final Logger logger = LoggerFactory.getLogger(Model.class);
 
-    public Model(GameUnit[] players, GameUnit main) {
+    public Model(GameUnit[] players, GameUnit main, EnemyAI ai) {
         this.players = players;
         this.main = main;
+        this.ai = ai;
     }
 
     public void update() {
-        EnemyAI.update();
         main.setDirection(LevelUnitPositions.angleToCursor(main));
         for (GameUnit player : players) {
             player.update();
@@ -69,6 +69,9 @@ public class Model {
                 enemy.getAttack().updateCD();
             }
         }
+
+        int lastId = currentLevel.getCurrentRoom().getLastId();
+        currentLevel.getCurrentRoom().setLastId(lastId + ai.updateBossStatus(lastId));
     }
 
     public void interact(GameUnit player) {
@@ -106,9 +109,6 @@ public class Model {
         objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
 
         try {
-            levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players);
-            levelSaver.saveData(currentLevelId);
-
             objectMapper.writeValue(new File(SAVE_FILE_PATH), gameData);
         } catch (IOException e) {
             e.printStackTrace();
@@ -121,7 +121,7 @@ public class Model {
         try {
             GameData gameData = objectMapper.readValue(new File(SAVE_FILE_PATH), GameData.class);
             applyGameData(gameData);
-            levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players);
+            levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players, ai);
             levels = levelSaver.initLevels();
             if (levels == null || levels.length == 0) {
                 System.err.println("ERROR: couldn't load levels");
@@ -288,13 +288,13 @@ public class Model {
         for (GameUnit unit : LevelUnitPositions.get()) {
             drawables.add(new UnitDrawable(unit.imgId, unit.getPosX(), unit.getPosY(), Math.toDegrees(unit.getDirection()), getSrcData(unit, now)));
         }
-        for (GameItem item : deathAnimVis.keySet()) {
-            drawables.add(new UnitDrawable(item.imgId, item.posX, item.posY, 0, new ImgSrcData(0, 0, 128, 128)));
+        for (GameUnit item : deathAnimVis.keySet()) {
+            drawables.add(new UnitDrawable(item.imgId, item.posX, item.posY, 90, item.state.animDat.getDeathFrame()));
         }
 
         return drawables.toArray(new UnitDrawable[0]);
     }
-
+    
     public void updateDeathVisuals(long now) {
 //        for (GameUnit unit : inDeathState) {
 //            deathVisuals.add(new GameItem(unit.posX, unit.posY, unit.imgId));
@@ -319,13 +319,22 @@ public class Model {
         int state;
         if (unit.state.state == States.HIT) {
             if (unit.state.prevState != States.HIT) {
-                Random rnd = new Random();
-                unit.state.StateId = rnd.nextInt(unit.state.animDat.getHitFrameCount());
+                int hitFrameCount = unit.state.animDat.getHitFrameCount();
+                if (hitFrameCount > 0) {
+                    Random rnd = new Random();
+                    unit.state.StateId = rnd.nextInt(hitFrameCount);
+                    ret = unit.state.animDat.getHitData(unit.state.StateId);
+                } else {
+                    // Some units do not define dedicated hit frames; fallback to base frame.
+                    unit.state.StateId = 0;
+                    ret = unit.state.animDat.getData(0);
+                }
                 unit.state.prevState = States.HIT;
                 change = true;
-                ret = unit.state.animDat.getHitData(unit.state.StateId);
             } else {
-                ret = unit.state.animDat.getHitData(unit.state.StateId);
+                ret = unit.state.animDat.getHitFrameCount() > 0
+                        ? unit.state.animDat.getHitData(unit.state.StateId)
+                        : unit.state.animDat.getData(0);
                 if (now - unit.state.prevAnimTick > unit.state.animDat.getHitCoolDown()) {
                     unit.state.setState(States.IDLE);
                 }

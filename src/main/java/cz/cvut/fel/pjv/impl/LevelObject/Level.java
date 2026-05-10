@@ -11,7 +11,6 @@ public class Level {
     private int LastRoomClearedId;
     private Room currentRoom;
     private final GameUnit[] players;
-    private int lastId = 0;
     private Room secret;
     private Room start;
     private Room end;

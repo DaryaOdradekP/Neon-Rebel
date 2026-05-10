@@ -7,6 +7,7 @@ import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;
 import cz.cvut.fel.pjv.impl.Interactables.EnergyDrinkMachine;
 import cz.cvut.fel.pjv.impl.Interactables.Trader;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
@@ -20,6 +21,8 @@ import javafx.stage.Stage;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import static cz.cvut.fel.pjv.impl.utils.Constants.OBJECT_SIZE;
 
 public class GameView {
     private final Model model;
@@ -53,9 +56,6 @@ public class GameView {
 
     private static final int LINE_HEIGHT = 25;
     private static final int START_Y = 25;
-
-    private static final int OBJECT_SIZE = 64;
-    private static final int UNIT_SIZE = 48;
 
     private static final int BK_BAR_Y = 60;
     private static final int BK_BAR_WIDTH = 150;
@@ -221,6 +221,14 @@ public class GameView {
             if (image != null) {
                 gc.drawImage(image, d.x() + offsetX, d.y() + offsetY, OBJECT_SIZE, OBJECT_SIZE);
             }
+
+            // DEBUG: название объекта
+            gc.setFill(Color.YELLOW);
+            gc.fillText(
+                    d.imgId().name() + " (" + (int) d.x() + ", " + (int) d.y() + ")",
+                    d.x() + offsetX,
+                    d.y() + offsetY - 5
+            );
         }
 
         for (UnitDrawable unitDrawable : model.getUnitDrawables(now)) {
@@ -353,12 +361,17 @@ public class GameView {
         if (unitImage != null) {
             gc.drawImage(
                     unitImage,
-                    -UNIT_SIZE / 2.0,
-                    -UNIT_SIZE / 2.0,
-                    UNIT_SIZE,
-                    UNIT_SIZE
+                    image.srcX(),
+                    image.srcY(),
+                    image.width(),
+                    image.height(),
+                    -image.width() / 2,
+                    -image.height() / 2,
+                    image.width(),
+                    image.height()
             );
         }
+
         gc.restore();
     }
 

@@ -1,8 +1,9 @@
-package cz.cvut.fel.pjv.impl.unit.units;
+package cz.cvut.fel.pjv.impl.unit.units.anim;
 
-import java.util.Random;
+import cz.cvut.fel.pjv.impl.unit.units.GetAnimData;
+import cz.cvut.fel.pjv.impl.unit.units.ImgSrcData;
 
-public enum DetectiveAnim implements GetAnimData{
+public enum DetectiveAnim implements GetAnimData {
     POS_0(256,128,128,128),
     POS_1(0,0,128,128),
     POS_2(128,0,128,128),
@@ -44,7 +45,10 @@ public enum DetectiveAnim implements GetAnimData{
         return new ImgSrcData(posData.srcX, posData.srcY, posData.width, posData.height);
     }
 
-
+    //@Override
+    public ImgSrcData getDeathFrame() {
+        return new ImgSrcData(POS_0.srcX, POS_0.srcY, POS_0.width, POS_0.height);
+    }
 
     @Override
     public long getCoolDown() {

@@ -12,6 +12,7 @@ public class Constants {
     private static double roomXmax = 790;
     private static double roomYmin = 110;
     private static double roomYmax = 610;
+    public static final int OBJECT_SIZE = 64;
     private static final Logger logger = LoggerFactory.getLogger(Constants.class);
 
     private static double defaultX = 10;

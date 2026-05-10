@@ -1,15 +1,12 @@
 package cz.cvut.fel.pjv.impl.unit;
 
-import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.items.Inventory;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
-import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
-import cz.cvut.fel.pjv.impl.unit.units.DetectiveAnim;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.utils.Constants;
@@ -26,7 +23,7 @@ public class GameUnit extends GameItem {
     private double vy;
     private double direction;
     private static final double sqrt2 = Math.sqrt(2);
-    public final UnitState state = new UnitState(DetectiveAnim.POS_0);
+    public final UnitState state;
 
     // Identity
     private final boolean ally;
@@ -45,15 +42,15 @@ public class GameUnit extends GameItem {
     private final UnitEffects effects = new UnitEffects();
     private final ItemEffectManager itemEffectManager = new ItemEffectManager();
 
-    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
-                    int concentrationPoints, int speed, int reach,
-                    UnitHitBox hitBox, int id, double posX, double posY) {
-        super(posX, posY, imgId);
-        this.ally = ally;
-        this.id = id;
-        this.hitBox = hitBox;
-        this.stats = new UnitStats(health, maxHealth, concentrationPoints, speed, reach, 0);
-    }
+//    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
+//                    int concentrationPoints, int speed, int reach,
+//                    UnitHitBox hitBox, int id, double posX, double posY) {
+//        super(posX, posY, imgId);
+//        this.ally = ally;
+//        this.id = id;
+//        this.hitBox = hitBox;
+//        this.stats = new UnitStats(health, maxHealth, concentrationPoints, speed, reach, 0);
+//    }
 
     public GameUnit(double posX, double posY, boolean ally, int id, Units unitData) {
         super(posX, posY, unitData.getImgId());
@@ -68,8 +65,8 @@ public class GameUnit extends GameItem {
                 unitData.getReach(),
                 0
         );
-        this.attack = new Attack(this, Attacks.PUNCTURE);
         direction = Math.PI/2;
+        state = new UnitState(unitData.getAnimData());
     }
 
     // Identity
@@ -218,6 +215,7 @@ public class GameUnit extends GameItem {
     }
 
     public void setAttack(Attack attack) {
+        this.stats.setReach(attack.getReach());
         this.attack = attack;
     }
 
@@ -262,6 +260,16 @@ public class GameUnit extends GameItem {
         state.setState(States.HIT);
     }
 
+    @Override
+    public double getWidth() {
+        return state.animDat.getData(0).width();
+    }
+
+    @Override
+    public double getHeight() {
+        return state.animDat.getData(0).height();
+    }
+
     public void update() {
         double actVx = Math.abs(vx * vy) > this.getSpeed() ? vx / sqrt2 : vx;
         double actVy = Math.abs(vx * vy) > this.getSpeed() ? vy / sqrt2 : vy;
@@ -269,8 +277,8 @@ public class GameUnit extends GameItem {
         posX += actVx;
         posY += actVy;
 
-        double unitWidth = state.animDat.getData(0).width();
-        double unitHeight = state.animDat.getData(0).height();
+        double unitWidth = getWidth();
+        double unitHeight = getHeight();
 
         posX = Math.max(0, Math.min(posX, Constants.getRoomWidth() - unitWidth));
         posY = Math.max(0, Math.min(posY, Constants.getRoomHeight() - unitHeight));

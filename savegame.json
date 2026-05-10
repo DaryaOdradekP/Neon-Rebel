@@ -5,7 +5,7 @@
     "ownerId" : 0,
     "stats" : {
       "damageDealt" : 100.0,
-      "range" : 15,
+      "range" : 150,
       "unitOfSpeed" : 3,
       "manaAccumulated" : 50.0,
       "totalGoldCollected" : 20

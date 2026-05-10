@@ -1,7 +1,6 @@
 package cz.cvut.fel.pjv.impl.Interactables;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
-import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
 public class EnergyDrinkMachine extends IntractableGameItem {
@@ -24,11 +23,8 @@ public class EnergyDrinkMachine extends IntractableGameItem {
         double unitCenterX = gameUnit.getPosX() + gameUnit.getWidth() / 2.0;
         double unitCenterY = gameUnit.getPosY() + gameUnit.getHeight() / 2.0;
 
-        double traderCenterX = posX + getWidth() / 2.0;
-        double traderCenterY = posY + getHeight() / 2.0;
-
-        double dx = unitCenterX - traderCenterX;
-        double dy = unitCenterY - traderCenterY;
+        double dx = unitCenterX - getCenterX();
+        double dy = unitCenterY - getCenterY();
 
         double distance = Math.sqrt(dx * dx + dy * dy);
 

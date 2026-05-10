@@ -2,17 +2,24 @@ package cz.cvut.fel.pjv.GraphicsModel;
 
 public enum ImgId {
     BGR("BGR.png"),
-    DETECTIVE("projpjv_MOVE.png"),
-    DOOR("images/Door.png"),
-    TRADER("images/trader.png"),
-    ENERGY_DRINK_MACHINE("images/edm.png"),
+
+    DETECTIVE("Units/Detective_Pistol.png"),
+    SECURITY("Units/Security.png"),
+    OFFICER("Units/Officer.png"),
+    ELDERLY("Units/Elder.png"),
+    BOSS("Units/BOss.png"),
+
+    DOOR("Door.png"),
+    TRADER("trader.png"),
+    ENERGY_DRINK_MACHINE("edm.png"),
+
     NEON_EMITTER("images/neon_emiter.png"),
-    OVERCLOCK_CHIP("images/overlock_chip.png" ),
-    ENERGY_CONDENSER("images/energy_condencer.png" ),
-    DATA_PARASITE("images/data_parasite.png" ),
-    RESONANCE_CRYSTAL("images/resonance_crystal.png" ),
-    FRAGMENTATION_CORE("images/fragmentation_core.png" ),
-    AUTO_DEFIBRILLATOR("images/auto_defibrillator.png" );
+    OVERCLOCK_CHIP("images/overlock_chip.png"),
+    ENERGY_CONDENSER("images/energy_condencer.png"),
+    DATA_PARASITE("images/data_parasite.png"),
+    RESONANCE_CRYSTAL("images/resonance_crystal.png"),
+    FRAGMENTATION_CORE("images/fragmentation_core.png"),
+    AUTO_DEFIBRILLATOR("images/auto_defibrillator.png");
 
     private final String imageName;
     private double width, height;

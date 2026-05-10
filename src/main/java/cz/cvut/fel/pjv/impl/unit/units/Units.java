@@ -2,21 +2,26 @@ package cz.cvut.fel.pjv.impl.unit.units;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
+import cz.cvut.fel.pjv.impl.unit.units.anim.*;
 
 public enum Units {
-    DETECTIVE(10, 10, 10, 100, 100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
-    DRWILLIAMS(10, 10, 10,100,  100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
-    SECURITY(10, 10, 10,  100, 100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
-    OFFICER(100, 10, 10,  100,100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
-    CHIEF(10, 10, 10, 100,100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE);
+    DETECTIVE(30, 10, 10, 100, 100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE, DetectiveAnim.POS_0),
+    DR_WILLIAMS(10, 10, 10,100,  100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE, DetectiveAnim.POS_0),
+    SECURITY(10, 10, 10,  100, 100, 3, 111, new UnitHitBox(30, 64, 64), ImgId.SECURITY, SecAnim.POS_0),
+    OFFICER(5, 10, 10,  100,100, 3, 150, new UnitHitBox(30, 64, 64), ImgId.OFFICER, OfficerAnim.POS_0),
+    CHIEF(10, 10, 10, 100,100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE, DetectiveAnim.POS_0),
+    BOSS(100, 10, 10, 100, 100, 0, 500, new UnitHitBox(30, 64, 64), ImgId.BOSS, BossAnim.POS_0),
+    ELDERLY_MAN(10, 0, 0, 0, 10, 2, 0, new UnitHitBox(100, 64, 64), ImgId.ELDERLY, ElderAnim.POS_0)
+    ;
 
     private int health, concentrationPoints, cpRegen;
     private int maxHealth, maxCP;
     private int speed, reach;
     private final UnitHitBox hitBox;
     private final ImgId imgId;
+    private final GetAnimData animData;
 
-    Units(int health, int concentrationPoints, int cpRegen, int maxCP, int maxHealth, int speed, int reach, UnitHitBox hitBox, ImgId imgId) {
+    Units(int health, int concentrationPoints, int cpRegen, int maxCP, int maxHealth, int speed, int reach, UnitHitBox hitBox, ImgId imgId, GetAnimData state) {
         this.health = health;
         this.concentrationPoints = concentrationPoints;
         this.cpRegen = cpRegen;
@@ -26,6 +31,7 @@ public enum Units {
         this.reach = reach;
         this.hitBox = hitBox;
         this.imgId = imgId;
+        this.animData = state;
     }
 
     public ImgId getImgId() {
@@ -73,7 +79,7 @@ public enum Units {
     }
 
     public int getSpeed() {
-        return 100;
+        return speed;
     }
 
     public void setSpeed(int speed) {
@@ -90,5 +96,9 @@ public enum Units {
 
     public UnitHitBox getHitBox() {
         return hitBox;
+    }
+
+    public GetAnimData getAnimData() {
+        return animData;
     }
 }
