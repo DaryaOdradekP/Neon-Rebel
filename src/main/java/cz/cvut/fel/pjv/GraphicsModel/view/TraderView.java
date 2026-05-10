@@ -79,6 +79,7 @@ public class TraderView extends VBox {
     }
 
     public void update(List<Item> itemsForSale) {
+        messageLabel.setText("");
         shopGrid.getChildren().clear();
 
         if (itemsForSale.isEmpty()) {

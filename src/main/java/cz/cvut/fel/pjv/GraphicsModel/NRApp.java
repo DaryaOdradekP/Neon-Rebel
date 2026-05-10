@@ -43,7 +43,7 @@ public class NRApp extends Application {
         model.loadGame();
         System.out.println("Levels loaded");
 
-        main.addCoins(100);
+        main.addCoins(10);
 
         gameView = new GameView(model);
         gameView.setMenuView(menuView);

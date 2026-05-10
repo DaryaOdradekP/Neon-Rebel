@@ -338,24 +338,26 @@ public class GameView {
     }
 
     private void buyTraderItem(int index) {
-        if (currentTrader == null) return;
+        if (currentTrader == null) {
+            traderView.showMessage("No trader selected");
+            return;
+        }
 
         var result = currentTrader.buyItem(model.getMain(), index);
 
         switch (result) {
             case SUCCESS -> {
-                traderView.update(currentTrader.getItemsForSale());
+                traderView.update(currentTrader.getItemsForSale()); 
+                traderView.showMessage("Item bought");
             }
-            case NOT_ENOUGH_COINS -> {
-                System.out.println("Not enough gold");
-            }
-            case ALREADY_OWNED -> {
-                System.out.println("Already owned");
-            }
+            case NOT_ENOUGH_COINS -> traderView.showMessage("Not enough gold");
+            case ALREADY_OWNED -> traderView.showMessage("Item already owned");
+            case NO_ITEMS -> traderView.showMessage("No items available");
             case TOO_FAR -> {
+                traderView.showMessage("Too far from trader");
                 toggleTrader();
             }
-            default -> {}
+            default -> traderView.showMessage("Cannot buy item");
         }
     }
 
