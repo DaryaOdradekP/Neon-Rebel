@@ -12,6 +12,7 @@ import javafx.util.Duration;
 public class MenuView {
     private final Stage stage;
     private final Scene scene;
+    private ControlsView controlsView;
 
     public MenuView(Stage stage,
                     Runnable onSinglePlayer,
@@ -42,11 +43,16 @@ public class MenuView {
 
         Button singlePlayerButton = createMenuButton("Singleplayer");
         Button multiPlayerButton = createMenuButton("Multiplayer");
+        Button controlsButton = createMenuButton("Controls");
         Button exitButton = createMenuButton("Exit");
+
+        controlsView = new ControlsView(stage, this::show);
 
         singlePlayerButton.setOnAction(event -> onSinglePlayer.run());
 
         multiPlayerButton.setOnAction(event -> onMultiPlayer.run());
+
+        controlsButton.setOnAction(event -> controlsView.show());
 
         multiPlayerButton.setOnAction(event -> {
             System.out.println("Multiplayer selected");
@@ -59,7 +65,7 @@ public class MenuView {
         root.setStyle(
                 "-fx-background-color: linear-gradient(to bottom, #050510, #14001f, #001f2b);"
         );
-        root.getChildren().addAll(title, subtitle, singlePlayerButton, multiPlayerButton, exitButton);
+        root.getChildren().addAll(title, subtitle, singlePlayerButton, multiPlayerButton, controlsButton, exitButton);
 
         scene = new Scene(root, 800, 600);
     }
