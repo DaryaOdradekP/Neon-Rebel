@@ -13,6 +13,7 @@ public class MenuView {
     private final Stage stage;
     private final Scene scene;
     private final ControlsView controlsView;
+    private final SettingsView settingsView;
 
     public MenuView(Stage stage,
                     Runnable onSinglePlayer,
@@ -44,15 +45,19 @@ public class MenuView {
         Button singlePlayerButton = UiButtonFactory.createBlueButton("Singleplayer");
         Button multiPlayerButton = UiButtonFactory.createBlueButton("Multiplayer");
         Button controlsButton = UiButtonFactory.createBlueButton("Controls");
+        Button settingsButton = UiButtonFactory.createBlueButton("Settings");
         Button exitButton = UiButtonFactory.createBlueButton("Exit");
 
         controlsView = new ControlsView(stage, this::show);
+        settingsView = new SettingsView(stage, this::show);
 
         singlePlayerButton.setOnAction(event -> onSinglePlayer.run());
 
         multiPlayerButton.setOnAction(event -> onMultiPlayer.run());
 
         controlsButton.setOnAction(event -> controlsView.show());
+
+        settingsButton.setOnAction(event -> settingsView.show());
 
         exitButton.setOnAction(event -> stage.close());
 
@@ -61,7 +66,16 @@ public class MenuView {
         root.setStyle(
                 "-fx-background-color: linear-gradient(to bottom, #050510, #14001f, #001f2b);"
         );
-        root.getChildren().addAll(title, subtitle, singlePlayerButton, multiPlayerButton, controlsButton, exitButton);
+
+        root.getChildren().addAll(
+                title,
+                subtitle,
+                singlePlayerButton,
+                multiPlayerButton,
+                controlsButton,
+                settingsButton,
+                exitButton
+        );
 
         scene = new Scene(root, 800, 600);
     }

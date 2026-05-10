@@ -23,6 +23,10 @@ public class NRApp extends Application {
         );
 
         stage.setTitle("Neon Rebel");
+
+        stage.setFullScreenExitKeyCombination(javafx.scene.input.KeyCombination.NO_MATCH);
+        stage.setFullScreenExitHint("");
+
         menuView.show();
     }
 
@@ -45,7 +49,7 @@ public class NRApp extends Application {
 
         main.addCoins(10);
 
-        gameView = new GameView(model, () -> startGame(stage, multiplayer));
+        gameView = new GameView(model, () -> startGame(stage, multiplayer), stage);
         gameView.setMenuView(menuView);
         gameView.show(stage);
     }

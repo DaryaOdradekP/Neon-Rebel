@@ -19,6 +19,7 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.stage.Stage;
@@ -47,6 +48,9 @@ public class GameView {
     private ControlsOverlayView controlsOverlayView;
     private boolean controlsOpen = false;
     private final Runnable onRestart;
+    private SettingsOverlayView settingsOverlayView;
+    private boolean settingsOpen = false;
+    private final Stage stage;
 
     private static final int HUD_X = 20;
 
@@ -67,14 +71,16 @@ public class GameView {
     private String statusMessage = null;
     private long statusMessageUntil = 0;
 
-    public GameView(Model model, Runnable onRestart) {
+    public GameView(Model model, Runnable onRestart, Stage stage) {
         this.model = model;
         this.onRestart = onRestart;
+        this.stage = stage;
 
         Canvas canvas = createCanvas();
         gc = canvas.getGraphicsContext2D();
 
-        root = new Pane(canvas);
+        root = new StackPane(canvas);
+        root.setStyle("-fx-background-color: black;");
 
         createOverlays();
         createScene();
@@ -96,17 +102,24 @@ public class GameView {
         createInventoryView();
         createTraderView();
         createControlsOverlayView();
+        createSettingsOverlayView();
     }
 
     private void createPauseView() {
         pauseView = new PauseView(
                 this::togglePause,
                 this::openControlsOverlay,
+                this::openSettingsOverlay,
                 this::goToMenu,
                 () -> System.exit(0)
         );
 
         setupOverlay(pauseView);
+    }
+
+    private void createSettingsOverlayView() {
+        settingsOverlayView = new SettingsOverlayView(stage, this::backToPauseFromSettings);
+        setupOverlay(settingsOverlayView);
     }
 
     private void createGameOverView() {
@@ -142,6 +155,7 @@ public class GameView {
 
     private void createScene() {
         scene = new Scene(root, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+        scene.setFill(Color.BLACK);
     }
 
     private void setupControllers() {
@@ -349,6 +363,14 @@ public class GameView {
             return;
         }
 
+        if (settingsOpen) {
+            settingsOpen = false;
+            settingsOverlayView.setVisible(false);
+            pauseView.setVisible(true);
+            paused = true;
+            return;
+        }
+
         paused = !paused;
         pauseView.setVisible(paused);
     }
@@ -364,7 +386,9 @@ public class GameView {
         inventoryView.setVisible(false);
         traderView.setVisible(false);
         controlsOverlayView.setVisible(false);
+        settingsOverlayView.setVisible(false);
 
+        settingsOpen = false;
         paused = true;
         inventoryOpen = false;
         traderOpen = false;
@@ -496,6 +520,30 @@ public class GameView {
     }
 
     public boolean shouldUpdateGame() {
-        return !paused && !inventoryOpen && !traderOpen && !controlsOpen;
+        return !paused
+                && !inventoryOpen
+                && !traderOpen
+                && !controlsOpen
+                && !settingsOpen;
+    }
+
+    public void openSettingsOverlay() {
+        settingsOpen = true;
+        settingsOverlayView.setVisible(true);
+
+        pauseView.setVisible(false);
+        paused = true;
+    }
+
+    private void backToPauseFromSettings() {
+        settingsOpen = false;
+        settingsOverlayView.setVisible(false);
+
+        pauseView.setVisible(true);
+        paused = true;
+    }
+
+    public boolean isSettingsOpen() {
+        return settingsOpen;
     }
 }

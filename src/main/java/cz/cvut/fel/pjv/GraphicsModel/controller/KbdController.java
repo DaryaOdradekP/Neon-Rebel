@@ -40,7 +40,8 @@ public class KbdController implements EventHandler<KeyEvent> {
         if ((gameView.isPaused()
                 || gameView.isInventoryOpen()
                 || gameView.isTraderOpen()
-                || gameView.isControlsOpen())
+                || gameView.isControlsOpen()
+                || gameView.isSettingsOpen())
                 && code != KeyCode.ESCAPE
                 && code != KeyCode.TAB) {
             return;
