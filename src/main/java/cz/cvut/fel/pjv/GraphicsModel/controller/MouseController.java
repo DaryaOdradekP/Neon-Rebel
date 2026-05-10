@@ -23,7 +23,8 @@ public class MouseController implements EventHandler<MouseEvent> {
         if (gameView.isPaused()
                 || gameView.isInventoryOpen()
                 || gameView.isTraderOpen()
-                || gameView.isControlsOpen()) {
+                || gameView.isControlsOpen()
+                || gameView.isSettingsOpen()) {
             return;
         }
         if (mouseEvent.getEventType().equals(MouseEvent.MOUSE_MOVED)) {

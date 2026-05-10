@@ -7,6 +7,8 @@ import javafx.scene.layout.VBox;
 
 public class GameOverView extends VBox {
 
+    private final Label statsLabel;
+
     public GameOverView(Runnable onRestart, Runnable onMainMenu, Runnable onExit) {
         setSpacing(20);
         setAlignment(Pos.CENTER);
@@ -25,6 +27,13 @@ public class GameOverView extends VBox {
                         "-fx-font-size: 20px;"
         );
 
+        statsLabel = new Label();
+        statsLabel.setStyle(
+                "-fx-text-fill: #ffd700;" +
+                        "-fx-font-size: 18px;" +
+                        "-fx-line-spacing: 6px;"
+        );
+
         Button restartButton = UiButtonFactory.createRedButton("Restart");
         Button menuButton = UiButtonFactory.createRedButton("Main Menu");
         Button exitButton = UiButtonFactory.createRedButton("Exit");
@@ -33,7 +42,13 @@ public class GameOverView extends VBox {
         menuButton.setOnAction(event -> onMainMenu.run());
         exitButton.setOnAction(event -> onExit.run());
 
-        getChildren().addAll(title, subtitle, restartButton, menuButton, exitButton);
+        getChildren().addAll(title, subtitle, statsLabel, restartButton, menuButton, exitButton);
     }
 
+    public void updateStats(int gold, int itemsCount) {
+        statsLabel.setText(
+                "Gold: " + gold + "\n" +
+                        "Items: " + itemsCount
+        );
+    }
 }

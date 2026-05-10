@@ -1,14 +1,11 @@
 package cz.cvut.fel.pjv.GraphicsModel.view;
 
 import cz.cvut.fel.pjv.GraphicsModel.*;
-import cz.cvut.fel.pjv.GraphicsModel.controller.Cursor;
 import cz.cvut.fel.pjv.GraphicsModel.controller.KbdController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;
 import cz.cvut.fel.pjv.impl.Interactables.EnergyDrinkMachine;
 import cz.cvut.fel.pjv.impl.Interactables.Trader;
-import cz.cvut.fel.pjv.impl.items.Item;
-import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import javafx.animation.AnimationTimer;
@@ -19,12 +16,9 @@ import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.Paint;
 import javafx.stage.Stage;
-import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class GameView {
@@ -410,6 +404,11 @@ public class GameView {
     }
 
     public void showGameOver() {
+        gameOverView.updateStats(
+                model.getMain().getCoins(),
+                model.getMain().getInventory().getItems().size()
+        );
+
         gameOverView.setVisible(true);
 
         pauseView.setVisible(false);

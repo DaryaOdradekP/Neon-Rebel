@@ -2,10 +2,7 @@ package cz.cvut.fel.pjv.GraphicsModel;
 
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.GraphicsModel.view.MenuView;
-import cz.cvut.fel.pjv.impl.items.Item;
-import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.UnitStats;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import javafx.application.Application;
 import javafx.stage.Stage;
