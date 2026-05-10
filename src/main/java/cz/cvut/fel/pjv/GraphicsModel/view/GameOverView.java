@@ -19,6 +19,12 @@ public class GameOverView extends VBox {
                         "-fx-font-weight: bold;"
         );
 
+        Label subtitle = new Label("You died");
+        subtitle.setStyle(
+                "-fx-text-fill: white;" +
+                        "-fx-font-size: 20px;"
+        );
+
         Button restartButton = createButton("Restart");
         Button menuButton = createButton("Main Menu");
         Button exitButton = createButton("Exit");
@@ -27,7 +33,7 @@ public class GameOverView extends VBox {
         menuButton.setOnAction(event -> onMainMenu.run());
         exitButton.setOnAction(event -> onExit.run());
 
-        getChildren().addAll(title, restartButton, menuButton, exitButton);
+        getChildren().addAll(title, subtitle, restartButton, menuButton, exitButton);
     }
 
     private Button createButton(String text) {

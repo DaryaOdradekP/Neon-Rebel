@@ -45,7 +45,7 @@ public class NRApp extends Application {
 
         main.addCoins(10);
 
-        gameView = new GameView(model);
+        gameView = new GameView(model, () -> startGame(stage, multiplayer));
         gameView.setMenuView(menuView);
         gameView.show(stage);
     }

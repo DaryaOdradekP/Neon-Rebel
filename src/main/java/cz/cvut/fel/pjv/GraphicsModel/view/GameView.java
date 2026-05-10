@@ -45,6 +45,7 @@ public class GameView {
     private Trader currentTrader;
     private ControlsOverlayView controlsOverlayView;
     private boolean controlsOpen = false;
+    private final Runnable onRestart;
 
     private static final int HUD_X = 20;
 
@@ -62,8 +63,9 @@ public class GameView {
     private static final int BK_BAR_WIDTH = 150;
     private static final int BK_BAR_HEIGHT = 14;
 
-    public GameView(Model model) {
+    public GameView(Model model, Runnable onRestart) {
         this.model = model;
+        this.onRestart = onRestart;
 
         Canvas canvas = createCanvas();
         gc = canvas.getGraphicsContext2D();
@@ -105,7 +107,7 @@ public class GameView {
 
     private void createGameOverView() {
         gameOverView = new GameOverView(
-                this::goToMenu,
+                this::restartGame,
                 this::goToMenu,
                 () -> System.exit(0)
         );
@@ -437,6 +439,11 @@ public class GameView {
 
     public boolean isControlsOpen() {
         return controlsOpen;
+    }
+
+    private void restartGame() {
+        timer.stop();
+        onRestart.run();
     }
 
 }
