@@ -43,6 +43,8 @@ public class GameView {
     private InventoryView inventoryView;
     private TraderView traderView;
     private Trader currentTrader;
+    private ControlsOverlayView controlsOverlayView;
+    private boolean controlsOpen = false;
 
     private static final int HUD_X = 20;
 
@@ -87,11 +89,13 @@ public class GameView {
         createGameOverView();
         createInventoryView();
         createTraderView();
+        createControlsOverlayView();
     }
 
     private void createPauseView() {
         pauseView = new PauseView(
                 this::togglePause,
+                this::openControlsOverlay,
                 this::goToMenu,
                 () -> System.exit(0)
         );
@@ -117,6 +121,11 @@ public class GameView {
     private void createTraderView() {
         traderView = new TraderView(this::toggleTrader, images, this::buyTraderItem);
         setupOverlay(traderView);
+    }
+
+    private void createControlsOverlayView() {
+        controlsOverlayView = new ControlsOverlayView(this::backToPauseFromControls);
+        setupOverlay(controlsOverlayView);
     }
 
     private void setupOverlay(Pane pane) {
@@ -318,6 +327,14 @@ public class GameView {
     }
 
     public void togglePause() {
+        if (controlsOpen) {
+            controlsOpen = false;
+            controlsOverlayView.setVisible(false);
+            pauseView.setVisible(true);
+            paused = true;
+            return;
+        }
+
         paused = !paused;
         pauseView.setVisible(paused);
     }
@@ -402,5 +419,24 @@ public class GameView {
         return true;
     }
 
+    public void openControlsOverlay() {
+        controlsOpen = true;
+        controlsOverlayView.setVisible(true);
+
+        pauseView.setVisible(false);
+        paused = true;
+    }
+
+    private void backToPauseFromControls() {
+        controlsOpen = false;
+        controlsOverlayView.setVisible(false);
+
+        pauseView.setVisible(true);
+        paused = true;
+    }
+
+    public boolean isControlsOpen() {
+        return controlsOpen;
+    }
 
 }

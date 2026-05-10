@@ -26,9 +26,12 @@ public class KbdController implements EventHandler<KeyEvent> {
     public void handle(KeyEvent keyEvent) {
         KeyCode code = keyEvent.getCode();
 
-        if ((gameView.isPaused() || gameView.isInventoryOpen() || gameView.isTraderOpen())
+        if ((gameView.isPaused()
+                || gameView.isInventoryOpen()
+                || gameView.isTraderOpen()
+                || gameView.isControlsOpen())
                 && code != KeyCode.ESCAPE
-                && code != KeyCode.TAB && code != KeyCode.T) {
+                && code != KeyCode.TAB) {
             return;
         }
 

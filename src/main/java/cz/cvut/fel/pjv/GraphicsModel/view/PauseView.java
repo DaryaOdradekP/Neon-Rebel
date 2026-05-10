@@ -2,11 +2,12 @@ package cz.cvut.fel.pjv.GraphicsModel.view;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
 public class PauseView extends VBox {
 
-    public PauseView(Runnable onResume, Runnable onMainMenu, Runnable onExit) {
+    public PauseView(Runnable onResume, Runnable onControls, Runnable onMainMenu, Runnable onExit) {
         setSpacing(20);
         setAlignment(Pos.CENTER);
 
@@ -14,15 +15,24 @@ public class PauseView extends VBox {
                 "-fx-background-color: rgba(0, 0, 0, 0.75);"
         );
 
+        Label title = new Label("PAUSED");
+        title.setStyle(
+                "-fx-text-fill: #00f5ff;" +
+                        "-fx-font-size: 44px;" +
+                        "-fx-font-weight: bold;"
+        );
+
         Button resumeButton = createPauseButton("Resume");
+        Button controlsButton = createPauseButton("Controls");
         Button menuButton = createPauseButton("Main Menu");
         Button exitButton = createPauseButton("Exit");
 
         resumeButton.setOnAction(event -> onResume.run());
+        controlsButton.setOnAction(event -> onControls.run());
         menuButton.setOnAction(event -> onMainMenu.run());
         exitButton.setOnAction(event -> onExit.run());
 
-        getChildren().addAll(resumeButton, menuButton, exitButton);
+        getChildren().addAll(title, resumeButton, controlsButton, menuButton, exitButton);
     }
 
     private Button createPauseButton(String text) {
