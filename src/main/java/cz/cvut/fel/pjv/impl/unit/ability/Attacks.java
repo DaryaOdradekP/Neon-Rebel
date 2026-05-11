@@ -1,7 +1,7 @@
 package cz.cvut.fel.pjv.impl.unit.ability;
 
 public enum Attacks {
-    PUNCTURE(5,  50, 180, 0, 0),
+    PUNCTURE(10,  50, 180, 0, 0),
     PISTOL_SHOT(5, 5, 180, 0, 0),
     CHAIN_LIGHTNING(5, 5, 180, 3, 0),
     FIRE_BALL(5,  5, 180, 3, 5),

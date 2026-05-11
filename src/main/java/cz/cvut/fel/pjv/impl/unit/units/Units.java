@@ -7,7 +7,7 @@ public enum Units {
     DETECTIVE(10, 10, 10, 100, 100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
     DRWILLIAMS(10, 10, 10,100,  100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
     SECURITY(10, 10, 10,  100, 100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
-    OFFICER(10, 10, 10,  100,100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
+    OFFICER(11, 10, 10,  100,100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE),
     CHIEF(10, 10, 10, 100,100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE);
 
     private int health, concentrationPoints, cpRegen;
@@ -73,7 +73,7 @@ public enum Units {
     }
 
     public int getSpeed() {
-        return 100;
+        return speed;
     }
 
     public void setSpeed(int speed) {
