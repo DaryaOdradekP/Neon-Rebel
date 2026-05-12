@@ -55,16 +55,24 @@ public class Model {
 
     public void update() {
         main.setDirection(LevelUnitPositions.angleToCursor(main));
+
+        ai.update(System.nanoTime());
+
         for (GameUnit player : players) {
             player.update();
+
             if (player.getAttack() != null) {
                 player.getAttack().updateCD();
             }
         }
 
-        if (LevelUnitPositions.get().size() - players.length <= 0) currentLevel.getCurrentRoom().setCleared(true);
+        if (LevelUnitPositions.get().size() - players.length <= 0) {
+            currentLevel.getCurrentRoom().setCleared(true);
+        }
+
         for (GameUnit enemy : LevelUnitPositions.get()) {
             enemy.update();
+
             if (enemy.getAttack() != null) {
                 enemy.getAttack().updateCD();
             }

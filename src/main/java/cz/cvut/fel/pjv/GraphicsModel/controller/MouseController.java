@@ -3,8 +3,8 @@ package cz.cvut.fel.pjv.GraphicsModel.controller;
 import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.utils.Constants;
 import javafx.event.EventHandler;
-import javafx.event.EventType;
 import javafx.scene.input.MouseEvent;
 
 public class MouseController implements EventHandler<MouseEvent> {
@@ -27,9 +27,13 @@ public class MouseController implements EventHandler<MouseEvent> {
                 || gameView.isSettingsOpen()) {
             return;
         }
+
+        double offsetX = (Constants.WINDOW_WIDTH - Constants.getRoomWidth()) / 2.0;
+        double offsetY = (Constants.WINDOW_HEIGHT - Constants.getRoomHeight()) / 2.0;
+
         if (mouseEvent.getEventType().equals(MouseEvent.MOUSE_MOVED)) {
-            Cursor.setCursorX(mouseEvent.getSceneX());
-            Cursor.setCursorY(mouseEvent.getSceneY());
+            Cursor.setCursorX(mouseEvent.getSceneX() - offsetX);
+            Cursor.setCursorY(mouseEvent.getSceneY() - offsetY);
         } else if (mouseEvent.getEventType().equals(MouseEvent.MOUSE_CLICKED)) {
             main.onAttack();
         }
