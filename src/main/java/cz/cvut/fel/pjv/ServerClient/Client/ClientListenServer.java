@@ -4,13 +4,14 @@ import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
 import cz.cvut.fel.pjv.ServerClient.Communication.ConfirmRequest;
 import cz.cvut.fel.pjv.ServerClient.Communication.GameUnitPayload;
+import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
+import java.io.*;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
@@ -57,7 +58,11 @@ public class ClientListenServer implements Runnable{
         switch (typeCode) {
             case GameUnitPayload.PACKET_TYPE -> applyGameUnitPayloadToModel(GameUnitPayload.fromBytes(data, length));
             case ConfirmRequest.PACKET_TYPE -> manageConfirm(request);
-            case ClientManager.START_CODE -> com.setConnected(true);
+            case ClientManager.START_CODE -> {
+                com.setConnected(true);
+                getLevels();
+                com.setReady(true);
+            }
             default -> log.error("Unknow package type");
         }
 
@@ -98,7 +103,6 @@ public class ClientListenServer implements Runnable{
         DatagramPacket request = new DatagramPacket(this.buffer, this.buffer.length);
         try {
             socket.receive(request);
-//            log.info("Package received");
             manageRequest(request);
         } catch (IOException e) {
             log.info("Timeout");
@@ -114,6 +118,31 @@ public class ClientListenServer implements Runnable{
 
         try {
             socket.send(request);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void getLevels() {
+        try (PrintWriter printWriter = new PrintWriter(model.LEVEL_SAVE_FILE_PATH)) {
+
+            boolean is_listening = true;
+            while (is_listening) {
+                DatagramPacket request = new DatagramPacket(this.buffer, this.buffer.length);
+                socket.receive(request);
+
+                byte[] data = request.getData();
+                ByteArrayInputStream bais = new ByteArrayInputStream(data, 0, data.length);
+                DataInputStream dis = new DataInputStream(bais);
+
+                if (dis.readInt() == 0xFFFFFFFF) is_listening = false;
+                else {
+                    String line = dis.readUTF();
+                    printWriter.println(line);
+                }
+            }
+
+
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

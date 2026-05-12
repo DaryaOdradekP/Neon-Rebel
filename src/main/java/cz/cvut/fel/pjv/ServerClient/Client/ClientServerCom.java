@@ -10,14 +10,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.io.Serializable;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.LinkedList;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 public class ClientServerCom {
     private final DatagramSocket socket;
@@ -27,6 +25,7 @@ public class ClientServerCom {
     private final int port;
     private final GameUnit main;
     private boolean connected = false;
+    private boolean ready = false;
     private final LinkedList<Payload> queue = new LinkedList<>();
 
     private static final Logger log = LoggerFactory.getLogger(ClientServerCom.class);
@@ -105,5 +104,13 @@ public class ClientServerCom {
 
     public LinkedList<Payload> getQueue() {
         return queue;
+    }
+
+    public boolean isReady() {
+        return ready;
+    }
+
+    public void setReady(boolean ready) {
+        this.ready = ready;
     }
 }

@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 
 public class ClientModel extends Model {
 
+
     public ClientModel(GameUnit[] players, UnitManager unitManager) {
         super(players, unitManager);
     }
@@ -18,10 +19,8 @@ public class ClientModel extends Model {
 
     @Override
     public void update() {
-//        EnemyAI.update();
 
         for (GameUnit player : players) {
-//            player.update();
             if (player.getAttack() != null) {
                 player.getAttack().updateCD();
             }

@@ -31,7 +31,7 @@ import java.util.*;
 public abstract class Model {
 
     protected static final String SAVE_FILE_PATH = "savegame.json";
-    protected static final String LEVEL_SAVE_FILE_PATH = "savegame.txt";
+    public final String LEVEL_SAVE_FILE_PATH = "savegame.txt";
     protected GetLevelDataFromFile levelSaver;
     protected Level[] levels;
     protected final GameUnit[] players;

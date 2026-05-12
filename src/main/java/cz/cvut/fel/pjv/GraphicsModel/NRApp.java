@@ -32,6 +32,7 @@ public class NRApp extends Application {
         System.out.println("Levels loaded");
         ItemService itemService = new ItemService(com);
 
+
         model.loadGame();
         model.loadLevels(itemService);
 

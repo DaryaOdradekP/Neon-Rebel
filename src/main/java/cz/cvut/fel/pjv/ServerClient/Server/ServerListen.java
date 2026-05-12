@@ -4,6 +4,7 @@ import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.*;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
+import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
@@ -19,11 +20,15 @@ import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.FileReader;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Scanner;
 
 public class ServerListen implements Runnable{
     private final DatagramSocket socket;
@@ -67,6 +72,7 @@ public class ServerListen implements Runnable{
                 clientManager.addClient(request);
                 try {
                     socket.send(request);
+                    sendLevels();
                 } catch (IOException e) {
                     log.error(e.getMessage());
                 }
@@ -216,5 +222,54 @@ public class ServerListen implements Runnable{
 
     public void setIs_running(boolean is_running) {
         this.is_running = is_running;
+    }
+
+
+    public void sendLevels(){
+        int DATA=0, END=0xffffffff;
+
+        String fileName = model.LEVEL_SAVE_FILE_PATH;
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        DataOutputStream dos = new DataOutputStream(baos);
+
+        try (Scanner scanner = new Scanner(new FileReader(fileName));) {
+            while (scanner.hasNextLine()) {
+                baos.reset();
+                String line = scanner.nextLine();
+
+                dos.writeInt(DATA);
+                dos.writeChars(line);
+
+                byte[] payload = baos.toByteArray();
+                broadcast(payload);
+            }
+
+
+            dos.writeInt(END);
+            byte[] end = baos.toByteArray();
+            broadcast(end);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void broadcast(byte[] payload) {
+        if (payload == null || payload.length == 0) {
+            return;
+        }
+
+        for (ClientData client : clientManager.getData()) {
+            DatagramPacket packet = new DatagramPacket(
+                    payload,
+                    payload.length,
+                    client.clientAddress(),
+                    client.clientPort()
+            );
+            try {
+                socket.send(packet);
+            } catch (IOException e) {
+                log.error("Unable to send unit payload to {}:{}", client.clientAddress(), client.clientPort(), e);
+            }
+        }
     }
 }
