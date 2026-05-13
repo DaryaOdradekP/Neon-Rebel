@@ -28,13 +28,18 @@ public class NRApp extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         main.setAttack(new Attack(main, Attacks.PUNCTURE, unitManager));
-        ClientServerCom com = new ClientServerCom("localhost", model, main, 9876, unitManager);
-        System.out.println("Levels loaded");
-        ItemService itemService = new ItemService(com);
-
-
         model.loadGame();
-        model.loadLevels(itemService);
+        ClientServerCom com = new ClientServerCom("localhost", model, main, 9876, unitManager);
+        com.start();
+        ItemService itemService = new ItemService(com);
+        while (!com.isReady()) {
+            Thread.sleep(500);
+        }
+        System.out.println("Levels got");
+
+
+        model.loadLevels(itemService, model.LEVEL_SAVE_FILE_PATH);
+        System.out.println("Levels loaded");
 
         gameView = new GameView(model, main, com, unitManager);
 
@@ -44,10 +49,10 @@ public class NRApp extends Application {
         gameView.show(stage);
         stage.show();
 
-        com.start();
 
 
-        ServerNetworking serverNetworking = new ServerNetworking(9876);
-        serverNetworking.host();
+
+//        ServerNetworking serverNetworking = new ServerNetworking(9876);
+//        serverNetworking.host();
     }
 }

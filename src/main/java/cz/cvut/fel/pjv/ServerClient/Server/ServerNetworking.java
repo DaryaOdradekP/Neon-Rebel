@@ -29,7 +29,7 @@ public class ServerNetworking {
     }
 
     public void host() {
-        model.loadLevels(itemService);
+        model.loadLevels(itemService, "serverlevels.txt");
         ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(runnable -> {
             Thread t = new Thread(runnable);
             t.setDaemon(false);

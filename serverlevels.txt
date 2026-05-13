@@ -1,0 +1,14 @@
+Z
+500 500
+Trader 100 100
+
+A
+500 500
+Officer 100 100
+
+F
+500 500
+Trader 100 100
+
+STR
+ZAF

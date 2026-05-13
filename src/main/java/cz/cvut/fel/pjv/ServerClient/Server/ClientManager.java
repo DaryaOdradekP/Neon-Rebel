@@ -1,5 +1,6 @@
-package cz.cvut.fel.pjv.ServerClient.Communication;
+package cz.cvut.fel.pjv.ServerClient.Server;
 
+import cz.cvut.fel.pjv.ServerClient.Communication.ClientData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,15 +18,16 @@ public class ClientManager {
     public static final int END_CODE = 0x44495343;   // "DISC"
 
 
-    public void addClient(DatagramPacket request) {
+    public boolean addClient(DatagramPacket request) {
         ClientData client = new ClientData(request.getAddress(), request.getPort());
         if (clientData.contains(client)) {
             log.info("Client already present in Client list");
-            return;
+            return false;
         }
 
         log.info("Client added. {}", request.getAddress());
         clientData.add(client);
+        return true;
     }
 
     public ClientData[] getData() {

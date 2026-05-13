@@ -2,9 +2,7 @@ package cz.cvut.fel.pjv.ServerClient.Server;
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.ClientData;
-import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
 import cz.cvut.fel.pjv.ServerClient.Communication.GameUnitPayload;
-import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
@@ -14,7 +12,6 @@ import org.slf4j.LoggerFactory;
 import java.io.*;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.util.Scanner;
 
 public class ServerSend implements Runnable{
     private final DatagramSocket socket;
@@ -96,10 +93,6 @@ public class ServerSend implements Runnable{
     }
 
     public void send() {
-        if (clientManager.getData().length == 0) {
-            log.info("no Clients yet");
-            return;
-        }
         for (GameUnit unit : unitManager.get()) {
             sendUnit(unit);
         }

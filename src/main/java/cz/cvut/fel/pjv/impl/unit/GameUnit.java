@@ -275,6 +275,7 @@ public class GameUnit extends GameItem {
 
     public void onHit() {
         state.setState(States.HIT);
+        log.info("HP left {}", stats.getHealth());
     }
 
     public void update() {

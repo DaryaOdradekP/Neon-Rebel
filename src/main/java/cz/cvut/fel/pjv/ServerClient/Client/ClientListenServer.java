@@ -1,10 +1,9 @@
 package cz.cvut.fel.pjv.ServerClient.Client;
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
-import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
+import cz.cvut.fel.pjv.ServerClient.Server.ClientManager;
 import cz.cvut.fel.pjv.ServerClient.Communication.ConfirmRequest;
 import cz.cvut.fel.pjv.ServerClient.Communication.GameUnitPayload;
-import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
@@ -60,6 +59,7 @@ public class ClientListenServer implements Runnable{
             case ConfirmRequest.PACKET_TYPE -> manageConfirm(request);
             case ClientManager.START_CODE -> {
                 com.setConnected(true);
+                log.info("Connect confirmed");
                 getLevels();
                 com.setReady(true);
             }
@@ -128,17 +128,27 @@ public class ClientListenServer implements Runnable{
 
             boolean is_listening = true;
             while (is_listening) {
+                // Correct way to wrap the received data
                 DatagramPacket request = new DatagramPacket(this.buffer, this.buffer.length);
                 socket.receive(request);
 
-                byte[] data = request.getData();
-                ByteArrayInputStream bais = new ByteArrayInputStream(data, 0, data.length);
+                // Use request.getOffset() and request.getLength()!
+                ByteArrayInputStream bais = new ByteArrayInputStream(
+                        request.getData(),
+                        request.getOffset(),
+                        request.getLength()
+                );
                 DataInputStream dis = new DataInputStream(bais);
 
-                if (dis.readInt() == 0xFFFFFFFF) is_listening = false;
+                if (dis.readInt() == 0xFFFFFFFF) {
+                    is_listening = false;
+                    log.info("levels got!");
+                }
                 else {
                     String line = dis.readUTF();
+                    log.info("Received line: " + line); // Debug: Is data actually arriving?
                     printWriter.println(line);
+                    printWriter.flush(); // Force write to disk
                 }
             }
 

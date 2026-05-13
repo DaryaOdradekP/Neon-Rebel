@@ -105,9 +105,9 @@ public abstract class Model {
         }
     }
 
-    public void loadLevels(ItemService itemService) {
+    public void loadLevels(ItemService itemService, String fileName) {
         try {
-            levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players, itemService);
+            levelSaver = new GetLevelDataFromFile(fileName, players, itemService);
             levels = levelSaver.initLevels();
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e);

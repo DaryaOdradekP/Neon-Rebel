@@ -28,7 +28,7 @@ public class NRAppPL extends Application {
         ItemService itemService = new ItemService(com);
 
         model.loadGame();
-        model.loadLevels(itemService);
+        model.loadLevels(itemService, model.LEVEL_SAVE_FILE_PATH);
         System.out.println("Levels loaded");
         gameView = new GameView(model, main, com, unitManager);
         stage.setTitle("Client!");

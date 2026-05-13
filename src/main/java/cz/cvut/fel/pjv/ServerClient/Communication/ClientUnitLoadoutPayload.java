@@ -106,7 +106,7 @@ public record ClientUnitLoadoutPayload(
                 unit.getConcentrationPoints(),
                 unit.getMaxConcentrationPoints(),
                 unit.getSpeed(),
-                unit.getReach(),
+                100,
                 unit.getCoins(),
                 attackType,
                 attackDamage,

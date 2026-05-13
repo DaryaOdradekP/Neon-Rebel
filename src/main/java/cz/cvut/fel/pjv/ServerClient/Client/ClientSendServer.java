@@ -2,9 +2,9 @@ package cz.cvut.fel.pjv.ServerClient.Client;
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.*;
+import cz.cvut.fel.pjv.ServerClient.Server.ClientManager;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.UnitInventoryData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -94,7 +94,10 @@ public class ClientSendServer implements Runnable{
     }
 
     public void sendInventory(GameUnit main) {
+        log.info("sending inventory");
+        System.out.println("inventory");
         for (Item item : main.getInventory().getItems()) {
+            log.info("Sending item {}", item.getCodeName());
             ClientItemData data = ClientItemData.snapshot(item.getType(), main);
             sendItem(data);
         }

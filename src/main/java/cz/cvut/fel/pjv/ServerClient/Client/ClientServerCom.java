@@ -1,7 +1,7 @@
 package cz.cvut.fel.pjv.ServerClient.Client;
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
-import cz.cvut.fel.pjv.ServerClient.Communication.ClientManager;
+import cz.cvut.fel.pjv.ServerClient.Server.ClientManager;
 import cz.cvut.fel.pjv.ServerClient.Communication.InteractionRequest;
 import cz.cvut.fel.pjv.ServerClient.Communication.Payload;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;

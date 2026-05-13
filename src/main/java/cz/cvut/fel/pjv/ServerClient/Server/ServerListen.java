@@ -4,7 +4,6 @@ import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Communication.*;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
-import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
@@ -69,12 +68,13 @@ public class ServerListen implements Runnable{
 
         switch (typeCode) {
             case ClientManager.START_CODE -> {
-                clientManager.addClient(request);
-                try {
-                    socket.send(request);
-                    sendLevels();
-                } catch (IOException e) {
-                    log.error(e.getMessage());
+                if (clientManager.addClient(request)) {
+                    try {
+                        socket.send(request);
+                        sendLevels();
+                    } catch (IOException e) {
+                        log.error(e.getMessage());
+                    }
                 }
             }
             case ClientManager.END_CODE -> clientManager.disconnectClient(request);
@@ -108,6 +108,7 @@ public class ServerListen implements Runnable{
             return;
         }
         ItemService itemService = com.getItemService();
+        log.info("Item added {}", payload.item().getCodeName());
         itemService.tryObtainItem(unit, new Item(payload.item(), 0));
     }
 
@@ -155,7 +156,7 @@ public class ServerListen implements Runnable{
         unit.setMaxConcentrationPoints(payload.maxConcentrationPoints());
         unit.setConcentrationPoints(payload.concentrationPoints());
         unit.setSpeed(payload.speed());
-        unit.setReach(payload.reach());
+        unit.setReach(500);
         unit.setCoins(payload.coins());
 
         unit.setAttack(buildAttack(payload, unit));
@@ -225,29 +226,31 @@ public class ServerListen implements Runnable{
     }
 
 
-    public void sendLevels(){
-        int DATA=0, END=0xffffffff;
+    public void sendLevels() {
+        int DATA = 0, END = 0xffffffff;
+        String fileName = "serverlevels.txt";
 
-        String fileName = model.LEVEL_SAVE_FILE_PATH;
+        // Use a single BAOS/DOS for efficiency
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         DataOutputStream dos = new DataOutputStream(baos);
 
-        try (Scanner scanner = new Scanner(new FileReader(fileName));) {
+        try (Scanner scanner = new Scanner(new FileReader(fileName))) {
             while (scanner.hasNextLine()) {
-                baos.reset();
+                baos.reset(); // Clear buffer for new packet
                 String line = scanner.nextLine();
+                System.out.println("Line: " + line);
 
                 dos.writeInt(DATA);
-                dos.writeChars(line);
+                dos.writeUTF(line); // Changed from writeChars to writeUTF
 
-                byte[] payload = baos.toByteArray();
-                broadcast(payload);
+                broadcast(baos.toByteArray());
             }
 
-
+            // Send the termination packet
+            baos.reset();
             dos.writeInt(END);
-            byte[] end = baos.toByteArray();
-            broadcast(end);
+            broadcast(baos.toByteArray());
+
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
