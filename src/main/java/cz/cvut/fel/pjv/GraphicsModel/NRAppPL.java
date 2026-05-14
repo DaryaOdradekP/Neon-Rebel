@@ -6,6 +6,9 @@ import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
+import cz.cvut.fel.pjv.impl.unit.ability.FireBall;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import javafx.application.Application;
@@ -23,18 +26,26 @@ public class NRAppPL extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-
-        ClientServerCom com = new ClientServerCom("localhost", model, main, 9876, unitManager);
-        ItemService itemService = new ItemService(com);
-
+        main.setAttack(new FireBall(main, Attacks.FIRE_BALL, unitManager));
         model.loadGame();
+        ClientServerCom com = new ClientServerCom("localhost", model, main, 9876, unitManager);
+        com.start();
+        ItemService itemService = new ItemService(com);
+        while (!com.isReady()) {
+            Thread.sleep(500);
+        }
+        System.out.println("Levels got");
+
+
         model.loadLevels(itemService, model.LEVEL_SAVE_FILE_PATH);
         System.out.println("Levels loaded");
+
         gameView = new GameView(model, main, com, unitManager);
+
+
+
         stage.setTitle("Client!");
         gameView.show(stage);
         stage.show();
-
-        com.start();
     }
 }

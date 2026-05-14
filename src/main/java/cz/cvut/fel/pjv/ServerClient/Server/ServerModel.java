@@ -21,9 +21,6 @@ public class ServerModel extends Model {
 
         for (GameUnit player : this.players) {
             player.update();
-            if (player.getAttack() != null) {
-                player.getAttack().updateCD();
-            }
         }
 
         if (unitManager.get().size() - players.length <= 0) currentLevel.getCurrentRoom().setCleared(true);

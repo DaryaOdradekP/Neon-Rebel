@@ -2,9 +2,10 @@ package cz.cvut.fel.pjv.impl.unit.ability.Skills;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
+import cz.cvut.fel.pjv.impl.unit.ability.TargetSkill;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
-public class Heal implements Skill {
+public class Heal implements Skill, TargetSkill {
     private final int healPower;
     private final int CD;
     public int CDTimer = 0;
@@ -24,7 +25,19 @@ public class Heal implements Skill {
         if (CDTimer > 0 || unit.getConcentrationPoints() >= cPointsNeed) return;
         CDTimer = CD;
 
-        unitManager.closestToCursor().incrementHealthBy(-healPower);
+        unitManager.closestToCursor().heal(healPower);
+    }
+
+    @Override
+    public void executeSkill(GameUnit unit) {
+        if (CDTimer > 0 || unit.getConcentrationPoints() >= cPointsNeed) return;
+        CDTimer = CD;
+        unit.heal(healPower);
+    }
+
+    @Override
+    public int getSkillTargetId() {
+        return unitManager.closestToCursor().getId();
     }
 
     @Override

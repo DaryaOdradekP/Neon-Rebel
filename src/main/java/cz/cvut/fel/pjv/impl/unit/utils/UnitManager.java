@@ -71,8 +71,10 @@ public class UnitManager {
      */
         boolean hitBoxCond = target.getHitBox().getRadius() + gameUnit.getAttack().getWidth() >= hitBoxDist;
         boolean reachCond = gameUnit.getReach() >= Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2));
+        LOG.info("Reach log: distance: {}, unitReach: {}", Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2)), gameUnit.getReach());
+
         boolean dirCond = dirCond(gameUnit, target);
-        LOG.info("Attack log: hitBoxCond {} reachCond {} dirCond {}. unit Id: {}, targetId: {}; direction: {}", hitBoxCond, reachCond, dirCond, gameUnit.getId(), target.getId(),gameUnit.getDirection());
+        LOG.info("Attack log: hitBoxCond {} reachCond {} dirCond {}. unit Id: {}, targetId: {};", hitBoxCond, reachCond, dirCond, gameUnit.getId(), target.getId());
         return  hitBoxCond && reachCond && dirCond;
 
     }

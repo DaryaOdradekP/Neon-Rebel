@@ -299,6 +299,9 @@ public class GameUnit extends GameItem {
             posY += actVy;
         }
         effects.update(this);
+
+        if (  this.skill != null ) this.skill.updateCD();
+        if (this.attack != null) this.attack.updateCD();
     }
 
     public int getPrevState() {

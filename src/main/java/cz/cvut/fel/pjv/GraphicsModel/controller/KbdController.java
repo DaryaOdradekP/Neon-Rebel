@@ -3,6 +3,7 @@ package cz.cvut.fel.pjv.GraphicsModel.controller;
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
+import cz.cvut.fel.pjv.ServerClient.Communication.ClientSkillUseData;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import javafx.event.EventHandler;
 import javafx.scene.input.KeyCode;
@@ -51,7 +52,10 @@ public class KbdController implements EventHandler<KeyEvent> {
                 model.interact(main);
                 com.sendInterRequest();
             }
-            case Q -> main.onSkill();
+            case Q -> {
+                main.onSkill();
+                addSkillToQ();
+            }
             case SPACE -> main.onAttack();
             case ESCAPE -> gameView.goToMenu();
         }
@@ -75,6 +79,12 @@ public class KbdController implements EventHandler<KeyEvent> {
             return keyCode == KeyCode.A ? KeyCode.D : KeyCode.A;
         }
         return null;
+    }
+
+    private void addSkillToQ() {
+        int targetId = main.getSkill().getSkillTargetId();
+        ClientSkillUseData skillUseData = new ClientSkillUseData(targetId, main.getId());
+        com.addToQueue(skillUseData);
     }
 
 }

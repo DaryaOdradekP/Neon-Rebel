@@ -2,9 +2,10 @@ package cz.cvut.fel.pjv.impl.unit.ability.Skills;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
+import cz.cvut.fel.pjv.impl.unit.ability.TargetSkill;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
-public class ReactiveShield implements Skill {
+public class ReactiveShield implements Skill, TargetSkill {
     private final int CD;
     public int CDTimer = 0;
     private final int durationInit;
@@ -29,6 +30,19 @@ public class ReactiveShield implements Skill {
 
         target = unitManager.closestToCursor();
         target.setReactiveShield(true);
+    }
+
+    @Override
+    public void executeSkill(GameUnit unit) {
+        if (CDTimer > 0 || user.getConcentrationPoints() >= cPointsNeed) return;
+        CDTimer = CD;
+        duration = durationInit;
+        unit.setReactiveShield(true);
+    }
+
+    @Override
+    public int getSkillTargetId() {
+        return unitManager.closestToCursor().getId();
     }
 
     @Override

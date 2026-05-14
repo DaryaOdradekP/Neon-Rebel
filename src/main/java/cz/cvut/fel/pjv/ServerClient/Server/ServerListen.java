@@ -7,10 +7,7 @@ import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.ability.Attack;
-import cz.cvut.fel.pjv.impl.unit.ability.ChainLighting;
-import cz.cvut.fel.pjv.impl.unit.ability.FireBall;
-import cz.cvut.fel.pjv.impl.unit.ability.Skill;
+import cz.cvut.fel.pjv.impl.unit.ability.*;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.DoubleHold;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.Heal;
@@ -83,6 +80,7 @@ public class ServerListen implements Runnable{
             case ConfirmRequest.PACKET_TYPE -> applyConfirmRequest(new ClientData(request.getAddress(), request.getPort()));
             case ClientUnitLoadoutPayload.PACKET_TYPE -> applyClientUnitLoadout(ClientUnitLoadoutPayload.fromBytes(data, length));
             case ClientItemData.PACKET_TYPE -> addItemToClient(ClientItemData.fromBytes(data, length));
+            case ClientSkillUseData.PACKET_TYPE -> useUnitSkill(ClientSkillUseData.fromBytes(data, length));
             default -> log.error("unknown package type {}", typeCode);
         }
 
@@ -156,14 +154,26 @@ public class ServerListen implements Runnable{
         unit.setMaxConcentrationPoints(payload.maxConcentrationPoints());
         unit.setConcentrationPoints(payload.concentrationPoints());
         unit.setSpeed(payload.speed());
-        unit.setReach(500);
+        unit.setReach(payload.reach());
         unit.setCoins(payload.coins());
-
         unit.setAttack(buildAttack(payload, unit));
         unit.setSkill(buildSkill(payload, unit));
     }
 
+    public void useUnitSkill(ClientSkillUseData payload) {
+        GameUnit unit = unitManager.findById(payload.userId());
+        Skill unitSkill = unit.getSkill();
+        if (unitSkill == null) return;
+        if (unitSkill instanceof TargetSkill targetSkill) {
+            GameUnit target = unitManager.findById(payload.targetId());
+            targetSkill.executeSkill(target);
+        } else {
+            unitSkill.executeSkill();
+        }
+    }
+
     private Attack buildAttack(ClientUnitLoadoutPayload payload, GameUnit unit) {
+        log.info("Building attack: {}", payload.attackType());
         return switch (payload.attackType()) {
             case ClientUnitLoadoutPayload.ATTACK_FIRE_BALL -> new FireBall(
                     unit,

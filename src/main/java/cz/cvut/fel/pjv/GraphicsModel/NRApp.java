@@ -9,6 +9,7 @@ import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
@@ -28,9 +29,16 @@ public class NRApp extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         main.setAttack(new Attack(main, Attacks.PUNCTURE, unitManager));
+        main.setSkill(new Dash(main, 200 ,10));
         model.loadGame();
         ClientServerCom com = new ClientServerCom("localhost", model, main, 9876, unitManager);
         com.start();
+
+
+//        ServerNetworking serverNetworking = new ServerNetworking(9876);
+//        serverNetworking.host();
+
+
         ItemService itemService = new ItemService(com);
         while (!com.isReady()) {
             Thread.sleep(500);
@@ -52,7 +60,6 @@ public class NRApp extends Application {
 
 
 
-//        ServerNetworking serverNetworking = new ServerNetworking(9876);
-//        serverNetworking.host();
+
     }
 }

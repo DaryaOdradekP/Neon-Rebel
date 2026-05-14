@@ -2,6 +2,7 @@ package cz.cvut.fel.pjv.impl.unit.ability;
 
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
 public class ChainLighting extends Attack {
@@ -35,7 +36,7 @@ public class ChainLighting extends Attack {
     public void onAttack() {
         if (CDTimer > 0) return;
         else CDTimer = CD;
-
+        user.state.setState(States.SHOOTING);
         int finalDamage = getFinalDamage();
 
         GameUnit target = unitManager.findClosetAlignmentUnit(user, !user.isAlly());
