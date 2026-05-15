@@ -20,6 +20,15 @@ public class Inventory {
         return items.remove(item);
     }
 
+    public boolean removeItem(ItemType itemType) {
+        for (Item item : items) {
+            if (item.getType() == itemType) {
+                return items.remove(item);
+            }
+        }
+        return false;
+    }
+
     public List<Item> getItems() {
         return new ArrayList<>(items);
     }

@@ -117,8 +117,7 @@ public class ItemEffectManager {
     }
 
     private boolean hasQuantumOverloadSet(GameUnit unit) {
-        return unit.hasItem(ItemType.OVERCLOCK_CHIP)
-                && unit.hasItem(ItemType.ENERGY_CONDENSER);
+        return unit.hasItem(ItemType.QUANTUM_OVERLOAD);
     }
 
     // DATA PARASITE
@@ -199,8 +198,7 @@ public class ItemEffectManager {
     }
 
     private boolean hasNeonChaosSet(GameUnit unit) {
-        return unit.hasItem(ItemType.NEON_EMITTER)
-                && unit.hasItem(ItemType.FRAGMENTATION_CORE);
+        return unit.hasItem(ItemType.NEON_CHAOS);
     }
 
     // AUTO DEFIBRILLATOR

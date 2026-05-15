@@ -19,7 +19,9 @@ public enum ImgId {
     DATA_PARASITE("images/data_parasite.png"),
     RESONANCE_CRYSTAL("images/resonance_crystal.png"),
     FRAGMENTATION_CORE("images/fragmentation_core.png"),
-    AUTO_DEFIBRILLATOR("images/auto_defibrillator.png");
+    AUTO_DEFIBRILLATOR("images/auto_defibrillator.png"),
+    NEON_CHAOS("images/neon_chaos.png"),
+    QUANTUM_OVERLOAD("images/quantum_overload");
 
     private final String imageName;
     private double width, height;

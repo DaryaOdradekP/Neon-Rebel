@@ -57,7 +57,7 @@ public class NRApp extends Application {
         System.out.println("Levels loaded");
 
         // TODO remove test coins before final version
-        main.addCoins(10);
+        main.addCoins(100);
 
         gameView = new GameView(
                 model,

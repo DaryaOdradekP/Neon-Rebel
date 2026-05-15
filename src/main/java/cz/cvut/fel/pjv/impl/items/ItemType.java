@@ -57,6 +57,21 @@ public enum ItemType {
             ImgId.AUTO_DEFIBRILLATOR,
             ItemUsageType.AUTOMATIC,
             "Revives you once upon death"
+    ),
+    NEON_CHAOS(
+            "NeonChaos",
+            "Neon Chaos",
+            ImgId.NEON_CHAOS,
+            ItemUsageType.PASSIVE,
+            "Set: Neon Emitter + Fragmentation Core. Creates 5 neon projectiles."
+    ),
+
+    QUANTUM_OVERLOAD(
+            "QuantumOverload",
+            "Quantum Overload",
+            ImgId.QUANTUM_OVERLOAD,
+            ItemUsageType.PASSIVE,
+            "Set: Overclock Chip + Energy Condenser. Every 5th projectile deals more damage and restores energy."
     );
 
     public enum ItemUsageType {

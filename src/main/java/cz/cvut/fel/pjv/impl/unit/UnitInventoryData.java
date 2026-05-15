@@ -16,11 +16,35 @@ public class UnitInventoryData {
     }
 
     public boolean addItemToInventory(Item item) {
-        return inventory.addItem(item);
+        boolean added = inventory.addItem(item);
+
+        if (added) {
+            combineSetsIfPossible();
+        }
+
+        return added;
     }
 
     public boolean hasItem(ItemType itemType) {
-        return inventory.hasItem(itemType);
+        if (inventory.hasItem(itemType)) {
+            return true;
+        }
+
+        return isItemPartOfOwnedSet(itemType);
+    }
+
+    private boolean isItemPartOfOwnedSet(ItemType itemType) {
+        if (inventory.hasItem(ItemType.NEON_CHAOS)) {
+            return itemType == ItemType.NEON_EMITTER
+                    || itemType == ItemType.FRAGMENTATION_CORE;
+        }
+
+        if (inventory.hasItem(ItemType.QUANTUM_OVERLOAD)) {
+            return itemType == ItemType.OVERCLOCK_CHIP
+                    || itemType == ItemType.ENERGY_CONDENSER;
+        }
+
+        return false;
     }
 
     public int countItem(ItemType itemType) {
@@ -41,5 +65,35 @@ public class UnitInventoryData {
 
     public void clearInventory() {
         inventory.clear();
+    }
+
+    private void combineSetsIfPossible() {
+        combineSet(
+                ItemType.NEON_EMITTER,
+                ItemType.FRAGMENTATION_CORE,
+                ItemType.NEON_CHAOS
+        );
+
+        combineSet(
+                ItemType.OVERCLOCK_CHIP,
+                ItemType.ENERGY_CONDENSER,
+                ItemType.QUANTUM_OVERLOAD
+        );
+    }
+
+    private void combineSet(ItemType firstItem, ItemType secondItem, ItemType setItem) {
+        if (inventory.hasItem(setItem)) {
+            return;
+        }
+
+        if (!inventory.hasItem(firstItem) || !inventory.hasItem(secondItem)) {
+            return;
+        }
+
+        inventory.removeItem(firstItem);
+        inventory.removeItem(secondItem);
+        inventory.addItem(new Item(setItem, 0));
+
+        collectedItemTypes.add(setItem);
     }
 }

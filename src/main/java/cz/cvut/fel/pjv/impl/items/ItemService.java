@@ -17,7 +17,7 @@ public class ItemService {
             return false;
         }
 
-        return !unit.hasCollectedItem(itemType);
+        return !unit.hasCollectedItem(itemType) && !unit.hasItem(itemType);
     }
 
     public boolean tryObtainItem(GameUnit unit, Item item) {
