@@ -67,6 +67,10 @@ public class UnitInventoryData {
         inventory.clear();
     }
 
+    public boolean removeItemFromInventory(ItemType itemType) {
+        return inventory.removeItem(itemType);
+    }
+
     private void combineSetsIfPossible() {
         combineSet(
                 ItemType.NEON_EMITTER,

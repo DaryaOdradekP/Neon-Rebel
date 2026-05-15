@@ -65,7 +65,13 @@ public enum ItemType {
             ItemUsageType.PASSIVE,
             "Set: Neon Emitter + Fragmentation Core. Creates 5 neon projectiles."
     ),
-
+    SECRET_KEY(
+            "SecretKey",
+            "Secret Key",
+            ImgId.SECRET_KEY,
+            ItemUsageType.PASSIVE,
+            "A one-use key that opens the secret room."
+    ), 
     QUANTUM_OVERLOAD(
             "QuantumOverload",
             "Quantum Overload",

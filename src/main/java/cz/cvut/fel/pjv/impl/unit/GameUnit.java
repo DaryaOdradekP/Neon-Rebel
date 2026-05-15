@@ -380,4 +380,8 @@ public class GameUnit extends GameItem {
         stats.addCoins(amount);
     }
 
+    public boolean removeItemFromInventory(ItemType itemType) {
+        return inventoryData.removeItemFromInventory(itemType);
+    }
+
 }

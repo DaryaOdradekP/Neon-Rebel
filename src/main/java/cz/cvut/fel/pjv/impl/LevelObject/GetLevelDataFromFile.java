@@ -8,6 +8,7 @@ import cz.cvut.fel.pjv.impl.Interactables.IntractableGameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Trader;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemPickup;
+import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
@@ -35,7 +36,7 @@ public class GetLevelDataFromFile {
     private Scanner scanner;
     private PrintWriter printWriter;
     private final EnemyAI ai;
-    private static final String[] codeNames = {"Secret", "Trader", "Drink", "Officer", "Security", "Chief", "Boss"};
+    private static final String[] codeNames = {"Secret", "Trader", "Drink", "Officer", "Security", "Chief", "Boss", "Key"};
 
     private final Logger LOG = LoggerFactory.getLogger(GetLevelDataFromFile.class);
 
@@ -46,7 +47,7 @@ public class GetLevelDataFromFile {
         this.ai = ai;
     }
 
-    public Interactable createItemPickup(double posX, double posY, ImgId imgId, Item item) {
+    public IntractableGameItem createItemPickup(double posX, double posY, ImgId imgId, Item item) {
         return new ItemPickup(posX, posY, imgId, item);
     }
 
@@ -219,6 +220,10 @@ public class GetLevelDataFromFile {
                 enemies.add(boss);
                 ai.addElder(boss);
             }
+            else if (type.equals(codeNames[7])) {
+                LOG.info("Found object: " + codeNames[7]);
+                interactables.add(createKeyPickup(posX, posY));
+            }
             else {
                 LOG.error("Unknown object found in '{}' skipping it. Object: {}", name, line);
             }
@@ -334,5 +339,13 @@ public class GetLevelDataFromFile {
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e);
         }
+    }
+    public IntractableGameItem createKeyPickup(double posX, double posY) {
+        return new ItemPickup(
+                posX,
+                posY,
+                ImgId.SECRET_KEY,
+                new Item(ItemType.SECRET_KEY, 0)
+        );
     }
 }

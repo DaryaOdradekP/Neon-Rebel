@@ -10,6 +10,7 @@ import cz.cvut.fel.pjv.impl.Interactables.Trader;
 import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
 import cz.cvut.fel.pjv.impl.LevelObject.Room;
 import cz.cvut.fel.pjv.impl.items.Item;
+import cz.cvut.fel.pjv.impl.items.ItemPickup;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.ImgSrcData;
@@ -281,10 +282,13 @@ public class Model {
         for (Door door : currentLevel.getCurrentRoom().getDoors()) {
             drawables.add(new Drawable(door.imgId, door.getPosX(), door.getPosY()));
         }
-        for (GameItem Interactable : currentLevel.getCurrentRoom().getInteractables()) {
-            drawables.add(new Drawable(Interactable.imgId, Interactable.getPosX(), Interactable.getPosY()));
-        }
+        for (GameItem interactable : currentLevel.getCurrentRoom().getInteractables()) {
+            if (interactable instanceof ItemPickup itemPickup && itemPickup.isCollected()) {
+                continue;
+            }
 
+            drawables.add(new Drawable(interactable.imgId, interactable.getPosX(), interactable.getPosY()));
+        }
 
         return drawables.toArray(new Drawable[0]);
     }
@@ -417,6 +421,14 @@ public class Model {
 
             if (interactable instanceof EnergyDrinkMachine) {
                 return "Press E to use machine";
+            }
+
+            if (interactable instanceof ItemPickup itemPickup) {
+                if (itemPickup.getItem().getType() == ItemType.SECRET_KEY) {
+                    return "Press E to pick up key";
+                }
+
+                return "Press E to pick up item";
             }
 
             return "Press E to interact";

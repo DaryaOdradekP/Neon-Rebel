@@ -4,9 +4,10 @@ import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.Interactables.InteractionResult;
+import cz.cvut.fel.pjv.impl.Interactables.IntractableGameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
-public class ItemPickup extends GameItem implements Interactable {
+public class ItemPickup extends IntractableGameItem {
 
     private static final double INTERACTION_DISTANCE = 50.0;
 

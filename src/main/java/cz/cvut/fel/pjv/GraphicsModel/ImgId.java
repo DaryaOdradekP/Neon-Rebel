@@ -21,7 +21,8 @@ public enum ImgId {
     FRAGMENTATION_CORE("images/fragmentation_core.png"),
     AUTO_DEFIBRILLATOR("images/auto_defibrillator.png"),
     NEON_CHAOS("images/neon_chaos.png"),
-    QUANTUM_OVERLOAD("images/quantum_overload");
+    QUANTUM_OVERLOAD("images/quantum_overload"),
+    SECRET_KEY("images/secret_key.png");
 
     private final String imageName;
     private double width, height;
