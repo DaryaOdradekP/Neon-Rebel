@@ -2,8 +2,12 @@ package cz.cvut.fel.pjv.impl.Interactables;
 
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class SecretDoor extends Door{
+    private static final Logger log = LoggerFactory.getLogger(SecretDoor.class);
+
     public SecretDoor(double posX, double posY, char name) {
         super(posX, posY, name);
     }
@@ -33,7 +37,7 @@ public class SecretDoor extends Door{
         if (!gameUnit.hasItem(ItemType.SECRET_KEY)) {
             return InteractionResult.NO_ITEMS;
         }
-
+        log.info("Unit {} have the key", gameUnit.hasItem(ItemType.SECRET_KEY) ? "does" : "doesn't");
         return InteractionResult.SUCCESS;
     }
 }

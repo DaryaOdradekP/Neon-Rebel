@@ -44,6 +44,7 @@ public class ServerModel extends Model {
             if (door.canInteractWith(player)) {
                 name = door.getName();
                 initRoom(name);
+                door.onInteraction(player);
 
                 unitManager.reset();
                 unitManager.set(players);

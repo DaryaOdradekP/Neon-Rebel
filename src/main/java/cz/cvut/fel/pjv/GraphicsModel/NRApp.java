@@ -7,9 +7,11 @@ import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
 import cz.cvut.fel.pjv.ServerClient.Server.ServerNetworking;
 import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.ability.Attack;
-import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
+import cz.cvut.fel.pjv.impl.unit.ability.*;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.DoubleHold;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.Heal;
+import cz.cvut.fel.pjv.impl.unit.ability.Skills.ReactiveShield;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
@@ -22,7 +24,7 @@ public class NRApp extends Application {
     private MenuView menuView;
     private final GameSettings gameSettings = new GameSettings();
     private final UnitManager unitManager = new UnitManager();
-    private final GameUnit main = new GameUnit(100, 100, true, 1, Units.DETECTIVE);
+    private GameUnit main;
     private ClientServerCom com;
 
     private Model model;
@@ -41,8 +43,6 @@ public class NRApp extends Application {
 
         stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
         stage.setFullScreenExitHint("");
-        main.setAttack(new Attack(main, Attacks.PUNCTURE, unitManager));
-        main.setSkill(new Dash(main, 200, 180));
 
         menuView.show();
     }
@@ -53,13 +53,14 @@ public class NRApp extends Application {
         if (multiplayer) {
 
         } else {
+            main = createMainUnit();
             GameUnit[] players = new GameUnit[]{main};
             EnemyAI ai = new EnemyAI(players, unitManager);
             model = new SinglePlayerModel(main, unitManager, ai);
             model.loadGame();
         }
 
-        model.loadLevels(new ItemService(), "savegame.txt");
+        model.loadLevels(new ItemService(com), "savegame.txt");
 
         System.out.println("Levels loaded");
 
@@ -91,7 +92,8 @@ public class NRApp extends Application {
         new ServerNetworking(port).host();
         GameUnit[] players;
 
-        GameUnit secondPlayer = new GameUnit(200, 100, true, 2, Units.DETECTIVE);
+        main = createMainUnit();
+        GameUnit secondPlayer = new GameUnit(200, 100, true, main.getId() == 1 ? 2 : 1, Units.DETECTIVE);
         players = new GameUnit[]{main, secondPlayer};
         EnemyAI ai = new EnemyAI(players, unitManager);
 
@@ -99,6 +101,13 @@ public class NRApp extends Application {
         model.loadGame();
         com = new ClientServerCom("localhost", model, main, port, unitManager);
         com.start();
+        while (!com.isReady()) {
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
 
         startGame(stage, true);
     }
@@ -107,7 +116,8 @@ public class NRApp extends Application {
         System.out.println("Connecting to " + serverAddress + ":" + port);
         GameUnit[] players;
 
-        GameUnit secondPlayer = new GameUnit(200, 100, true, 2, Units.DETECTIVE);
+        main = createMainUnit();
+        GameUnit secondPlayer = new GameUnit(200, 100, true, main.getId() == 1 ? 2 : 1, Units.DETECTIVE);
         players = new GameUnit[]{main, secondPlayer};
         EnemyAI ai = new EnemyAI(players, unitManager);
 
@@ -124,5 +134,47 @@ public class NRApp extends Application {
         }
 
         startGame(stage, true);
+    }
+
+    private GameUnit createMainUnit() {
+        int id;
+        Units selectedUnit;
+        switch (menuView.getPlayerLoadout().getCharacter()) {
+            case DETECTIVE -> {
+                selectedUnit = Units.DETECTIVE;
+                id = 1;
+            }
+            case DR_WILLIAMS -> {
+                selectedUnit = Units.DR_WILLIAMS;
+                id = 2;
+            }
+            default -> {
+                selectedUnit = Units.ELDERLY_MAN;
+                id = 0;
+            }
+        };
+
+        GameUnit unit = new GameUnit(100, 100, true, id, selectedUnit);
+        unit.setAttack(createSelectedAttack(unit));
+        unit.setSkill(createSelectedSkill(unit));
+        return unit;
+    }
+
+    private Attack createSelectedAttack(GameUnit unit) {
+        return switch (menuView.getPlayerLoadout().getAttack()) {
+            case PUNCTURE -> new Attack(unit, Attacks.PUNCTURE, unitManager);
+            case PISTOL_SHOT -> new Attack(unit, Attacks.PISTOL_SHOT, unitManager);
+            case CHAIN_LIGHTNING -> new ChainLighting(unit, Attacks.CHAIN_LIGHTNING, unitManager);
+            case FIRE_BALL -> new FireBall(unit, Attacks.FIRE_BALL, unitManager);
+        };
+    }
+
+    private Skill createSelectedSkill(GameUnit unit) {
+        return switch (menuView.getPlayerLoadout().getSkill()) {
+            case DASH -> new Dash(unit, 200, 180);
+            case DOUBLE_HOLD -> new DoubleHold(unit, 180, 180);
+            case HEAL -> new Heal(unit, 10, 180, unitManager);
+            case REACTIVE_SHIELD -> new ReactiveShield(180, 180, unit, unitManager);
+        };
     }
 }

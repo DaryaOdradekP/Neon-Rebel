@@ -10,15 +10,17 @@ Security 200 200
 A
 700 500
 Key 350 250
-Officer 100 100
-Security 300 300
-Officer 444 444
 
 B
 1000 500
-Drink 500 500
 Officer 100 100
 Officer 300 300
+Trader 200 200
+Secret 800 100
+
+S
+700 600
+Drink 100 100
 Trader 200 200
 
 C
@@ -26,4 +28,4 @@ C
 Boss 100 100
 
 STR
-ZAC
+ZABC

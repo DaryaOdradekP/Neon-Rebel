@@ -51,7 +51,7 @@ public class GetLevelDataFromFile {
     }
 
     public IntractableGameItem createItemPickup(double posX, double posY, ImgId imgId, Item item) {
-        return new ItemPickup(posX, posY, imgId, item);
+        return new ItemPickup(posX, posY, imgId, item, itemService);
     }
 
     public String getSaveFileName() {
@@ -353,7 +353,8 @@ public class GetLevelDataFromFile {
                 posX,
                 posY,
                 ImgId.SECRET_KEY,
-                new Item(ItemType.SECRET_KEY, 0)
+                new Item(ItemType.SECRET_KEY, 0),
+                itemService
         );
     }
 }

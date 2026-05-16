@@ -167,6 +167,19 @@ public class UnitManager {
         return closest;
     }
 
+    public GameUnit closestToCursor(boolean isAlly) {
+        GameUnit closest = null;
+
+        double closestDist = Double.POSITIVE_INFINITY;
+        for (GameUnit unit : units) {
+            if (toCursorDistance(unit) < closestDist && unit.isAlly() == isAlly) {
+                closestDist = toCursorDistance(unit);
+                closest = unit;
+            }
+        }
+        return closest;
+    }
+
     public double toCursorDistance(GameUnit gameUnit) {
         return Math.sqrt(Math.pow(Cursor.getCursorX() - (gameUnit.getPosX() + gameUnit.getHitBox().getxOffset()), 2)
                 + Math.pow(Cursor.getCursorY() - (gameUnit.getPosY() + gameUnit.getHitBox().getxOffset()), 2));

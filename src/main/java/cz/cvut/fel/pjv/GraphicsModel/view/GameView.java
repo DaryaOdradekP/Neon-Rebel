@@ -267,6 +267,7 @@ public class GameView {
         }
 
         if (main.getHealth() <= 0 && !gameOverView.isVisible()) {
+
             showGameOver();
         }
 

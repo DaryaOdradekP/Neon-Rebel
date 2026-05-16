@@ -27,6 +27,9 @@ import java.nio.ByteOrder;
 import java.util.Scanner;
 
 public class ServerListen implements Runnable{
+    public static final int LEVEL_DATA_PACKET = 0x4C564C44; // "LVLD"
+    public static final int LEVEL_END_PACKET = 0x4C564C45;  // "LVLE"
+
     private final DatagramSocket socket;
     private final Model model;
     private final ClientManager clientManager;
@@ -237,8 +240,8 @@ public class ServerListen implements Runnable{
 
 
     public void sendLevels() {
-        int DATA = 0, END = 0xffffffff;
         String fileName = "serverlevels.txt";
+        int sequenceNumber = 0;
 
         // Use a single BAOS/DOS for efficiency
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -250,7 +253,8 @@ public class ServerListen implements Runnable{
                 String line = scanner.nextLine();
                 System.out.println("Line: " + line);
 
-                dos.writeInt(DATA);
+                dos.writeInt(LEVEL_DATA_PACKET);
+                dos.writeInt(sequenceNumber++);
                 dos.writeUTF(line); // Changed from writeChars to writeUTF
 
                 broadcast(baos.toByteArray());
@@ -258,7 +262,7 @@ public class ServerListen implements Runnable{
 
             // Send the termination packet
             baos.reset();
-            dos.writeInt(END);
+            dos.writeInt(LEVEL_END_PACKET);
             broadcast(baos.toByteArray());
 
         } catch (IOException e) {

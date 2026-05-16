@@ -6,6 +6,8 @@ import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.Interactables.InteractionResult;
 import cz.cvut.fel.pjv.impl.Interactables.IntractableGameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ItemPickup extends IntractableGameItem {
 
@@ -15,10 +17,12 @@ public class ItemPickup extends IntractableGameItem {
     private final ItemService itemService;
     private boolean collected;
 
-    public ItemPickup(double posX, double posY, ImgId imgId, Item item) {
+    private static Logger log = LoggerFactory.getLogger(ItemPickup.class);
+
+    public ItemPickup(double posX, double posY, ImgId imgId, Item item, ItemService itemService) {
         super(posX, posY, imgId);
         this.item = item;
-        this.itemService = new ItemService();
+        this.itemService = itemService;
         this.collected = false;
     }
 
@@ -70,6 +74,7 @@ public class ItemPickup extends IntractableGameItem {
             return InteractionResult.CANNOT_INTERACT;
         }
 
+        log.info("Item picked up {}", item.getCodeName());
         collected = true;
         return InteractionResult.SUCCESS;
     }

@@ -27,7 +27,10 @@ public class ClientModel extends Model {
             }
         }
 
-        if (unitManager.get().size() - players.length <= 0) currentLevel.getCurrentRoom().setCleared(true);
+        if (unitManager.get().size() - players.length <= 0) {
+            currentLevel.getCurrentRoom().setCleared(true);
+        }
+
         int lastId = currentLevel.getCurrentRoom().getLastId();
         currentLevel.getCurrentRoom().setLastId(lastId + ai.updateBossStatus(lastId));
     }

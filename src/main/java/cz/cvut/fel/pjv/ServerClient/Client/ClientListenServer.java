@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.ServerClient.Client;
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
+import cz.cvut.fel.pjv.ServerClient.Server.ServerListen;
 import cz.cvut.fel.pjv.ServerClient.Server.ClientManager;
 import cz.cvut.fel.pjv.ServerClient.Communication.ConfirmRequest;
 import cz.cvut.fel.pjv.ServerClient.Communication.GameUnitPayload;
@@ -71,7 +72,7 @@ public class ClientListenServer implements Runnable{
     public void applyGameUnitPayloadToModel(GameUnitPayload payload) {
         GameUnit unit = unitManager.findById(payload.id());
         if (unit == null) {
-            log.error("Unknown unit Id. Skipping");
+            log.error("Unknown unit Id: {}. Skipping", payload.id());
             return;
         }
 //        log.info("Managing package");
@@ -127,6 +128,7 @@ public class ClientListenServer implements Runnable{
         try (PrintWriter printWriter = new PrintWriter(model.LEVEL_SAVE_FILE_PATH)) {
 
             boolean is_listening = true;
+            int previousSequenceNumber = -1;
             while (is_listening) {
                 // Correct way to wrap the received data
                 DatagramPacket request = new DatagramPacket(this.buffer, this.buffer.length);
@@ -140,15 +142,14 @@ public class ClientListenServer implements Runnable{
                 );
                 DataInputStream dis = new DataInputStream(bais);
 
-                if (dis.readInt() == 0xFFFFFFFF) {
+                int packetType = dis.readInt();
+
+                if (packetType == ServerListen.LEVEL_END_PACKET) {
                     is_listening = false;
                     log.info("levels got!");
                 }
-                else {
-                    String line = dis.readUTF();
-                    log.info("Received line: " + line); // Debug: Is data actually arriving?
-                    printWriter.println(line);
-                    printWriter.flush(); // Force write to disk
+                else if (packetType == ServerListen.LEVEL_DATA_PACKET) {
+                    previousSequenceNumber = handleLevelDataPacket(dis, printWriter, previousSequenceNumber);
                 }
             }
 
@@ -156,5 +157,25 @@ public class ClientListenServer implements Runnable{
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private int handleLevelDataPacket(DataInputStream dis,
+                                      PrintWriter printWriter,
+                                      int previousSequenceNumber) throws IOException {
+        int sequenceNumber = dis.readInt();
+        String line = dis.readUTF();
+        if (sequenceNumber < previousSequenceNumber) {
+            log.info(
+                    "Skipping out-of-order level packet. Sequence: {}, previous: {}",
+                    sequenceNumber,
+                    previousSequenceNumber
+            );
+            return previousSequenceNumber;
+        }
+
+        log.info("Received line: " + line); // Debug: Is data actually arriving?
+        printWriter.println(line);
+        printWriter.flush(); // Force write to disk
+        return sequenceNumber;
     }
 }

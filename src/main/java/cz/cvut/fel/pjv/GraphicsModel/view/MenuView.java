@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.GraphicsModel.view;
 
 import cz.cvut.fel.pjv.GraphicsModel.GameSettings;
+import cz.cvut.fel.pjv.GraphicsModel.PlayerLoadout;
 import javafx.animation.ScaleTransition;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -17,8 +18,10 @@ public class MenuView {
     private final Stage stage;
     private final Scene scene;
     private final Scene multiplayerScene;
+    private final Scene characterCreationScene;
     private final ControlsView controlsView;
     private final SettingsView settingsView;
+    private final PlayerLoadout playerLoadout = new PlayerLoadout();
 
     public MenuView(Stage stage,
                     Runnable onSinglePlayer,
@@ -51,6 +54,7 @@ public class MenuView {
 
         Button singlePlayerButton = UiButtonFactory.createBlueButton("Singleplayer");
         Button multiPlayerButton = UiButtonFactory.createBlueButton("Multiplayer");
+        Button characterCreationButton = UiButtonFactory.createBlueButton("CharakterCreation");
         Button controlsButton = UiButtonFactory.createBlueButton("Controls");
         Button settingsButton = UiButtonFactory.createBlueButton("Settings");
         Button exitButton = UiButtonFactory.createBlueButton("Exit");
@@ -66,6 +70,8 @@ public class MenuView {
         singlePlayerButton.setOnAction(event -> onSinglePlayer.run());
 
         multiPlayerButton.setOnAction(event -> showMultiplayerMenu());
+
+        characterCreationButton.setOnAction(event -> showCharacterCreationMenu());
 
         controlsButton.setOnAction(event -> controlsView.show());
 
@@ -84,6 +90,7 @@ public class MenuView {
                 subtitle,
                 singlePlayerButton,
                 multiPlayerButton,
+                characterCreationButton,
                 controlsButton,
                 settingsButton,
                 exitButton
@@ -91,6 +98,7 @@ public class MenuView {
 
         scene = new Scene(root, 800, 600);
         multiplayerScene = createMultiplayerScene(onHost, onConnect);
+        characterCreationScene = createCharacterCreationScene();
     }
 
     private Scene createMultiplayerScene(BiConsumer<String, Integer> onHost,
@@ -199,6 +207,163 @@ public class MenuView {
     private void showMultiplayerMenu() {
         stage.setScene(multiplayerScene);
         stage.show();
+    }
+
+    private Scene createCharacterCreationScene() {
+        Label title = new Label("CHARAKTER CREATION");
+        title.setStyle(
+                "-fx-text-fill: #00f5ff;" +
+                        "-fx-font-size: 44px;" +
+                        "-fx-font-weight: bold;"
+        );
+
+        Label characterLabel = createSectionLabel("Character");
+        Label attackLabel = createSectionLabel("Attack");
+        Label skillLabel = createSectionLabel("Skill");
+        Label selectedLabel = createSectionLabel("");
+
+        Button detectiveButton = UiButtonFactory.createWideBlueButton("Detective");
+        Button doctorButton = UiButtonFactory.createWideBlueButton("Dr. Williams");
+
+        Button attackOneButton = UiButtonFactory.createWideBlueButton("");
+        Button attackTwoButton = UiButtonFactory.createWideBlueButton("");
+        Button skillOneButton = UiButtonFactory.createWideBlueButton("");
+        Button skillTwoButton = UiButtonFactory.createWideBlueButton("");
+        Button backButton = UiButtonFactory.createWideBlueButton("Back");
+
+        Runnable refreshOptions = () -> {
+            if (playerLoadout.getCharacter() == PlayerLoadout.CharacterChoice.DETECTIVE) {
+                attackOneButton.setText("PUNCTURE");
+                attackTwoButton.setText("PISTOL_SHOT");
+                skillOneButton.setText("Dash");
+                skillTwoButton.setText("DoubleHold");
+            } else {
+                attackOneButton.setText("ChainLighting");
+                attackTwoButton.setText("FireBall");
+                skillOneButton.setText("Heal");
+                skillTwoButton.setText("ReactiveShield");
+            }
+
+            selectedLabel.setText(
+                    "Selected: " + getCharacterText() +
+                            " / " + getAttackText() +
+                            " / " + getSkillText()
+            );
+        };
+
+        detectiveButton.setOnAction(event -> {
+            playerLoadout.setCharacter(PlayerLoadout.CharacterChoice.DETECTIVE);
+            refreshOptions.run();
+        });
+
+        doctorButton.setOnAction(event -> {
+            playerLoadout.setCharacter(PlayerLoadout.CharacterChoice.DR_WILLIAMS);
+            refreshOptions.run();
+        });
+
+        attackOneButton.setOnAction(event -> {
+            if (playerLoadout.getCharacter() == PlayerLoadout.CharacterChoice.DETECTIVE) {
+                playerLoadout.setAttack(PlayerLoadout.AttackChoice.PUNCTURE);
+            } else {
+                playerLoadout.setAttack(PlayerLoadout.AttackChoice.CHAIN_LIGHTNING);
+            }
+            refreshOptions.run();
+        });
+
+        attackTwoButton.setOnAction(event -> {
+            if (playerLoadout.getCharacter() == PlayerLoadout.CharacterChoice.DETECTIVE) {
+                playerLoadout.setAttack(PlayerLoadout.AttackChoice.PISTOL_SHOT);
+            } else {
+                playerLoadout.setAttack(PlayerLoadout.AttackChoice.FIRE_BALL);
+            }
+            refreshOptions.run();
+        });
+
+        skillOneButton.setOnAction(event -> {
+            if (playerLoadout.getCharacter() == PlayerLoadout.CharacterChoice.DETECTIVE) {
+                playerLoadout.setSkill(PlayerLoadout.SkillChoice.DASH);
+            } else {
+                playerLoadout.setSkill(PlayerLoadout.SkillChoice.HEAL);
+            }
+            refreshOptions.run();
+        });
+
+        skillTwoButton.setOnAction(event -> {
+            if (playerLoadout.getCharacter() == PlayerLoadout.CharacterChoice.DETECTIVE) {
+                playerLoadout.setSkill(PlayerLoadout.SkillChoice.DOUBLE_HOLD);
+            } else {
+                playerLoadout.setSkill(PlayerLoadout.SkillChoice.REACTIVE_SHIELD);
+            }
+            refreshOptions.run();
+        });
+
+        backButton.setOnAction(event -> show());
+        refreshOptions.run();
+
+        VBox root = new VBox(8);
+        root.setAlignment(Pos.CENTER);
+        root.setStyle(
+                "-fx-background-color: linear-gradient(to bottom, #050510, #14001f, #001f2b);"
+        );
+
+        root.getChildren().addAll(
+                title,
+                selectedLabel,
+                characterLabel,
+                detectiveButton,
+                doctorButton,
+                attackLabel,
+                attackOneButton,
+                attackTwoButton,
+                skillLabel,
+                skillOneButton,
+                skillTwoButton,
+                backButton
+        );
+
+        return new Scene(root, 800, 600);
+    }
+
+    private Label createSectionLabel(String text) {
+        Label label = new Label(text);
+        label.setStyle(
+                "-fx-text-fill: white;" +
+                        "-fx-font-size: 18px;"
+        );
+        return label;
+    }
+
+    private String getCharacterText() {
+        return playerLoadout.getCharacter() == PlayerLoadout.CharacterChoice.DETECTIVE
+                ? "Detective"
+                : "Dr. Williams";
+    }
+
+    private String getAttackText() {
+        return switch (playerLoadout.getAttack()) {
+            case PUNCTURE -> "PUNCTURE";
+            case PISTOL_SHOT -> "PISTOL_SHOT";
+            case CHAIN_LIGHTNING -> "ChainLighting";
+            case FIRE_BALL -> "FireBall";
+        };
+    }
+
+    private String getSkillText() {
+        return switch (playerLoadout.getSkill()) {
+            case DASH -> "Dash";
+            case DOUBLE_HOLD -> "DoubleHold";
+            case HEAL -> "Heal";
+            case REACTIVE_SHIELD -> "ReactiveShield";
+        };
+    }
+
+    private void showCharacterCreationMenu() {
+        stage.setScene(characterCreationScene);
+        stage.show();
+    }
+
+    public PlayerLoadout getPlayerLoadout() {
+        return playerLoadout;
     }
 
     public void show() {
