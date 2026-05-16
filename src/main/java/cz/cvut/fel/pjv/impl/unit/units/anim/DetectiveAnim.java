@@ -30,7 +30,7 @@ public enum DetectiveAnim implements GetAnimData {
 
 
     @Override
-    public ImgSrcData getMoveData(int state) {
+    public ImgSrcData getData(int state) {
         DetectiveAnim posData = DetectiveAnim.valueOf("POS_" + state % posCount);
         return new ImgSrcData(posData.srcX, posData.srcY, posData.width, posData.height);
     }

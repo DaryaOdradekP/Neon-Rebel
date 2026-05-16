@@ -5,7 +5,7 @@ import cz.cvut.fel.pjv.impl.unit.GameUnit;
 
 public class Door extends IntractableGameItem {
 
-    private static final double INTERACTION_DISTANCE = 80.0;
+    protected static final double INTERACTION_DISTANCE = 80.0;
 
     private final char name;
 

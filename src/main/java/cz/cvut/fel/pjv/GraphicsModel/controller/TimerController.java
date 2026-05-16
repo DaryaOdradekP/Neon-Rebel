@@ -2,17 +2,17 @@ package cz.cvut.fel.pjv.GraphicsModel.controller;
 
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
-import cz.cvut.fel.pjv.ServerClient.Viewer;
+import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import javafx.animation.AnimationTimer;
 
 public class TimerController extends AnimationTimer {
     private final Model model;
-    private final Viewer gameView;
+    private final GameView gameView;
     private long prevTick;
     private long prev30thTick;
     private long maxTickTime = 0;
 
-    public TimerController(Model model, Viewer gameView) {
+    public TimerController(Model model, GameView gameView) {
         this.model = model;
         this.gameView = gameView;
     }

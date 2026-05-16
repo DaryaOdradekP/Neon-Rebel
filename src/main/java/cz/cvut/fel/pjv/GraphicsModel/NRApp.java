@@ -2,12 +2,14 @@ package cz.cvut.fel.pjv.GraphicsModel;
 
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.GraphicsModel.view.MenuView;
+import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import javafx.application.Application;
 import javafx.scene.input.KeyCombination;
 import javafx.stage.Stage;
@@ -16,6 +18,7 @@ public class NRApp extends Application {
     private GameView gameView;
     private MenuView menuView;
     private final GameSettings gameSettings = new GameSettings();
+    private final UnitManager unitManager = new UnitManager();
 
     @Override
     public void start(Stage stage) {
@@ -35,6 +38,7 @@ public class NRApp extends Application {
     }
 
     private void startGame(Stage stage, boolean multiplayer) {
+        unitManager.reset();
         GameUnit main = new GameUnit(100, 100, true, 1, Units.DETECTIVE);
 
         GameUnit[] players;
@@ -46,12 +50,13 @@ public class NRApp extends Application {
             players = new GameUnit[]{main};
         }
 
-        EnemyAI ai = new EnemyAI(players);
-        Model model = new Model(players, main, ai);
+        EnemyAI ai = new EnemyAI(players, unitManager);
+        Model model = new SinglePlayerModel(main, unitManager, ai);
 
         model.loadGame();
+        model.loadLevels(new ItemService(), "savegame.txt");
 
-        main.setAttack(new Attack(main, Attacks.PUNCTURE));
+        main.setAttack(new Attack(main, Attacks.PUNCTURE, unitManager));
         main.setSkill(new Dash(main, 200, 180));
 
         System.out.println("Levels loaded");
@@ -63,7 +68,9 @@ public class NRApp extends Application {
                 model,
                 () -> startGame(stage, multiplayer),
                 stage,
-                gameSettings
+                gameSettings,
+                main,
+                unitManager
         );
 
         gameView.setMenuView(menuView);

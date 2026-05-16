@@ -1,15 +1,16 @@
 package cz.cvut.fel.pjv.impl.LevelObject;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
-import cz.cvut.fel.pjv.impl.Interactables.Door;
-import cz.cvut.fel.pjv.impl.Interactables.EnergyDrinkMachine;
-import cz.cvut.fel.pjv.impl.Interactables.Interactable;
-import cz.cvut.fel.pjv.impl.Interactables.IntractableGameItem;
-import cz.cvut.fel.pjv.impl.Interactables.Trader;
+import cz.cvut.fel.pjv.impl.Interactables.*;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemPickup;
+import cz.cvut.fel.pjv.impl.items.ItemService;
+import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.ability.*;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
+import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 
 
@@ -18,7 +19,6 @@ import java.io.PrintWriter;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Scanner;
-import java.io.File;
 import java.io.FileNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,16 +35,19 @@ public class GetLevelDataFromFile {
     private Scanner scanner;
     private PrintWriter printWriter;
     private final EnemyAI ai;
-    private static final String[] codeNames = {"Secret", "Trader", "Drink", "Officer", "Security", "Chief", "Boss"};
+    private static final String[] codeNames = {"Secret", "Trader", "Drink", "Officer", "Security", "Chief", "Boss", "Key"};
     private final ItemService itemService;
+    private final UnitManager unitManager;
 
     private final Logger LOG = LoggerFactory.getLogger(GetLevelDataFromFile.class);
 
-    public GetLevelDataFromFile(String saveFileName, GameUnit[] players, EnemyAI ai, ItemService itemService) throws FileNotFoundException {
+    public GetLevelDataFromFile(String saveFileName, GameUnit[] players, EnemyAI ai, ItemService itemService, UnitManager unitManager) throws FileNotFoundException {
         this.saveFileName = saveFileName;
         this.scanner = new Scanner(new FileReader(saveFileName));
         this.players = players;
+        this.ai = ai;
         this.itemService = itemService;
+        this.unitManager = unitManager;
     }
 
     public IntractableGameItem createItemPickup(double posX, double posY, ImgId imgId, Item item) {
@@ -113,7 +116,6 @@ public class GetLevelDataFromFile {
         LOG.info("Creating room '{}' with previous room '{}' and next room '{}'", name, prev, next);
         // skip to the room name row
         scanner = reinit();
-        StringBuilder sb = new StringBuilder().append(name);
         String liner;
         while (scanner.hasNextLine()) {
             // .trim() removes leading/trailing spaces
@@ -175,7 +177,7 @@ public class GetLevelDataFromFile {
 
             if (type.equals(codeNames[0]) && secret == null) {
                 LOG.info("Found object: {}", codeNames[0]);
-                doors.add(createDoor('S', posX, posY));
+                doors.add(new SecretDoor(posX, posY, 'S'));
                 secretNeeded = name;
             }
             else if (type.equals(codeNames[1])) {
@@ -194,17 +196,19 @@ public class GetLevelDataFromFile {
                 LOG.info("Found object: " + codeNames[3]);
 
                 GameUnit officer = new GameUnit(posX, posY, false, lastId++, Units.OFFICER);
-                officer.setAttack(new Attack(officer, Attacks.OFFICER_SHOT));
+                officer.setAttack(new Attack(officer, Attacks.OFFICER_SHOT, unitManager));
                 enemies.add(officer);
                 ai.addOfficer(officer);
+                lastId++;
             }
             else if (type.equals(codeNames[4])) {
                 LOG.info("Found object: " + codeNames[4]);
 
                 GameUnit security = new GameUnit(posX, posY, false, lastId++, Units.SECURITY);
-                security.setAttack(new Attack(security, Attacks.SEC_ATTACK));
+                security.setAttack(new Attack(security, Attacks.SEC_ATTACK, unitManager));
                 enemies.add(security);
                 ai.addSecurity(security);
+                lastId++;
             }
             else if (type.equals(codeNames[5])) {
                 LOG.info("Found object: " + codeNames[5]);
@@ -212,6 +216,7 @@ public class GetLevelDataFromFile {
                 GameUnit chief = new GameUnit(posX, posY, false, lastId++, Units.CHIEF);
                 enemies.add(chief);
                 ai.addChief(chief);
+                lastId++;
             }
             else if (type.equals(codeNames[6])) {
                 LOG.info("Found object: " + codeNames[6]);
@@ -219,6 +224,7 @@ public class GetLevelDataFromFile {
                 GameUnit boss = new GameUnit(posX, posY, false, lastId++, Units.ELDERLY_MAN);
                 enemies.add(boss);
                 ai.addElder(boss);
+                lastId++;
             }
             else if (type.equals(codeNames[7])) {
                 LOG.info("Found object: " + codeNames[7]);
@@ -257,7 +263,7 @@ public class GetLevelDataFromFile {
                 width,
                 height
         );
-
+        room.setLastId(lastId);
         return room;
     }
 

@@ -5,7 +5,6 @@ import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.Interactables.IntractableGameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
 
 public class Room {
     private final ImgId bgr;

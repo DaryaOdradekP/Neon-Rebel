@@ -9,9 +9,9 @@ import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
-import cz.cvut.fel.pjv.impl.unit.units.DetectiveAnim;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
+import cz.cvut.fel.pjv.impl.unit.units.anim.DetectiveAnim;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import org.slf4j.Logger;
@@ -63,6 +63,7 @@ public class GameUnit extends GameItem {
         this.id = id;
         this.hitBox = hitBox;
         this.stats = new UnitStats(health, maxHealth, concentrationPoints, speed, reach, 0);
+        this.state = new UnitState(DetectiveAnim.POS_0);
     }
 
     public GameUnit(double posX, double posY, boolean ally, int id, Units unitData) {

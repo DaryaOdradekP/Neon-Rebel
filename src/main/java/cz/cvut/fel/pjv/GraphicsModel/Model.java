@@ -5,15 +5,15 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
+import cz.cvut.fel.pjv.impl.Interactables.*;
 import cz.cvut.fel.pjv.impl.LevelObject.GetLevelDataFromFile;
 import cz.cvut.fel.pjv.impl.LevelObject.Room;
-import cz.cvut.fel.pjv.impl.items.Item;
-import cz.cvut.fel.pjv.impl.items.ItemType;
+import cz.cvut.fel.pjv.impl.items.*;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.units.ImgSrcData;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import cz.cvut.fel.pjv.save.GameData;
 import cz.cvut.fel.pjv.save.ItemData;
@@ -24,10 +24,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.*;
 
-public class Model {
+public abstract class Model {
 
     protected static final String SAVE_FILE_PATH = "savegame.json";
     public final String LEVEL_SAVE_FILE_PATH = "savegame.txt";
@@ -35,9 +36,8 @@ public class Model {
     protected Level[] levels;
     protected final GameUnit[] players;
     protected Level currentLevel;
-    private final GameUnit main;
     protected int currentLevelId = 0;
-    private final EnemyAI ai;
+    protected final EnemyAI ai;
 
     private GameUnit[] inDeathState;
     private final LinkedList<GameItem> deathVisuals = new LinkedList<>();
@@ -47,58 +47,33 @@ public class Model {
 
     private static final Logger logger = LoggerFactory.getLogger(Model.class);
 
-    public Model(GameUnit[] players, UnitManager unitManager, EnemyAI ai)) {
+    public Model(GameUnit[] players, UnitManager unitManager, EnemyAI ai) {
         this.players = players;
         this.unitManager = unitManager;
-        this.main = main;
         this.ai = ai;
     }
 
-    public void update() {
-        EnemyAI.update();
-        main.setDirection(LevelUnitPositions.angleToCursor(main));
-        for (GameUnit player : players) {
-            player.update();
-            if (player.getAttack() != null) {
-                player.getAttack().updateCD();
-            }
-        }
+    public abstract void update();
 
-        if (LevelUnitPositions.get().size() - players.length <= 0) currentLevel.getCurrentRoom().setCleared(true);
-        for (GameUnit enemy : LevelUnitPositions.get()) {
-            enemy.update();
-            if (enemy.getAttack() != null) {
-                enemy.getAttack().updateCD();
-            }
-        }
-    }
+    public abstract Interactable interact(GameUnit player);
 
-    public void interact(GameUnit player) {
-        Room current = currentLevel.getCurrentRoom();
-        for (Interactable interactable : current.getInteractables()) {
-            if (interactable.canInteractWith(player)) {
-                interactable.onInteraction(player);
+    public void initRoom(char name) {
+        clearDeathVisuals();
+        if (currentLevel.hasRoomName(name)) {
+            currentLevel.initRoom(name, currentLevel.getCurrentRoom().getName());
+        } else if (++currentLevelId < levels.length) {
+            currentLevel = levels[currentLevelId];
+            currentLevel.initRoom('Z', (char) 0); // init start room of the next level
+        }
+        Room currentRoom = currentLevel.getCurrentRoom();
+        if (!currentRoom.isCleared()) {
+            logger.info("Setting enemies {}", currentRoom.getEnemies().length);
+            for (GameUnit unit : currentRoom.getEnemies()) {
+                unitManager.addUnit(unit);
             }
         }
-
-        if (!currentLevel.getCurrentRoom().isCleared()) {
-            logger.info("Cannot interact with doors, the current room is not cleared. Enemies left {}", LevelUnitPositions.get().size());
-            return;
-        }
-        char name;
-        for (Door door : current.getDoors()) {
-            if (door.canInteractWith(player)) {
-                name = door.getName();
-                clearDeathVisuals();
-                if (currentLevel.hasRoomName(name)) {
-                    currentLevel.initRoom(name);
-                } else if (++currentLevelId < levels.length){
-                    currentLevel = levels[currentLevelId];
-                    currentLevel.initRoom('Z'); // init start room of the next level
-                } else {
-                    logger.info("All levels completed");
-                }
-            }
+        else {
+            logger.info("Room is cleared");
         }
     }
 
@@ -108,9 +83,6 @@ public class Model {
         objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
 
         try {
-            levelSaver = new GetLevelDataFromFile(LEVEL_SAVE_FILE_PATH, players);
-            levelSaver.saveData(currentLevelId);
-
             objectMapper.writeValue(new File(SAVE_FILE_PATH), gameData);
         } catch (IOException e) {
             e.printStackTrace();
@@ -131,7 +103,7 @@ public class Model {
 
     public void loadLevels(ItemService itemService, String fileName) {
         try {
-            levelSaver = new GetLevelDataFromFile(fileName, players, itemService);
+            levelSaver = new GetLevelDataFromFile(fileName, players, ai, itemService, unitManager);
             levels = levelSaver.initLevels();
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e);
@@ -278,10 +250,6 @@ public class Model {
         return players;
     }
 
-    public GameUnit getMain() {
-        return main;
-    }
-
     public Drawable[] getDrawables() {
         LinkedList<Drawable> drawables = new LinkedList<>();
         // room bgr
@@ -349,16 +317,13 @@ public class Model {
                 if (hitFrameCount > 0) {
                     Random rnd = new Random();
                     unit.state.StateId = rnd.nextInt(hitFrameCount);
-                    ret = unit.state.animDat.getHitData(unit.state.StateId);
                 } else {
                     // Some units do not define dedicated hit frames; fallback to base frame.
                     unit.state.StateId = 0;
-                    ret = unit.state.animDat.getData(0);
                 }
                 unit.state.prevState = States.HIT;
                 System.out.println("Hit");
             } else {
-                ret = unit.state.animDat.getHitData(unit.state.StateId);
                 if (now - unit.state.prevAnimTick > unit.state.animDat.getHitCoolDown()) {
                     unit.state.setState(States.IDLE);
                 }

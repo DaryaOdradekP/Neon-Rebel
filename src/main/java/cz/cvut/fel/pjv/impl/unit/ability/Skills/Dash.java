@@ -23,8 +23,8 @@ public class Dash implements Skill {
 
     @Override
     public void executeSkill() {
-        if (CDTimer > 0 || unit.getConcentrationPoints() < cPointsNeed){
-            log.info("CPoints: {}. CD: {}", unit.getConcentrationPoints(), CDTimer);
+        if (CDTimer > 0 || user.getConcentrationPoints() < cPointsNeed){
+            log.info("CPoints: {}. CD: {}", user.getConcentrationPoints(), CDTimer);
             return;
         }
         else CDTimer = CD;

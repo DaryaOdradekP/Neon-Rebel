@@ -17,7 +17,7 @@ public class ServerNetworking {
     private final ItemEffectManager itemEffectManager = new ItemEffectManager(unitManager);
     private final GameUnit main = new GameUnit(100, 100, true ,1, Units.DETECTIVE, itemEffectManager);
     private final GameUnit pl = new GameUnit(200, 100, true ,2, Units.DETECTIVE, itemEffectManager);
-    private final EnemyAI ai = new EnemyAI(unitManager);
+    private final EnemyAI ai = new EnemyAI(new GameUnit[]{main, pl}, unitManager);
     private final Model model = new ServerModel(new GameUnit[]{main, pl}, unitManager, ai);
     private final int port;
     long lastSlowUpdate = 0;

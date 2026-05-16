@@ -4,6 +4,7 @@ import cz.cvut.fel.pjv.GraphicsModel.Model;
 import cz.cvut.fel.pjv.impl.Interactables.Interactable;
 import cz.cvut.fel.pjv.impl.LevelObject.Room;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,8 +12,8 @@ import org.slf4j.LoggerFactory;
 public class ClientModel extends Model {
 
 
-    public ClientModel(GameUnit[] players, UnitManager unitManager) {
-        super(players, unitManager);
+    public ClientModel(GameUnit[] players, UnitManager unitManager, EnemyAI ai) {
+        super(players, unitManager, ai);
     }
 
     private final static Logger logger = LoggerFactory.getLogger(ClientModel.class);

@@ -12,12 +12,12 @@ public class ServerModel extends Model {
     private final EnemyAI ai;
     public ServerModel(GameUnit[] players, UnitManager unitManager, EnemyAI ai) {
         this.ai = ai;
-        super(players, unitManager);
+        super(players, unitManager, ai);
     }
 
     @Override
     public void update() {
-        ai.update();
+        ai.update(System.nanoTime());
 
         for (GameUnit player : this.players) {
             player.update();
@@ -44,7 +44,6 @@ public class ServerModel extends Model {
 
                 unitManager.reset();
                 unitManager.set(players);
-                ai.reset();
                 Room currentRoom = currentLevel.getCurrentRoom();
                 if (!currentRoom.isCleared()) {
                     unitManager.set(currentRoom.getEnemies());

@@ -11,8 +11,9 @@ import javafx.scene.input.MouseEvent;
 public class MouseController implements EventHandler<MouseEvent> {
     private final Model model;
     private final GameUnit main;
+    private final GameView gameView;
 
-    public MouseController(Model model) {
+    public MouseController(Model model, GameUnit main, GameView gameView) {
         this.model = model;
         this.main = main;
         this.gameView = gameView;

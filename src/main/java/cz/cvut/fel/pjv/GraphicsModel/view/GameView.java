@@ -32,14 +32,13 @@ import static cz.cvut.fel.pjv.impl.utils.Constants.OBJECT_SIZE;
 public class GameView {
     private final Model model;
     private final GameUnit main;
-    private final Scene scene;
+    private Scene scene;
     private MenuView menuView;
     private final Map<ImgId, Image> images = new HashMap<>();
     private final GraphicsContext gc;
     private boolean paused = false;
     private boolean inventoryOpen = false;
     private boolean traderOpen = false;
-    private Scene scene;
     private AnimationTimer timer;
     private final Pane root;
     private PauseView pauseView;
@@ -56,7 +55,6 @@ public class GameView {
     private final GameSettings gameSettings;
 
     private static final int HUD_X = 20;
-    private final AnimationTimer timer;
     private final UnitManager unitManager;
 
     private static final int HP_BAR_Y = 25;
@@ -73,7 +71,7 @@ public class GameView {
     private String statusMessage = null;
     private long statusMessageUntil = 0;
 
-    public GameView(Model model, Runnable onRestart, Stage stage, GameSettings gameSettings, GameUnit main, ClientServerCom com, UnitManager unitManager) {
+    public GameView(Model model, Runnable onRestart, Stage stage, GameSettings gameSettings, GameUnit main, UnitManager unitManager) {
         this.model = model;
         this.main = main;
         this.onRestart = onRestart;
@@ -171,12 +169,12 @@ public class GameView {
     }
 
     private void setupControllers() {
-        KbdController kbdController = new KbdController(model, this, main, com);
+        KbdController kbdController = new KbdController(model, this, main);
 
         scene.setOnKeyPressed(kbdController);
         scene.setOnKeyReleased(kbdController);
 
-        MouseController mouseController = new MouseController(model, this);
+        MouseController mouseController = new MouseController(model, main,this);
 
         scene.setOnMouseMoved(mouseController);
         scene.setOnMouseClicked(mouseController);
@@ -251,7 +249,7 @@ public class GameView {
         drawHud();
 
         if (gameSettings.areInteractionHintsEnabled()) {
-            String interactionHint = model.getInteractionHint(model.getMain());
+            String interactionHint = model.getInteractionHint(main);
 
             if (interactionHint != null) {
                 drawInteractionHint(interactionHint);
@@ -266,12 +264,12 @@ public class GameView {
             }
         }
 
-        if (model.getMain().getHealth() <= 0 && !gameOverView.isVisible()) {
+        if (main.getHealth() <= 0 && !gameOverView.isVisible()) {
             showGameOver();
         }
 
         if (traderOpen && currentTrader != null &&
-                !currentTrader.canInteractWith(model.getMain())) {
+                !currentTrader.canInteractWith(main)) {
 
             toggleTrader();
         }
@@ -326,7 +324,6 @@ public class GameView {
     }
 
     private void drawHud() {
-        GameUnit main = model.getMain();
 
         drawBar(
                 "HP",
@@ -431,8 +428,8 @@ public class GameView {
 
     public void showGameOver() {
         gameOverView.updateStats(
-                model.getMain().getCoins(),
-                model.getMain().getInventory().getItems().size()
+                main.getCoins(),
+                main.getInventory().getItems().size()
         );
 
         gameOverView.setVisible(true);
@@ -462,7 +459,7 @@ public class GameView {
         inventoryOpen = !inventoryOpen;
 
         if (inventoryOpen) {
-            inventoryView.update(model.getMain());
+            inventoryView.update(main);
         }
 
         inventoryView.setVisible(inventoryOpen);
@@ -488,7 +485,7 @@ public class GameView {
             return;
         }
 
-        var result = currentTrader.buyItem(model.getMain(), index);
+        var result = currentTrader.buyItem(main, index);
 
         switch (result) {
             case SUCCESS -> {
@@ -507,7 +504,7 @@ public class GameView {
     }
 
     public boolean openTraderIfAvailable() {
-        currentTrader = model.getAvailableTrader(model.getMain());
+        currentTrader = model.getAvailableTrader(main);
 
         if (currentTrader == null) {
             return false;
@@ -556,13 +553,13 @@ public class GameView {
     }
 
     public boolean useEnergyDrinkMachineIfAvailable() {
-        EnergyDrinkMachine machine = model.getAvailableEnergyDrinkMachine(model.getMain());
+        EnergyDrinkMachine machine = model.getAvailableEnergyDrinkMachine(main);
 
         if (machine == null) {
             return false;
         }
 
-        var result = machine.onInteraction(model.getMain());
+        var result = machine.onInteraction(main);
 
         switch (result) {
             case SUCCESS -> showStatusMessage("Energy drink used");

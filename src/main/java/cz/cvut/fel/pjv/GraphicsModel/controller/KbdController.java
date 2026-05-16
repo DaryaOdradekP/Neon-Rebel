@@ -16,14 +16,13 @@ public class KbdController implements EventHandler<KeyEvent> {
     private final Model model;
     private final GameView gameView;
     private final GameUnit main;
-    private final ClientServerCom com;
+    private ClientServerCom com;
     private final Set<KeyCode> activeKeys = new HashSet<>();
 
-    public KbdController(Model model, GameView gameView, GameUnit main, ClientServerCom com) {
+    public KbdController(Model model, GameView gameView, GameUnit main) {
         this.model = model;
         this.gameView = gameView;
         this.main = main;
-        this.com = com;
     }
 
     @Override
@@ -79,11 +78,11 @@ public class KbdController implements EventHandler<KeyEvent> {
                 }
 
                 model.interact(main);
-                com.sendInterRequest();
+                if (com != null) com.sendInterRequest();
             }
             case Q -> {
                 main.onSkill();
-                addSkillToQ();
+                if (com != null) addSkillToQ();
             }
             case G -> gameView.showGameOver();
             case SPACE -> main.onAttack();
@@ -118,4 +117,7 @@ public class KbdController implements EventHandler<KeyEvent> {
         com.addToQueue(skillUseData);
     }
 
+    public void setCom(ClientServerCom com) {
+        this.com = com;
+    }
 }

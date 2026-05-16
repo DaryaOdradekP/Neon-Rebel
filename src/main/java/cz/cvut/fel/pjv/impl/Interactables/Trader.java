@@ -26,12 +26,7 @@ public class Trader extends IntractableGameItem {
     );
 
     private final List<Item> itemsForSale;
-    private static final ItemService ITEM_SERVICE = new ItemService();
-
-    public Trader(double posX, double posY) {
-        super(posX, posY, ImgId.TRADER);
-        this.itemsForSale = generateRandomItems();
-    }
+    private final ItemService itemService;
 
     public Trader(double posY, double posX, ItemService itemService) {
         super(posX, posY, ImgId.TRADER);
@@ -117,7 +112,7 @@ public class Trader extends IntractableGameItem {
 
         Item item = getItemByIndex(index);
 
-        if (!ITEM_SERVICE.canObtainItem(gameUnit, item)) {
+        if (!itemService.canObtainItem(gameUnit, item)) {
             return InteractionResult.ALREADY_OWNED;
         }
 
@@ -137,7 +132,7 @@ public class Trader extends IntractableGameItem {
     }
 
     private void performPurchase(GameUnit gameUnit, Item item) {
-        boolean success = ITEM_SERVICE.tryObtainItem(gameUnit, item);
+        boolean success = itemService.tryObtainItem(gameUnit, item);
         if (success) {
             gameUnit.spendCoins(item.getPrice());
         }

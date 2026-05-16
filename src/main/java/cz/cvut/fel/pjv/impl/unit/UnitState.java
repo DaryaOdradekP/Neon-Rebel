@@ -25,10 +25,10 @@ public class UnitState {
     public ImgSrcData getSrcData() {
         ImgSrcData ret;
         switch (state) {
-            case States.MOVING -> ret = animDat.getMoveData(StateId);
+            case States.MOVING -> ret = animDat.getData(StateId);
             case States.SHOOTING -> ret = animDat.getShootData(StateId);
             case States.HIT -> ret = animDat.getHitData(StateId);
-            default -> ret = animDat.getMoveData(0);
+            default -> ret = animDat.getData(0);
         }
         return ret;
     }
