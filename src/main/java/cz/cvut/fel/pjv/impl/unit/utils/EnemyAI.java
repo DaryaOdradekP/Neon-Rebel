@@ -116,4 +116,8 @@ public class EnemyAI {
         chiefUpdate();
         bossUpdate();
     }
+
+    public int updateBossStatus(int lastId) {
+        return 0;
+    }
 }
