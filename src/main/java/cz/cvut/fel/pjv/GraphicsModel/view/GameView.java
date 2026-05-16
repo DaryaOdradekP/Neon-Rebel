@@ -53,6 +53,8 @@ public class GameView {
     private boolean settingsOpen = false;
     private final Stage stage;
     private final GameSettings gameSettings;
+    private KbdController kbdController;
+    private MouseController mouseController;
 
     private static final int HUD_X = 20;
     private final UnitManager unitManager;
@@ -169,12 +171,12 @@ public class GameView {
     }
 
     private void setupControllers() {
-        KbdController kbdController = new KbdController(model, this, main);
+        kbdController = new KbdController(model, this, main);
 
         scene.setOnKeyPressed(kbdController);
         scene.setOnKeyReleased(kbdController);
 
-        MouseController mouseController = new MouseController(model, main,this);
+        mouseController = new MouseController(model, main,this);
 
         scene.setOnMouseMoved(mouseController);
         scene.setOnMouseClicked(mouseController);
@@ -599,4 +601,11 @@ public class GameView {
         return settingsOpen;
     }
 
+    public KbdController getKbdController() {
+        return kbdController;
+    }
+
+    public MouseController getMouseController() {
+        return mouseController;
+    }
 }

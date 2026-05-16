@@ -2,6 +2,9 @@ package cz.cvut.fel.pjv.GraphicsModel;
 
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.GraphicsModel.view.MenuView;
+import cz.cvut.fel.pjv.ServerClient.Client.ClientModel;
+import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
+import cz.cvut.fel.pjv.ServerClient.Server.ServerNetworking;
 import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
@@ -19,13 +22,18 @@ public class NRApp extends Application {
     private MenuView menuView;
     private final GameSettings gameSettings = new GameSettings();
     private final UnitManager unitManager = new UnitManager();
+    private final GameUnit main = new GameUnit(100, 100, true, 1, Units.DETECTIVE);
+    private ClientServerCom com;
+
+    private Model model;
 
     @Override
     public void start(Stage stage) {
         menuView = new MenuView(
                 stage,
                 () -> startSinglePlayer(stage),
-                () -> startMultiPlayer(stage),
+                (serverAddress, port) -> hostMultiPlayer(stage, port),
+                (serverAddress, port) -> connectMultiPlayer(stage, serverAddress, port),
                 gameSettings
         );
 
@@ -33,31 +41,25 @@ public class NRApp extends Application {
 
         stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
         stage.setFullScreenExitHint("");
+        main.setAttack(new Attack(main, Attacks.PUNCTURE, unitManager));
+        main.setSkill(new Dash(main, 200, 180));
 
         menuView.show();
     }
 
     private void startGame(Stage stage, boolean multiplayer) {
         unitManager.reset();
-        GameUnit main = new GameUnit(100, 100, true, 1, Units.DETECTIVE);
-
-        GameUnit[] players;
 
         if (multiplayer) {
-            GameUnit secondPlayer = new GameUnit(200, 100, true, 2, Units.DETECTIVE);
-            players = new GameUnit[]{main, secondPlayer};
+
         } else {
-            players = new GameUnit[]{main};
+            GameUnit[] players = new GameUnit[]{main};
+            EnemyAI ai = new EnemyAI(players, unitManager);
+            model = new SinglePlayerModel(main, unitManager, ai);
+            model.loadGame();
         }
 
-        EnemyAI ai = new EnemyAI(players, unitManager);
-        Model model = new SinglePlayerModel(main, unitManager, ai);
-
-        model.loadGame();
         model.loadLevels(new ItemService(), "savegame.txt");
-
-        main.setAttack(new Attack(main, Attacks.PUNCTURE, unitManager));
-        main.setSkill(new Dash(main, 200, 180));
 
         System.out.println("Levels loaded");
 
@@ -73,6 +75,10 @@ public class NRApp extends Application {
                 unitManager
         );
 
+        if (multiplayer) {
+            gameView.getKbdController().setCom(com);
+        }
+
         gameView.setMenuView(menuView);
         gameView.show(stage);
     }
@@ -81,7 +87,42 @@ public class NRApp extends Application {
         startGame(stage, false);
     }
 
-    private void startMultiPlayer(Stage stage) {
+    private void hostMultiPlayer(Stage stage, int port) {
+        new ServerNetworking(port).host();
+        GameUnit[] players;
+
+        GameUnit secondPlayer = new GameUnit(200, 100, true, 2, Units.DETECTIVE);
+        players = new GameUnit[]{main, secondPlayer};
+        EnemyAI ai = new EnemyAI(players, unitManager);
+
+        model = new ClientModel(players, unitManager, ai);
+        model.loadGame();
+        com = new ClientServerCom("localhost", model, main, port, unitManager);
+        com.start();
+
+        startGame(stage, true);
+    }
+
+    private void connectMultiPlayer(Stage stage, String serverAddress, int port) {
+        System.out.println("Connecting to " + serverAddress + ":" + port);
+        GameUnit[] players;
+
+        GameUnit secondPlayer = new GameUnit(200, 100, true, 2, Units.DETECTIVE);
+        players = new GameUnit[]{main, secondPlayer};
+        EnemyAI ai = new EnemyAI(players, unitManager);
+
+        model = new ClientModel(players, unitManager, ai);
+        model.loadGame();
+        com = new ClientServerCom(serverAddress, model, main, port, unitManager);
+        com.start();
+        while (!com.isReady()) {
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
         startGame(stage, true);
     }
 }

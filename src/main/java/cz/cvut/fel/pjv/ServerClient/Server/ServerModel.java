@@ -30,6 +30,9 @@ public class ServerModel extends Model {
                 enemy.getAttack().updateCD();
             }
         }
+
+        int lastId = currentLevel.getCurrentRoom().getLastId();
+        currentLevel.getCurrentRoom().setLastId(lastId + ai.updateBossStatus(lastId));
     }
 
     @Override
