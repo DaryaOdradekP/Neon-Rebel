@@ -4,7 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class Constants {
-    public static double WINDOW_WIDTH = 1080;
+    public static double WINDOW_WIDTH = 600;
     public static double WINDOW_HEIGHT = 600;
     private static double roomWidth = 500;
     private static double roomHeight = 500;
@@ -60,6 +60,6 @@ public class Constants {
         Constants.roomHeight = roomHeight;
         roomYmin = WINDOW_HEIGHT/2 - roomHeight/2;
         roomYmax = WINDOW_HEIGHT/2 + roomHeight/2;
-        logger.info("Room width was set to " + roomHeight + "Ymin and Ymax are now " + roomYmin + " " + roomYmax);
+        logger.info("Room height was set to " + roomHeight + "Ymin and Ymax are now " + roomYmin + " " + roomYmax);
     }
 }

@@ -5,16 +5,16 @@ import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import javafx.event.EventHandler;
+import javafx.event.EventType;
 import javafx.scene.input.MouseEvent;
 
 public class MouseController implements EventHandler<MouseEvent> {
     private final Model model;
     private final GameUnit main;
-    private final GameView gameView;
 
-    public MouseController(Model model, GameView gameView) {
+    public MouseController(Model model) {
         this.model = model;
-        this.main = model.getMain();
+        this.main = main;
         this.gameView = gameView;
     }
 

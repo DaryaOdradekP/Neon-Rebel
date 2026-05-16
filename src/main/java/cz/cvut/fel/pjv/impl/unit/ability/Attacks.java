@@ -10,11 +10,10 @@ public enum Attacks {
     BOSS_LASER(10, 300, 50, 240, 0,0)
     ;
 
-    private final int damage, reach, width, cd, option1, option2;
+    private final int damage,width, cd, option1, option2;
 
-    Attacks(int damage, int reach, int width, int cd, int option, int option2) {
+    Attacks(int damage, int width, int cd, int option, int option2) {
         this.damage = damage;
-        this.reach = reach;
         this.width = width;
         this.cd = cd;
         this.option1 = option;
@@ -23,10 +22,6 @@ public enum Attacks {
 
     public int getDamage() {
         return damage;
-    }
-
-    public int getReach() {
-        return reach;
     }
 
     public int getWidth() {

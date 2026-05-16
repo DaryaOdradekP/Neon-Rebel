@@ -79,4 +79,28 @@ public class UnitStats {
     public void setConcentrationPoints(int concentrationPoints) {
         this.concentrationPoints = Math.max(0, Math.min(concentrationPoints, maxConcentrationPoints));
     }
+
+    public void setHealth(int health) {
+        this.health = Math.max(0, Math.min(health, maxHealth));
+    }
+
+    public void setMaxHealth(int maxHealth) {
+        if (maxHealth < 0) {
+            return;
+        }
+        this.maxHealth = maxHealth;
+        this.health = Math.min(this.health, this.maxHealth);
+    }
+
+    public void setMaxConcentrationPoints(int maxConcentrationPoints) {
+        if (maxConcentrationPoints < 0) {
+            return;
+        }
+        this.maxConcentrationPoints = maxConcentrationPoints;
+        this.concentrationPoints = Math.min(this.concentrationPoints, this.maxConcentrationPoints);
+    }
+
+    public void setCoins(int coins) {
+        this.coins = Math.max(0, coins);
+    }
 }

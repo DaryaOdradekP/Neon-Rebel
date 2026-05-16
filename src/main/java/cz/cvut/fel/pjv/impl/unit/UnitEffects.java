@@ -1,6 +1,8 @@
 package cz.cvut.fel.pjv.impl.unit;
 
+import cz.cvut.fel.pjv.ServerClient.Communication.UnitInventoryEffectsSnapshot;
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
 public class UnitEffects {
 
@@ -16,7 +18,7 @@ public class UnitEffects {
 
     private int concentrationRegenTimer = 0;
 
-    private final ItemEffectManager itemEffectManager = new ItemEffectManager();
+    private final ItemEffectManager itemEffectManager;
 
     // ====== CONSTANTS ======
     private static final int DATA_PARASITE_DURATION = 600;
@@ -27,6 +29,40 @@ public class UnitEffects {
         updateInvulnerability();
         updateSlow(unit);
         updateConcentrationRegen(unit);
+    }
+
+    public UnitEffects() {
+        this(new ItemEffectManager(new UnitManager()));
+    }
+
+    public UnitEffects(ItemEffectManager itemEffectManager) {
+        this.itemEffectManager = itemEffectManager;
+    }
+
+    /**
+     * Constructor used for restoring state from {@link UnitInventoryEffectsSnapshot}.
+     */
+    public UnitEffects(
+            int attackCounter,
+            boolean doubleHold,
+            boolean reactiveShield,
+            boolean autoDefibrillatorUsed,
+            int invulnerabilityTimer,
+            boolean slowed,
+            int slowTimer,
+            int originalSpeed,
+            int concentrationRegenTimer
+    ) {
+        this(new ItemEffectManager(new UnitManager()));
+        this.attackCounter = attackCounter;
+        this.doubleHold = doubleHold;
+        this.reactiveShield = reactiveShield;
+        this.autoDefibrillatorUsed = autoDefibrillatorUsed;
+        this.invulnerabilityTimer = invulnerabilityTimer;
+        this.slowed = slowed;
+        this.slowTimer = slowTimer;
+        this.originalSpeed = originalSpeed;
+        this.concentrationRegenTimer = concentrationRegenTimer;
     }
 
     private void updateInvulnerability() {
@@ -132,5 +168,21 @@ public class UnitEffects {
 
     public boolean isInvulnerable() {
         return invulnerabilityTimer > 0;
+    }
+
+    public boolean isSlowed() {
+        return slowed;
+    }
+
+    public int getSlowTimer() {
+        return slowTimer;
+    }
+
+    public int getOriginalSpeed() {
+        return originalSpeed;
+    }
+
+    public int getConcentrationRegenTimer() {
+        return concentrationRegenTimer;
     }
 }

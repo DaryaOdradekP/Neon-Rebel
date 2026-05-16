@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.impl.unit;
 
 import cz.cvut.fel.pjv.impl.unit.units.GetAnimData;
+import cz.cvut.fel.pjv.impl.unit.units.ImgSrcData;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 
 public class UnitState {
@@ -15,8 +16,21 @@ public class UnitState {
     }
 
     public void setState(States state) {
+        if (state != this.state) {
+            StateId = 0;
+        }
         this.state = state;
-        StateId = 0;
+    }
+
+    public ImgSrcData getSrcData() {
+        ImgSrcData ret;
+        switch (state) {
+            case States.MOVING -> ret = animDat.getMoveData(StateId);
+            case States.SHOOTING -> ret = animDat.getShootData(StateId);
+            case States.HIT -> ret = animDat.getHitData(StateId);
+            default -> ret = animDat.getMoveData(0);
+        }
+        return ret;
     }
 
     public void setPrevState(States prevState) {

@@ -1,19 +1,24 @@
 package cz.cvut.fel.pjv.impl.unit;
 
+import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.items.Inventory;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
+import cz.cvut.fel.pjv.impl.unit.units.DetectiveAnim;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Set;
+import java.util.Objects;
 
 public class GameUnit extends GameItem {
     private static final Logger log = LoggerFactory.getLogger(GameUnit.class);
@@ -39,21 +44,35 @@ public class GameUnit extends GameItem {
     private final UnitProgress unitProgress = new UnitProgress();
     private final UnitInventoryData inventoryData = new UnitInventoryData();
     private final UnitStats stats;
-    private final UnitEffects effects = new UnitEffects();
-    private final ItemEffectManager itemEffectManager = new ItemEffectManager();
+    private final UnitEffects effects;
+    private final ItemEffectManager itemEffectManager;
 
-//    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
-//                    int concentrationPoints, int speed, int reach,
-//                    UnitHitBox hitBox, int id, double posX, double posY) {
-//        super(posX, posY, imgId);
-//        this.ally = ally;
-//        this.id = id;
-//        this.hitBox = hitBox;
-//        this.stats = new UnitStats(health, maxHealth, concentrationPoints, speed, reach, 0);
-//    }
+    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
+                    int concentrationPoints, int speed, int reach,
+                    UnitHitBox hitBox, int id, double posX, double posY) {
+        this(imgId, ally, health, maxHealth, concentrationPoints, speed, reach, hitBox, id, posX, posY, new ItemEffectManager(new UnitManager()));
+    }
+
+    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
+                    int concentrationPoints, int speed, int reach,
+                    UnitHitBox hitBox, int id, double posX, double posY, ItemEffectManager itemEffectManager) {
+        super(posX, posY, imgId);
+        this.itemEffectManager = Objects.requireNonNull(itemEffectManager, "itemEffectManager");
+        this.effects = new UnitEffects(this.itemEffectManager);
+        this.ally = ally;
+        this.id = id;
+        this.hitBox = hitBox;
+        this.stats = new UnitStats(health, maxHealth, concentrationPoints, speed, reach, 0);
+    }
 
     public GameUnit(double posX, double posY, boolean ally, int id, Units unitData) {
+        this(posX, posY, ally, id, unitData, new ItemEffectManager(new UnitManager()));
+    }
+
+    public GameUnit(double posX, double posY, boolean ally, int id, Units unitData, ItemEffectManager itemEffectManager) {
         super(posX, posY, unitData.getImgId());
+        this.itemEffectManager = Objects.requireNonNull(itemEffectManager, "itemEffectManager");
+        this.effects = new UnitEffects(this.itemEffectManager);
         this.ally = ally;
         this.id = id;
         this.hitBox = unitData.getHitBox();
@@ -152,15 +171,15 @@ public class GameUnit extends GameItem {
         stats.heal(amount);
     }
 
+    public void setHealth(int health) {
+        stats.setHealth(health);
+    }
+
     public void increaseMaxHealth(int amount) {
         stats.increaseMaxHealth(amount);
     }
 
     public void incrementHealthBy(int increment) {
-        if (increment <= 0) {
-            return;
-        }
-
         if (isInvulnerable()) {
             return;
         }
@@ -215,7 +234,6 @@ public class GameUnit extends GameItem {
     }
 
     public void setAttack(Attack attack) {
-        this.stats.setReach(attack.getReach());
         this.attack = attack;
     }
 
@@ -258,6 +276,7 @@ public class GameUnit extends GameItem {
 
     public void onHit() {
         state.setState(States.HIT);
+        log.info("HP left {}", stats.getHealth());
     }
 
     @Override
@@ -286,12 +305,10 @@ public class GameUnit extends GameItem {
         if (this.attack != null) {
             attack.updateCD();
         }
-
-        if (this.skill != null) {
-            skill.updateCD();
-        }
-
         effects.update(this);
+
+        if (this.skill != null) this.skill.updateCD();
+        if (this.attack != null) this.attack.updateCD();
     }
 
     public int getPrevState() {
@@ -370,6 +387,18 @@ public class GameUnit extends GameItem {
 
     public int getMaxConcentrationPoints() {
         return stats.getMaxConcentrationPoints();
+    }
+
+    public void setMaxHealth(int maxHealth) {
+        stats.setMaxHealth(maxHealth);
+    }
+
+    public void setMaxConcentrationPoints(int maxConcentrationPoints) {
+        stats.setMaxConcentrationPoints(maxConcentrationPoints);
+    }
+
+    public void setCoins(int coins) {
+        stats.setCoins(coins);
     }
 
     public void setTotalGoldCollected(int totalGoldCollected) {

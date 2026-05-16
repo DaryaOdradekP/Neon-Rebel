@@ -1,15 +1,9 @@
 package cz.cvut.fel.pjv.impl.unit.utils;
 
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.ability.Attack;
-import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
-import cz.cvut.fel.pjv.impl.unit.units.Units;
-import cz.cvut.fel.pjv.impl.utils.Constants;
 
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Map;
 
 public class EnemyAI {
     private final List<GameUnit> controlledOfficer= new LinkedList<>();
@@ -20,10 +14,12 @@ public class EnemyAI {
     private final GameUnit[] playerControlledUnits;
     private final Map<GameUnit, Integer> bossStageMap = new HashMap<>();
     private static final int NOT_TRANSFORMED = 0;
+    private final UnitManager unitManager;
 
 
-    public EnemyAI(GameUnit[] playerControlledUnits) {
+    public EnemyAI(GameUnit[] playerControlledUnits, UnitManager unitManager) {
         this.playerControlledUnits = playerControlledUnits;
+        this.unitManager = unitManager;
     }
 
     public void clear() {
@@ -54,6 +50,10 @@ public class EnemyAI {
 
     public void addBoss(GameUnit boss) {
         controlledBoss.add(boss);
+    }
+
+    public void addPlayerControlledUnit(GameUnit player) {
+        playerControlledUnits.add(player);
     }
 
     // Updates stated below do not require units to be appropriate types.

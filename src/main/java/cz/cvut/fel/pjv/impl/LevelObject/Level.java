@@ -1,9 +1,9 @@
 package cz.cvut.fel.pjv.impl.LevelObject;
 
-import cz.cvut.fel.pjv.impl.GameItem;
-import cz.cvut.fel.pjv.impl.Interactables.Interactable;
+import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 
 public class Level {
@@ -73,19 +73,26 @@ public class Level {
         return start;
     }
 
-    public Room initRoom(char name) {
+    public Room initRoom(char name, char prev_room_name) {
         Room room = getRoomByName(name);
         // room is in this level
         setCurrentRoom(name);
         Constants.setRoomHeight(currentRoom.getHeight());
         Constants.setRoomWidth(currentRoom.getWidth());
-        for (int i = 0; i < players.length; i++) {
-            players[i].setPosX(Constants.getRoomXmin() + players[i].getHitBox().getRadius());
-            players[i].setPosY(Constants.getRoomYmin() + players[i].getHitBox().getRadius() * (2 * i + 1));
+        Door door = room.getDoor(prev_room_name);
+        if (door == null) {
+            for (int i = 0; i < players.length; i++) {
+                players[i].setPosX(Constants.getRoomXmin() + players[i].getHitBox().getRadius());
+                players[i].setPosY(Constants.getRoomYmin() + players[i].getHitBox().getRadius() * (2 * i + 1));
+            }
+        } else {
+            for (int i = 0; i < players.length; i++) {
+                players[i].setPosX(door.posX);
+                players[i].setPosY(door.posY + players[i].getHitBox().getRadius() * (2 * i + 1));
+            }
         }
-        LevelUnitPositions.reset();
-        LevelUnitPositions.set(players);
-        if (!currentRoom.isCleared()) LevelUnitPositions.set(room.getEnemies());
+
+
 
         return room;
     }

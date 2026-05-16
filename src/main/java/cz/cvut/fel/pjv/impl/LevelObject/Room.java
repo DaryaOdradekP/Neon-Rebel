@@ -51,10 +51,6 @@ public class Room {
         this.cleared = cleared;
     }
 
-    public void removeUnitById(int id) {
-        LevelUnitPositions.removeUnit(id);
-    }
-
     public IntractableGameItem[] getInteractables() {
         return interactables;
     }
@@ -77,5 +73,12 @@ public class Room {
 
     public void setLastId(int lastId) {
         this.lastId = lastId;
+    }
+
+    public Door getDoor(char name) {
+        for (Door door : doors) {
+            if (door.getName() == name) return door;
+        }
+        return null;
     }
 }

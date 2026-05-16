@@ -2,6 +2,8 @@ package cz.cvut.fel.pjv.GraphicsModel.controller;
 
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.GraphicsModel.Model;
+import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
+import cz.cvut.fel.pjv.ServerClient.Communication.ClientSkillUseData;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import javafx.event.EventHandler;
 import javafx.scene.input.KeyCode;
@@ -14,12 +16,14 @@ public class KbdController implements EventHandler<KeyEvent> {
     private final Model model;
     private final GameView gameView;
     private final GameUnit main;
+    private final ClientServerCom com;
     private final Set<KeyCode> activeKeys = new HashSet<>();
 
-    public KbdController(Model model, GameView gameView) {
+    public KbdController(Model model, GameView gameView, GameUnit main, ClientServerCom com) {
         this.model = model;
         this.gameView = gameView;
-        this.main = model.getMain();
+        this.main = main;
+        this.com = com;
     }
 
     @Override
@@ -52,6 +56,10 @@ public class KbdController implements EventHandler<KeyEvent> {
                 activeKeys.add(code);
                 onKeyPress(code);
             }
+        } else if (keyEvent.getEventType() == KeyEvent.KEY_RELEASED) {
+            activeKeys.remove(code);
+            onKeyRelease(code);
+            if ( opposite(code) != null && activeKeys.contains(opposite(code))) onKeyPress(opposite(code));
         }
     }
 
@@ -71,11 +79,15 @@ public class KbdController implements EventHandler<KeyEvent> {
                 }
 
                 model.interact(main);
+                com.sendInterRequest();
             }
-            case Q -> main.onSkill();
+            case Q -> {
+                main.onSkill();
+                addSkillToQ();
+            }
             case G -> gameView.showGameOver();
             case SPACE -> main.onAttack();
-            case ESCAPE -> gameView.togglePause();
+            case ESCAPE -> gameView.goToMenu();
             case TAB -> gameView.toggleInventory();
         }
     }
@@ -98,6 +110,12 @@ public class KbdController implements EventHandler<KeyEvent> {
             return keyCode == KeyCode.A ? KeyCode.D : KeyCode.A;
         }
         return null;
+    }
+
+    private void addSkillToQ() {
+        int targetId = main.getSkill().getSkillTargetId();
+        ClientSkillUseData skillUseData = new ClientSkillUseData(targetId, main.getId());
+        com.addToQueue(skillUseData);
     }
 
 }

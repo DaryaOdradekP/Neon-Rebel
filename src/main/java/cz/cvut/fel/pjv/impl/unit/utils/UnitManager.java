@@ -7,39 +7,43 @@ import org.slf4j.LoggerFactory;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
-public class LevelUnitPositions {
-    private static final List<GameUnit> units = new LinkedList<>();
-    private final static Logger LOG = LoggerFactory.getLogger(LevelUnitPositions.class);
+public class UnitManager {
+    private final List<GameUnit> units = new CopyOnWriteArrayList<>();
+    private final Logger LOG = LoggerFactory.getLogger(UnitManager.class);
 
-    public static List<GameUnit> get() {
+    public UnitManager() {
+    }
+
+    public List<GameUnit> get() {
         return units;
     }
 
-    public static GameUnit findById(int id) {
+    public GameUnit findById(int id) {
         for (GameUnit unit : units) if (unit.getId() == id) return unit;
         return null;
     }
 
-    public static void addUnit(GameUnit unit) {
+    public void addUnit(GameUnit unit) {
         units.add(unit);
     }
     
-    public static boolean removeUnit(int idx) {
+    public boolean removeUnit(int idx) {
         if (units.size() <= idx) return false;
         units.remove(idx);
         return true;
     }
 
-    public static void reset() {
+    public void reset() {
         units.clear();
     }
 
-    public static void set(GameUnit[] units) {
+    public void set(GameUnit[] units) {
         for (GameUnit unit : units) addUnit(unit);
     }
 
-    public static GameUnit[] unitsOnAttackLine(GameUnit gameUnit) {
+    public GameUnit[] unitsOnAttackLine(GameUnit gameUnit) {
         List<GameUnit> retVal = new LinkedList<>();
 
         for (GameUnit target : units) {
@@ -51,7 +55,7 @@ public class LevelUnitPositions {
         return retVal.toArray(new GameUnit[0]);
     }
 
-    private static boolean calculateInteraction(GameUnit target, GameUnit gameUnit) {
+    private boolean calculateInteraction(GameUnit target, GameUnit gameUnit) {
         double hitBoxDist = Math.abs((target.getPosY() + target.getHitBox().getyOffset()
                 - calculateProj(gameUnit, target.getPosX() + target.getHitBox().getxOffset()))
                 * Math.cos(gameUnit.getDirection()));
@@ -67,17 +71,19 @@ public class LevelUnitPositions {
      */
         boolean hitBoxCond = target.getHitBox().getRadius() + gameUnit.getAttack().getWidth() >= hitBoxDist;
         boolean reachCond = gameUnit.getReach() >= Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2));
+        LOG.info("Reach log: distance: {}, unitReach: {}", Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2)), gameUnit.getReach());
+
         boolean dirCond = dirCond(gameUnit, target);
-        LOG.info("Attack log: hitBoxCond {} reachCond {} dirCond {}. unit Id: {}, targetId: {}; direction: {}", hitBoxCond, reachCond, dirCond, gameUnit.getId(), target.getId(),gameUnit.getDirection());
+        LOG.info("Attack log: hitBoxCond {} reachCond {} dirCond {}. unit Id: {}, targetId: {};", hitBoxCond, reachCond, dirCond, gameUnit.getId(), target.getId());
         return  hitBoxCond && reachCond && dirCond;
 
     }
 
-    private static double calculateProj(GameUnit gameUnit, double posX) {
+    private double calculateProj(GameUnit gameUnit, double posX) {
         return (gameUnit.getPosY() + gameUnit.getHitBox().getyOffset() - Math.tan(gameUnit.getDirection()) * (gameUnit.getPosX() + gameUnit.getHitBox().getxOffset() - posX));
     }
 
-    public static GameUnit[] updateUnitStatus() {
+    public GameUnit[] updateUnitStatus() {
         LinkedList<GameUnit> ret = new LinkedList<>();
         for (GameUnit unit : units) {
             if (unit.getHealth() <= 0) ret.add(unit);
@@ -87,7 +93,7 @@ public class LevelUnitPositions {
         return ret.toArray(new GameUnit[0]);
     }
 
-    public static GameUnit findClosestTo(GameUnit gameUnit) {
+    public GameUnit findClosestTo(GameUnit gameUnit) {
         GameUnit closest = units.getFirst();
         GameUnit current;
 
@@ -102,7 +108,7 @@ public class LevelUnitPositions {
         return closest;
     }
 
-    public static GameUnit findClosetAlignmentUnit(GameUnit gameUnit, boolean Alignment)  {
+    public GameUnit findClosetAlignmentUnit(GameUnit gameUnit, boolean Alignment)  {
         GameUnit closest = null;
         double closestDist = Double.POSITIVE_INFINITY;
 
@@ -118,7 +124,7 @@ public class LevelUnitPositions {
         return closest;
     }
 
-    public static GameUnit findClosestToFromList(GameUnit gameUnit, GameUnit[] unitList) {
+    public GameUnit findClosestToFromList(GameUnit gameUnit, GameUnit[] unitList) {
         if (unitList.length == 0) return null;
         GameUnit closest = unitList[0];
         double closestDist = unitDistance(gameUnit, closest);
@@ -132,7 +138,7 @@ public class LevelUnitPositions {
         return closest;
     }
 
-    public static GameUnit[] findUnitsInRadius(double posX, double posY, int radius) {
+    public GameUnit[] findUnitsInRadius(double posX, double posY, int radius) {
         List<GameUnit> unitsInRadius = new LinkedList<>();
 
         for (GameUnit unit : units) {
@@ -143,12 +149,12 @@ public class LevelUnitPositions {
         return unitsInRadius.toArray(new GameUnit[0]);
     }
 
-    public static double unitDistance(GameUnit unit1, GameUnit unit2) {
+    public double unitDistance(GameUnit unit1, GameUnit unit2) {
         return Math.sqrt(Math.pow(unit1.getPosX() - unit2.getPosX(), 2)
                 + Math.pow(unit1.getPosY() - unit2.getPosY(), 2));
     }
 
-    public static GameUnit closestToCursor() {
+    public GameUnit closestToCursor() {
         GameUnit closest = units.getFirst();
 
         double closestDist = toCursorDistance(closest);
@@ -161,7 +167,7 @@ public class LevelUnitPositions {
         return closest;
     }
 
-    public static double toCursorDistance(GameUnit gameUnit) {
+    public double toCursorDistance(GameUnit gameUnit) {
         return Math.sqrt(Math.pow(Cursor.getCursorX() - (gameUnit.getPosX() + gameUnit.getHitBox().getxOffset()), 2)
                 + Math.pow(Cursor.getCursorY() - (gameUnit.getPosY() + gameUnit.getHitBox().getxOffset()), 2));
     }
@@ -169,7 +175,7 @@ public class LevelUnitPositions {
     // The calculated angle is a counterclockwise angle between the horizontal axis and a line connecting 2 units.
     // Angle is calculated using cos theorem, where A, B, C are lengths of triangle's sides. The seeked angle is between A and B.
     // Then is multiplied by 1 or -1 to account on enemy being above or below the unit.
-    public static double angleBetweenUnits(GameUnit unit1, GameUnit unit2) {
+    public double angleBetweenUnits(GameUnit unit1, GameUnit unit2) {
         int mult = unit1.getPosY() <= unit2.getPosY() ? 1 : -1;
         double A = unitDistance(unit1, unit2);
         double B = 1;
@@ -180,7 +186,7 @@ public class LevelUnitPositions {
         return mult * cosAngle;
     }
 
-    public static double angleToCursor(GameUnit unit1) {
+    public double angleToCursor(GameUnit unit1) {
         int mult = unit1.getPosY() + unit1.getHitBox().getyOffset() <= Cursor.getCursorY() ? 1 : -1;
         double A = toCursorDistance(unit1);
         double B = 1;
@@ -190,13 +196,13 @@ public class LevelUnitPositions {
         return mult * cosAngle;
     }
 
-    public static boolean dirCond(GameUnit gameUnit, GameUnit target) {
+    public boolean dirCond(GameUnit gameUnit, GameUnit target) {
         double angle = Math.abs((angleToCursor(gameUnit) - angleBetweenUnits(gameUnit, target)));
 
         return angle <= Math.PI || Math.PI * 2 - angle <= Math.PI;
     }
 
-    public static double twoPointDist(double x1, double y1, double x2, double y2) {
+    public double twoPointDist(double x1, double y1, double x2, double y2) {
         return Math.sqrt(Math.pow(x1- x2, 2) + Math.pow(y1 - y2, 2));
     }
 

@@ -1,33 +1,55 @@
 package cz.cvut.fel.pjv.impl.unit.ability;
 
+import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.utils.LevelUnitPositions;
+import cz.cvut.fel.pjv.impl.unit.units.States;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
 public class FireBall extends Attack {
     private final int radius, radiusDamage;
     
-    public FireBall(GameUnit user, int damage, int reach, int width, int cd, int radius, int radiusDamage) {
-        super(user, damage, reach, width, cd);
+    public FireBall(GameUnit user, int damage, int width, int cd, int radius, int radiusDamage, UnitManager unitManager) {
+        super(user, damage, width, cd, unitManager);
         this.radius = radius;
         this.radiusDamage = radiusDamage;
     }
 
-    public FireBall(GameUnit user, Attacks attackData) {
-        super(user, attackData.getDamage(), attackData.getReach(), attackData.getWidth(), attackData.getCd());
+    public FireBall(GameUnit user, int damage, int width, int cd, int radius, int radiusDamage, UnitManager unitManager, ItemEffectManager itemEffectManager) {
+        super(user, damage, width, cd, unitManager, itemEffectManager);
+        this.radius = radius;
+        this.radiusDamage = radiusDamage;
+    }
+
+    public FireBall(GameUnit user, Attacks attackData, UnitManager unitManager) {
+        super(user, attackData.getDamage(), attackData.getWidth(), attackData.getCd(), unitManager);
         this.radius = attackData.getOption1();
         this.radiusDamage = attackData.getOption2();
+    }
+
+    public FireBall(GameUnit user, Attacks attackData, UnitManager unitManager, ItemEffectManager itemEffectManager) {
+        super(user, attackData.getDamage(), attackData.getWidth(), attackData.getCd(), unitManager, itemEffectManager);
+        this.radius = attackData.getOption1();
+        this.radiusDamage = attackData.getOption2();
+    }
+
+    public int getRadius() {
+        return radius;
+    }
+
+    public int getRadiusDamage() {
+        return radiusDamage;
     }
 
     @Override
     public void onAttack() {
         if (CDTimer > 0) return;
         else CDTimer = CD;
-
-        GameUnit[] unitsHurt = LevelUnitPositions.unitsOnAttackLine(user);
-        GameUnit hurtUnit = LevelUnitPositions.findClosestToFromList(user, unitsHurt);
+        user.state.setState(States.SHOOTING);
+        GameUnit[] unitsHurt = unitManager.unitsOnAttackLine(user);
+        GameUnit hurtUnit = unitManager.findClosestToFromList(user, unitsHurt);
         if (hurtUnit == null) return;
 
-        GameUnit[] unitsHutBlast = LevelUnitPositions.findUnitsInRadius(
+        GameUnit[] unitsHutBlast = unitManager.findUnitsInRadius(
                 hurtUnit.getPosX(),
                 hurtUnit.getPosY(),
                 this.radius

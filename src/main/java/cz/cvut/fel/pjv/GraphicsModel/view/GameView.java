@@ -8,6 +8,9 @@ import cz.cvut.fel.pjv.impl.Interactables.EnergyDrinkMachine;
 import cz.cvut.fel.pjv.impl.Interactables.Trader;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
+import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
+import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import cz.cvut.fel.pjv.impl.utils.Constants;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
@@ -17,7 +20,9 @@ import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
 import javafx.stage.Stage;
+import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,6 +31,8 @@ import static cz.cvut.fel.pjv.impl.utils.Constants.OBJECT_SIZE;
 
 public class GameView {
     private final Model model;
+    private final GameUnit main;
+    private final Scene scene;
     private MenuView menuView;
     private final Map<ImgId, Image> images = new HashMap<>();
     private final GraphicsContext gc;
@@ -49,6 +56,8 @@ public class GameView {
     private final GameSettings gameSettings;
 
     private static final int HUD_X = 20;
+    private final AnimationTimer timer;
+    private final UnitManager unitManager;
 
     private static final int HP_BAR_Y = 25;
     private static final int HP_BAR_WIDTH = 150;
@@ -64,11 +73,14 @@ public class GameView {
     private String statusMessage = null;
     private long statusMessageUntil = 0;
 
-    public GameView(Model model, Runnable onRestart, Stage stage, GameSettings gameSettings) {
+    public GameView(Model model, Runnable onRestart, Stage stage, GameSettings gameSettings, GameUnit main, ClientServerCom com, UnitManager unitManager) {
         this.model = model;
+        this.main = main;
         this.onRestart = onRestart;
         this.stage = stage;
         this.gameSettings = gameSettings;
+        this.unitManager = unitManager;
+
 
         Canvas canvas = createCanvas();
         gc = canvas.getGraphicsContext2D();
@@ -159,7 +171,7 @@ public class GameView {
     }
 
     private void setupControllers() {
-        KbdController kbdController = new KbdController(model, this);
+        KbdController kbdController = new KbdController(model, this, main, com);
 
         scene.setOnKeyPressed(kbdController);
         scene.setOnKeyReleased(kbdController);
@@ -189,6 +201,7 @@ public class GameView {
     }
 
     public void render(long now) {
+        main.setDirection(unitManager.angleToCursor(main));
         gc.clearRect(0, 0, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
 
         gc.setFill(Color.BLACK);
