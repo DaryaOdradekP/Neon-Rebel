@@ -10,7 +10,7 @@ public enum ImgId {
     BOSS("Units/BOss.png"),
 
     DOOR("Door.png"),
-    TRADER("trader.png"),
+    TRADER("Trader.png"),
     ENERGY_DRINK_MACHINE("edm.png"),
 
     NEON_EMITTER("images/neon_emiter.png"),
