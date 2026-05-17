@@ -48,7 +48,6 @@ public class GameView {
     private Trader currentTrader;
     private ControlsOverlayView controlsOverlayView;
     private boolean controlsOpen = false;
-    private final Runnable onRestart;
     private SettingsOverlayView settingsOverlayView;
     private boolean settingsOpen = false;
     private final Stage stage;
@@ -76,7 +75,6 @@ public class GameView {
     public GameView(Model model, Runnable onRestart, Stage stage, GameSettings gameSettings, GameUnit main, UnitManager unitManager) {
         this.model = model;
         this.main = main;
-        this.onRestart = onRestart;
         this.stage = stage;
         this.gameSettings = gameSettings;
         this.unitManager = unitManager;
@@ -136,7 +134,6 @@ public class GameView {
 
     private void createGameOverView() {
         gameOverView = new GameOverView(
-                this::restartGame,
                 this::goToMenu,
                 () -> System.exit(0)
         );
@@ -543,11 +540,6 @@ public class GameView {
 
     public boolean isControlsOpen() {
         return controlsOpen;
-    }
-
-    private void restartGame() {
-        timer.stop();
-        onRestart.run();
     }
 
     public void showStatusMessage(String message) {

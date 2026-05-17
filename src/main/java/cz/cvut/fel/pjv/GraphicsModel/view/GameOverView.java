@@ -9,7 +9,7 @@ public class GameOverView extends VBox {
 
     private final Label statsLabel;
 
-    public GameOverView(Runnable onRestart, Runnable onMainMenu, Runnable onExit) {
+    public GameOverView(Runnable onMainMenu, Runnable onExit) {
         setSpacing(20);
         setAlignment(Pos.CENTER);
         setStyle("-fx-background-color: rgba(0, 0, 0, 0.85);");
@@ -34,15 +34,13 @@ public class GameOverView extends VBox {
                         "-fx-line-spacing: 6px;"
         );
 
-        Button restartButton = UiButtonFactory.createRedButton("Restart");
         Button menuButton = UiButtonFactory.createRedButton("Main Menu");
         Button exitButton = UiButtonFactory.createRedButton("Exit");
 
-        restartButton.setOnAction(event -> onRestart.run());
         menuButton.setOnAction(event -> onMainMenu.run());
         exitButton.setOnAction(event -> onExit.run());
 
-        getChildren().addAll(title, subtitle, statsLabel, restartButton, menuButton, exitButton);
+        getChildren().addAll(title, subtitle, statsLabel, menuButton, exitButton);
     }
 
     public void updateStats(int gold, int itemsCount) {

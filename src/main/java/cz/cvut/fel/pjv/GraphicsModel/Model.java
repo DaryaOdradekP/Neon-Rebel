@@ -128,8 +128,8 @@ public abstract class Model {
         GameData gameData = new GameData();
         List<PlayerData> playerDataList = new ArrayList<>();
 
-        for (int i = 0; i < players.length; i++) {
-            playerDataList.add(createPlayerData(players[i], i));
+        for (GameUnit player : players) {
+            playerDataList.add(createPlayerData(player));
         }
 
         gameData.setPlayers(playerDataList);
@@ -146,16 +146,18 @@ public abstract class Model {
         }
     }
 
-    private PlayerData createPlayerData(GameUnit unit, int ownerId) {
+    private PlayerData createPlayerData(GameUnit unit) {
         PlayerData playerData = new PlayerData();
 
-        playerData.setId(unit.getId());
+        int unitId = unit.getId();
+
+        playerData.setId(unitId);
         playerData.setUnitType(unit.getClass().getSimpleName());
-        playerData.setOwnerId(ownerId);
+        playerData.setOwnerId(unitId);
         playerData.setPosX(unit.getPosX());
         playerData.setPosY(unit.getPosY());
         playerData.setStats(createStatsData(unit));
-        playerData.setItems(createItemDataList(unit, ownerId));
+        playerData.setItems(createItemDataList(unit));
 
         return playerData;
     }
@@ -172,11 +174,11 @@ public abstract class Model {
         return statsData;
     }
 
-    private List<ItemData> createItemDataList(GameUnit unit, int ownerId) {
+    private List<ItemData> createItemDataList(GameUnit unit) {
         List<ItemData> itemDataList = new ArrayList<>();
 
         for (Item item : unit.getInventory().getItems()) {
-            itemDataList.add(createItemData(item, ownerId));
+            itemDataList.add(createItemData(item, unit.getId()));
         }
 
         return itemDataList;
@@ -408,6 +410,22 @@ public abstract class Model {
         }
 
         for (Door door : current.getDoors()) {
+            if (door instanceof SecretDoor secretDoor) {
+                if (!secretDoor.isPlayerInRange(player)) {
+                    continue;
+                }
+
+                if (!player.hasItem(ItemType.SECRET_KEY)) {
+                    return "Secret room requires a key";
+                }
+
+                if (!current.isCleared()) {
+                    return "Clear the room first";
+                }
+
+                return "Press E to enter secret room";
+            }
+
             if (!door.canInteractWith(player)) {
                 continue;
             }
@@ -420,6 +438,10 @@ public abstract class Model {
         }
 
         return null;
+    }
+
+    private boolean isSecretDoor(Door door) {
+        return door.getName() == 'S';
     }
 
 }
