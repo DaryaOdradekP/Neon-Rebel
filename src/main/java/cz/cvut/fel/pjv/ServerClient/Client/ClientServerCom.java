@@ -35,8 +35,8 @@ public class ClientServerCom {
     private final Model model;
     private final int port;
     private final GameUnit main;
-    private boolean connected = false;
-    private boolean ready = false;
+    private volatile boolean connected = false;
+    private volatile boolean ready = false;
     private final LinkedList<Payload> queue = new LinkedList<>();
 
     private static final Logger log = LoggerFactory.getLogger(ClientServerCom.class);

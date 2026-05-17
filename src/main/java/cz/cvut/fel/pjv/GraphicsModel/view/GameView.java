@@ -194,6 +194,7 @@ public class GameView {
 
     public void goToMenu() {
         timer.stop();
+
         menuView.show();
     }
 

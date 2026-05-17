@@ -16,18 +16,23 @@ import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.scene.input.KeyCombination;
 import javafx.stage.Stage;
 
 public class NRApp extends Application {
+    private static final String LOCALHOST = "localhost";
+    private static final String LEVEL_SAVE_FILE = "savegame.txt";
+    private static final int CONNECTION_WAIT_MILLIS = 500;
+    private static final int MAIN_PLAYER_X = 100;
+    private static final int OTHER_PLAYER_X = 200;
+    private static final int PLAYER_Y = 100;
+    private static final int TEST_STARTING_COINS = 100;
+
     private GameView gameView;
     private MenuView menuView;
     private final GameSettings gameSettings = new GameSettings();
     private final UnitManager unitManager = new UnitManager();
-    private GameUnit main;
-    private ClientServerCom com;
-
-    private Model model;
 
     @Override
     public void start(Stage stage) {
@@ -47,37 +52,54 @@ public class NRApp extends Application {
         menuView.show();
     }
 
-    private void startGame(Stage stage, boolean multiplayer) {
+    private void startGame(Stage stage, GameSession session) {
+        Model model = session.model();
+        GameUnit main = session.main();
+        ClientServerCom com = session.com();
+
+        loadLevels(model, com);
+        giveDebugStartingCoins(main);
+        showGame(stage, session);
+    }
+
+    private GameSession createSinglePlayerSession() {
         unitManager.reset();
 
-        if (multiplayer) {
+        GameUnit main = createMainUnit();
+        GameUnit[] players = {main};
+        EnemyAI ai = new EnemyAI(players, unitManager);
+        Model model = new SinglePlayerModel(main, unitManager, ai);
+        model.loadGame();
 
-        } else {
-            main = createMainUnit();
-            GameUnit[] players = new GameUnit[]{main};
-            EnemyAI ai = new EnemyAI(players, unitManager);
-            model = new SinglePlayerModel(main, unitManager, ai);
-            model.loadGame();
-        }
+        return new GameSession(model, main, null, false);
+    }
 
-        model.loadLevels(new ItemService(com), "savegame.txt");
+    private void loadLevels(Model model, ClientServerCom com) {
+        model.loadLevels(new ItemService(com), LEVEL_SAVE_FILE);
 
         System.out.println("Levels loaded");
+    }
 
+    private void giveDebugStartingCoins(GameUnit main) {
         // TODO remove test coins before final version
-        main.addCoins(100);
+        main.addCoins(TEST_STARTING_COINS);
+    }
+
+    private void showGame(Stage stage, GameSession session) {
+        Model model = session.model();
+        GameUnit main = session.main();
 
         gameView = new GameView(
                 model,
-                () -> startGame(stage, multiplayer),
+                () -> startGame(stage, session),
                 stage,
                 gameSettings,
                 main,
                 unitManager
         );
 
-        if (multiplayer) {
-            gameView.getKbdController().setCom(com);
+        if (session.isMultiplayer()) {
+            gameView.getKbdController().setCom(session.com());
         }
 
         gameView.setMenuView(menuView);
@@ -85,55 +107,69 @@ public class NRApp extends Application {
     }
 
     private void startSinglePlayer(Stage stage) {
-        startGame(stage, false);
+        startGame(stage, createSinglePlayerSession());
     }
 
     private void hostMultiPlayer(Stage stage, int port) {
-        new ServerNetworking(port).host();
-        GameUnit[] players;
-
-        main = createMainUnit();
-        GameUnit secondPlayer = new GameUnit(200, 100, true, main.getId() == 1 ? 2 : 1, main.getId() == 1 ? Units.DR_WILLIAMS : Units.DETECTIVE);
-        players = new GameUnit[]{main, secondPlayer};
-        EnemyAI ai = new EnemyAI(players, unitManager);
-
-        model = new ClientModel(players, unitManager, ai);
-        model.loadGame();
-        com = new ClientServerCom("localhost", model, main, port, unitManager);
-        com.start();
-        while (!com.isReady()) {
-            try {
-                Thread.sleep(500);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-        }
-
-        startGame(stage, true);
+        startServer(port);
+        connectMultiplayer(stage, LOCALHOST, port);
     }
 
     private void connectMultiPlayer(Stage stage, String serverAddress, int port) {
         System.out.println("Connecting to " + serverAddress + ":" + port);
-        GameUnit[] players;
+        connectMultiplayer(stage, serverAddress, port);
+    }
 
-        main = createMainUnit();
-        GameUnit secondPlayer = new GameUnit(200, 100, true, main.getId() == 1 ? 2 : 1, main.getId() == 1 ? Units.DR_WILLIAMS : Units.DETECTIVE );
-        players = new GameUnit[]{main, secondPlayer};
+    private void startServer(int port) {
+        new ServerNetworking(port).host();
+    }
+
+    private void connectMultiplayer(Stage stage, String serverAddress, int port) {
+        GameSession session = createMultiplayerSession(serverAddress, port);
+        waitForConnectionThenStart(stage, session);
+    }
+
+    private GameSession createMultiplayerSession(String serverAddress, int port) {
+        unitManager.reset();
+
+        GameUnit main = createMainUnit();
+        GameUnit secondPlayer = createSecondPlayer(main);
+        GameUnit[] players = {main, secondPlayer};
         EnemyAI ai = new EnemyAI(players, unitManager);
 
-        model = new ClientModel(players, unitManager, ai);
+        Model model = new ClientModel(players, unitManager, ai);
         model.loadGame();
-        com = new ClientServerCom(serverAddress, model, main, port, unitManager);
+        ClientServerCom com = new ClientServerCom(serverAddress, model, main, port, unitManager);
         com.start();
+
+        return new GameSession(model, main, com, true);
+    }
+
+    private GameUnit createSecondPlayer(GameUnit main) {
+        int secondPlayerId = main.getId() == 1 ? 2 : 1;
+        Units secondPlayerUnit = main.getId() == 1 ? Units.DR_WILLIAMS : Units.DETECTIVE;
+
+        return new GameUnit(OTHER_PLAYER_X, PLAYER_Y, true, secondPlayerId, secondPlayerUnit);
+    }
+
+    private void waitForConnectionThenStart(Stage stage, GameSession session) {
+        Thread connectionWaiter = new Thread(() -> {
+            waitUntilReady(session.com());
+            Platform.runLater(() -> startGame(stage, session));
+        });
+        connectionWaiter.setDaemon(true);
+        connectionWaiter.start();
+    }
+
+    private void waitUntilReady(ClientServerCom com) {
         while (!com.isReady()) {
             try {
-                Thread.sleep(500);
+                Thread.sleep(CONNECTION_WAIT_MILLIS);
             } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
                 throw new RuntimeException(e);
             }
         }
-
-        startGame(stage, true);
     }
 
     private GameUnit createMainUnit() {
@@ -154,7 +190,7 @@ public class NRApp extends Application {
             }
         };
 
-        GameUnit unit = new GameUnit(100, 100, true, id, selectedUnit);
+        GameUnit unit = new GameUnit(MAIN_PLAYER_X, PLAYER_Y, true, id, selectedUnit);
         unit.setAttack(createSelectedAttack(unit));
         unit.setSkill(createSelectedSkill(unit));
         return unit;
@@ -176,5 +212,8 @@ public class NRApp extends Application {
             case HEAL -> new Heal(unit, 10, 180, unitManager);
             case REACTIVE_SHIELD -> new ReactiveShield(180, 180, unit, unitManager);
         };
+    }
+
+    private record GameSession(Model model, GameUnit main, ClientServerCom com, boolean isMultiplayer) {
     }
 }
