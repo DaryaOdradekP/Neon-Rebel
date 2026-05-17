@@ -95,7 +95,6 @@ public class ClientSendServer implements Runnable{
 
     public void sendInventory(GameUnit main) {
         log.info("sending inventory");
-        System.out.println("inventory");
         for (Item item : main.getInventory().getItems()) {
             log.info("Sending item {}", item.getCodeName());
             ClientItemData data = ClientItemData.snapshot(item.getType(), main);

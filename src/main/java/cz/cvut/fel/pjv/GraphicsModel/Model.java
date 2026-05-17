@@ -84,8 +84,9 @@ public abstract class Model {
 
         try {
             objectMapper.writeValue(new File(SAVE_FILE_PATH), gameData);
+            logger.info("Game saved to {}", SAVE_FILE_PATH);
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.error("Failed to save game to {}", SAVE_FILE_PATH, e);
         }
     }
 
@@ -96,29 +97,31 @@ public abstract class Model {
             GameData gameData = objectMapper.readValue(new File(SAVE_FILE_PATH), GameData.class);
 
             if (levels == null || levels.length == 0) {
-                System.err.println("ERROR: levels must be loaded before loading game save");
+                logger.error("Cannot load game save because levels are not loaded");
                 return;
             }
 
             currentLevelId = gameData.getCurrentLevelId();
 
             if (currentLevelId < 0 || currentLevelId >= levels.length) {
+                logger.warn("Saved level id {} is invalid, using level 0", currentLevelId);
                 currentLevelId = 0;
             }
 
             currentLevel = levels[currentLevelId];
 
             char roomName = gameData.getCurrentRoomName();
-
             if (roomName == 0) {
+                logger.warn("Saved room name is empty, using start room Z");
                 roomName = 'Z';
             }
 
             currentLevel.initRoom(roomName, (char) 0);
-
             applyGameData(gameData);
+
+            logger.info("Game loaded from {}, level {}, room {}", SAVE_FILE_PATH, currentLevelId, roomName);
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.error("Failed to load game from {}", SAVE_FILE_PATH, e);
         }
     }
 
@@ -127,11 +130,12 @@ public abstract class Model {
             levelSaver = new GetLevelDataFromFile(fileName, players, ai, itemService, unitManager);
             levels = levelSaver.initLevels();
         } catch (FileNotFoundException e) {
+            logger.error("Level file {} was not found", fileName, e);
             throw new RuntimeException(e);
         }
 
         if (levels == null || levels.length == 0) {
-            System.err.println("ERROR: couldn't load levels");
+            logger.error("Could not load levels from {}", fileName);
             return;
         }
         currentLevel = levels[0];
@@ -143,6 +147,7 @@ public abstract class Model {
         for (GameUnit player : players) {
             unitManager.addUnit(player);
         }
+        logger.info("Loaded {} levels from {}", levels.length, fileName);
     }
 
     private GameData createGameData() {
@@ -367,7 +372,7 @@ public abstract class Model {
                     unit.state.StateId = 0;
                 }
                 unit.state.prevState = States.HIT;
-                System.out.println("Hit");
+                logger.debug("Unit {} entered HIT state", unit.getId());
             } else {
                 if (now - unit.state.prevAnimTick > unit.state.animDat.getHitCoolDown()) {
                     unit.state.setState(States.IDLE);

@@ -19,7 +19,12 @@ import javafx.application.Application;
 import javafx.scene.input.KeyCombination;
 import javafx.stage.Stage;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class NRApp extends Application {
+    private static final Logger logger = LoggerFactory.getLogger(NRApp.class);
+
     private GameView gameView;
     private MenuView menuView;
     private final GameSettings gameSettings = new GameSettings();
@@ -31,6 +36,7 @@ public class NRApp extends Application {
 
     @Override
     public void start(Stage stage) {
+        logger.info("Application started");
         menuView = new MenuView(
                 stage,
                 () -> startSinglePlayer(stage),
@@ -50,6 +56,7 @@ public class NRApp extends Application {
 
     private void startGame(Stage stage, boolean multiplayer, boolean loadSave) {
         unitManager.reset();
+        logger.debug("Unit manager reset");
 
         if (!multiplayer) {
             main = createMainUnit();
@@ -58,9 +65,11 @@ public class NRApp extends Application {
             EnemyAI ai = new EnemyAI(players, unitManager);
 
             model = new SinglePlayerModel(main, unitManager, ai);
+            logger.debug("Singleplayer model created");
 
             if (loadSave) {
                 model.loadGame();
+                logger.info("Save file applied to singleplayer game");
             }
         }
 
@@ -69,6 +78,8 @@ public class NRApp extends Application {
         if (loadSave) {
             model.loadGame();
         }
+
+        logger.info("Levels loaded");
 
         // TODO remove test coins before final version
         main.addCoins(100);
@@ -91,14 +102,17 @@ public class NRApp extends Application {
     }
 
     private void startSinglePlayer(Stage stage) {
+        logger.info("Starting new singleplayer game");
         startGame(stage, false, false);
     }
 
     private void loadSinglePlayer(Stage stage) {
+        logger.info("Loading singleplayer game from save file");
         startGame(stage, false, true);
     }
 
     private void hostMultiPlayer(Stage stage, int port) {
+        logger.info("Hosting multiplayer game on port {}", port);
         new ServerNetworking(port).host();
 
         main = createMainUnit();
@@ -131,7 +145,7 @@ public class NRApp extends Application {
     }
 
     private void connectMultiPlayer(Stage stage, String serverAddress, int port) {
-        System.out.println("Connecting to " + serverAddress + ":" + port);
+        logger.info("Connecting to server {}:{}", serverAddress, port);
 
         main = createMainUnit();
         GameUnit secondPlayer = new GameUnit(
@@ -155,6 +169,8 @@ public class NRApp extends Application {
             try {
                 Thread.sleep(500);
             } catch (InterruptedException e) {
+                logger.error("Interrupted while waiting for client connection", e);
+                Thread.currentThread().interrupt();
                 throw new RuntimeException(e);
             }
         }
