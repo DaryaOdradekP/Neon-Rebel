@@ -9,12 +9,22 @@ import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.DataInputStream;
+import java.io.EOFException;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.net.ConnectException;
+import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.LinkedList;
 
 public class ClientServerCom {
@@ -22,6 +32,7 @@ public class ClientServerCom {
     private final InetAddress address;
     private final ClientSendServer sender;
     private final ClientListenServer receiver;
+    private final Model model;
     private final int port;
     private final GameUnit main;
     private boolean connected = false;
@@ -33,6 +44,7 @@ public class ClientServerCom {
     public ClientServerCom(String hostname, Model gameModel, GameUnit main, int port, UnitManager unitManager) {
         this.port = port;
         this.main = main;
+        this.model = gameModel;
         try {
             this.socket = new DatagramSocket();
             address = InetAddress.getByName(hostname);
@@ -86,6 +98,62 @@ public class ClientServerCom {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public void downloadLevels() {
+        Path targetPath = Path.of(modelLevelSavePath());
+        Path tempPath = Path.of(modelLevelSavePath() + ".tmp");
+
+        IOException lastException = null;
+        for (int attempt = 0; attempt < 5; attempt++) {
+            try {
+                downloadLevelsOnce(tempPath);
+                replaceLevelFile(tempPath, targetPath);
+                return;
+            } catch (ConnectException e) {
+                lastException = e;
+                sleepBeforeRetry();
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to download level file over TCP", e);
+            }
+        }
+
+        throw new RuntimeException("Failed to connect to level file TCP server", lastException);
+    }
+
+    private void downloadLevelsOnce(Path tempPath) throws IOException {
+        try (Socket tcpSocket = new Socket(address, port);
+             DataInputStream input = new DataInputStream(new BufferedInputStream(tcpSocket.getInputStream()));
+             OutputStream output = new BufferedOutputStream(Files.newOutputStream(tempPath))) {
+
+            long remainingBytes = input.readLong();
+            byte[] buffer = new byte[8192];
+            while (remainingBytes > 0) {
+                int bytesRead = input.read(buffer, 0, (int) Math.min(buffer.length, remainingBytes));
+                if (bytesRead == -1) {
+                    throw new EOFException("Level file transfer ended before all bytes were received");
+                }
+                output.write(buffer, 0, bytesRead);
+                remainingBytes -= bytesRead;
+            }
+        }
+    }
+
+    private void replaceLevelFile(Path tempPath, Path targetPath) throws IOException {
+        Files.move(tempPath, targetPath, StandardCopyOption.REPLACE_EXISTING);
+        log.info("Level file downloaded to {}", targetPath);
+    }
+
+    private void sleepBeforeRetry() {
+        try {
+            Thread.sleep(100);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private String modelLevelSavePath() {
+        return model.LEVEL_SAVE_FILE_PATH;
     }
 
     public void setConnected(boolean connected) {

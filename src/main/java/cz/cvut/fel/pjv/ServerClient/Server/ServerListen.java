@@ -16,20 +16,13 @@ import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
-import java.io.FileReader;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.util.Scanner;
 
 public class ServerListen implements Runnable{
-    public static final int LEVEL_DATA_PACKET = 0x4C564C44; // "LVLD"
-    public static final int LEVEL_END_PACKET = 0x4C564C45;  // "LVLE"
-
     private final DatagramSocket socket;
     private final Model model;
     private final ClientManager clientManager;
@@ -71,7 +64,6 @@ public class ServerListen implements Runnable{
                 if (clientManager.addClient(request)) {
                     try {
                         socket.send(request);
-                        sendLevels();
                     } catch (IOException e) {
                         log.error(e.getMessage());
                     }
@@ -236,38 +228,6 @@ public class ServerListen implements Runnable{
 
     public void setIs_running(boolean is_running) {
         this.is_running = is_running;
-    }
-
-
-    public void sendLevels() {
-        String fileName = "serverlevels.txt";
-        int sequenceNumber = 0;
-
-        // Use a single BAOS/DOS for efficiency
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        DataOutputStream dos = new DataOutputStream(baos);
-
-        try (Scanner scanner = new Scanner(new FileReader(fileName))) {
-            while (scanner.hasNextLine()) {
-                baos.reset(); // Clear buffer for new packet
-                String line = scanner.nextLine();
-                System.out.println("Line: " + line);
-
-                dos.writeInt(LEVEL_DATA_PACKET);
-                dos.writeInt(sequenceNumber++);
-                dos.writeUTF(line); // Changed from writeChars to writeUTF
-
-                broadcast(baos.toByteArray());
-            }
-
-            // Send the termination packet
-            baos.reset();
-            dos.writeInt(LEVEL_END_PACKET);
-            broadcast(baos.toByteArray());
-
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     public void broadcast(byte[] payload) {

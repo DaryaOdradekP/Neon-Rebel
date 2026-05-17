@@ -1,7 +1,6 @@
 package cz.cvut.fel.pjv.ServerClient.Client;
 
 import cz.cvut.fel.pjv.GraphicsModel.Model;
-import cz.cvut.fel.pjv.ServerClient.Server.ServerListen;
 import cz.cvut.fel.pjv.ServerClient.Server.ClientManager;
 import cz.cvut.fel.pjv.ServerClient.Communication.ConfirmRequest;
 import cz.cvut.fel.pjv.ServerClient.Communication.GameUnitPayload;
@@ -11,7 +10,7 @@ import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.*;
+import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
@@ -61,7 +60,7 @@ public class ClientListenServer implements Runnable{
             case ClientManager.START_CODE -> {
                 com.setConnected(true);
                 log.info("Connect confirmed");
-                getLevels();
+                com.downloadLevels();
                 com.setReady(true);
             }
             default -> log.error("Unknow package type");
@@ -124,58 +123,4 @@ public class ClientListenServer implements Runnable{
         }
     }
 
-    private void getLevels() {
-        try (PrintWriter printWriter = new PrintWriter(model.LEVEL_SAVE_FILE_PATH)) {
-
-            boolean is_listening = true;
-            int previousSequenceNumber = -1;
-            while (is_listening) {
-                // Correct way to wrap the received data
-                DatagramPacket request = new DatagramPacket(this.buffer, this.buffer.length);
-                socket.receive(request);
-
-                // Use request.getOffset() and request.getLength()!
-                ByteArrayInputStream bais = new ByteArrayInputStream(
-                        request.getData(),
-                        request.getOffset(),
-                        request.getLength()
-                );
-                DataInputStream dis = new DataInputStream(bais);
-
-                int packetType = dis.readInt();
-
-                if (packetType == ServerListen.LEVEL_END_PACKET) {
-                    is_listening = false;
-                    log.info("levels got!");
-                }
-                else if (packetType == ServerListen.LEVEL_DATA_PACKET) {
-                    previousSequenceNumber = handleLevelDataPacket(dis, printWriter, previousSequenceNumber);
-                }
-            }
-
-
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private int handleLevelDataPacket(DataInputStream dis,
-                                      PrintWriter printWriter,
-                                      int previousSequenceNumber) throws IOException {
-        int sequenceNumber = dis.readInt();
-        String line = dis.readUTF();
-        if (sequenceNumber < previousSequenceNumber) {
-            log.info(
-                    "Skipping out-of-order level packet. Sequence: {}, previous: {}",
-                    sequenceNumber,
-                    previousSequenceNumber
-            );
-            return previousSequenceNumber;
-        }
-
-        log.info("Received line: " + line); // Debug: Is data actually arriving?
-        printWriter.println(line);
-        printWriter.flush(); // Force write to disk
-        return sequenceNumber;
-    }
 }

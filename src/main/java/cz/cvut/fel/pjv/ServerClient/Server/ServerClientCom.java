@@ -14,6 +14,7 @@ public class ServerClientCom {
     private final ClientManager clientManager;
     private final ServerListen receiver;
     private final ServerSend sender;
+    private final LevelFileServer levelFileServer;
     private final HashMap<ClientData, ConfirmRequest> requests = new HashMap<>();
     private final UnitManager unitManager;
     private final ItemService itemService;
@@ -25,6 +26,7 @@ public class ServerClientCom {
             clientManager = new ClientManager();
             receiver = new ServerListen(model, socket, clientManager, this, unitManager);
             sender = new ServerSend(model, socket, clientManager, this, unitManager);
+            levelFileServer = new LevelFileServer(port, "serverlevels.txt");
             this.unitManager = unitManager;
         } catch (SocketException e) {
             throw new RuntimeException(e);
@@ -39,9 +41,12 @@ public class ServerClientCom {
     public void start() {
         Thread serverSender = new Thread(sender);
         Thread serverReceiver = new Thread(receiver);
+        Thread levelFileSender = new Thread(levelFileServer);
         serverSender.setDaemon(true);
         serverReceiver.setDaemon(true);
+        levelFileSender.setDaemon(true);
 
+        levelFileSender.start();
         serverReceiver.start();
         serverSender.start();
     }
