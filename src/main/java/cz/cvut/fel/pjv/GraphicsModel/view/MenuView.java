@@ -25,6 +25,7 @@ public class MenuView {
 
     public MenuView(Stage stage,
                     Runnable onSinglePlayer,
+                    Runnable onLoadGame,
                     BiConsumer<String, Integer> onHost,
                     BiConsumer<String, Integer> onConnect,
                     GameSettings gameSettings) {
@@ -53,6 +54,7 @@ public class MenuView {
         );
 
         Button singlePlayerButton = UiButtonFactory.createBlueButton("Singleplayer");
+        Button loadGameButton = UiButtonFactory.createBlueButton("Load Game");
         Button multiPlayerButton = UiButtonFactory.createBlueButton("Multiplayer");
         Button characterCreationButton = UiButtonFactory.createBlueButton("CharakterCreation");
         Button controlsButton = UiButtonFactory.createBlueButton("Controls");
@@ -68,6 +70,8 @@ public class MenuView {
         );
 
         singlePlayerButton.setOnAction(event -> onSinglePlayer.run());
+
+        loadGameButton.setOnAction(event -> onLoadGame.run());
 
         multiPlayerButton.setOnAction(event -> showMultiplayerMenu());
 
@@ -89,8 +93,8 @@ public class MenuView {
                 title,
                 subtitle,
                 singlePlayerButton,
+                loadGameButton,
                 multiPlayerButton,
-                characterCreationButton,
                 controlsButton,
                 settingsButton,
                 exitButton

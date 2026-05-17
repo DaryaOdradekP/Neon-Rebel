@@ -22,6 +22,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.stage.Stage;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
@@ -30,6 +31,8 @@ import java.util.Map;
 import static cz.cvut.fel.pjv.impl.utils.Constants.OBJECT_SIZE;
 
 public class GameView {
+    private static final Logger logger = LoggerFactory.getLogger(GameView.class);
+
     private final Model model;
     private final GameUnit main;
     private Scene scene;
@@ -112,6 +115,7 @@ public class GameView {
     private void createPauseView() {
         pauseView = new PauseView(
                 this::togglePause,
+                this::saveGame,
                 this::openControlsOverlay,
                 this::openSettingsOverlay,
                 this::goToMenu,
@@ -391,7 +395,7 @@ public class GameView {
             String path = "/" + imgId.getImageName();
 
             if (getClass().getResource(path) == null) {
-                System.out.println("IMAGE NOT FOUND: " + path);
+                logger.warn("Image not found: {}", path);
                 continue;
             }
 
@@ -589,6 +593,11 @@ public class GameView {
 
         pauseView.setVisible(true);
         paused = true;
+    }
+
+    private void saveGame() {
+        model.saveGame();
+        showStatusMessage("Game saved");
     }
 
     public boolean isSettingsOpen() {

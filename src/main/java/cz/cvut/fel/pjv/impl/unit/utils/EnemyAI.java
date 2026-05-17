@@ -5,6 +5,8 @@ import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
 import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
 import cz.cvut.fel.pjv.impl.utils.Constants;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -12,6 +14,8 @@ import java.util.List;
 import java.util.Map;
 
 public class EnemyAI {
+    private static final Logger logger = LoggerFactory.getLogger(EnemyAI.class);
+
     private final List<GameUnit> controlledOfficer= new LinkedList<>();
     private final List<GameUnit> controlledSecurity = new LinkedList<>();
     private final List<GameUnit> controlledChief= new LinkedList<>();
@@ -36,7 +40,7 @@ public class EnemyAI {
     }
 
     public void addOfficer(GameUnit officer) {
-        System.out.println("Officer added");
+        logger.debug("Officer added");
         controlledOfficer.add(officer);
     }
 

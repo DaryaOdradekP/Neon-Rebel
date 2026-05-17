@@ -19,8 +19,11 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.input.KeyCombination;
 import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class NRApp extends Application {
+    private static final Logger logger = LoggerFactory.getLogger(NRApp.class);
     private static final String LOCALHOST = "localhost";
     private static final String LEVEL_SAVE_FILE = "savegame.txt";
     private static final int CONNECTION_WAIT_MILLIS = 500;
@@ -36,9 +39,11 @@ public class NRApp extends Application {
 
     @Override
     public void start(Stage stage) {
+        logger.info("Application started");
         menuView = new MenuView(
                 stage,
                 () -> startSinglePlayer(stage),
+                () -> loadSinglePlayer(stage),
                 (serverAddress, port) -> hostMultiPlayer(stage, port),
                 (serverAddress, port) -> connectMultiPlayer(stage, serverAddress, port),
                 gameSettings
@@ -55,29 +60,38 @@ public class NRApp extends Application {
     private void startGame(Stage stage, GameSession session) {
         Model model = session.model();
         GameUnit main = session.main();
-        ClientServerCom com = session.com();
 
-        loadLevels(model, com);
+        loadLevels(model, session.com());
+        applySaveIfRequested(session);
         giveDebugStartingCoins(main);
         showGame(stage, session);
     }
 
-    private GameSession createSinglePlayerSession() {
+    private GameSession createSinglePlayerSession(boolean loadSave) {
         unitManager.reset();
+        logger.debug("Unit manager reset");
 
         GameUnit main = createMainUnit();
         GameUnit[] players = {main};
         EnemyAI ai = new EnemyAI(players, unitManager);
         Model model = new SinglePlayerModel(main, unitManager, ai);
-        model.loadGame();
+        logger.debug("Singleplayer model created");
 
-        return new GameSession(model, main, null, false);
+        return new GameSession(model, main, null, false, loadSave);
     }
 
     private void loadLevels(Model model, ClientServerCom com) {
         model.loadLevels(new ItemService(com), LEVEL_SAVE_FILE);
+        logger.info("Levels loaded");
+    }
 
-        System.out.println("Levels loaded");
+    private void applySaveIfRequested(GameSession session) {
+        if (!session.loadSave()) {
+            return;
+        }
+
+        session.model().loadGame();
+        logger.info("Save file applied to game");
     }
 
     private void giveDebugStartingCoins(GameUnit main) {
@@ -107,16 +121,23 @@ public class NRApp extends Application {
     }
 
     private void startSinglePlayer(Stage stage) {
-        startGame(stage, createSinglePlayerSession());
+        logger.info("Starting new singleplayer game");
+        startGame(stage, createSinglePlayerSession(false));
+    }
+
+    private void loadSinglePlayer(Stage stage) {
+        logger.info("Loading singleplayer game from save file");
+        startGame(stage, createSinglePlayerSession(true));
     }
 
     private void hostMultiPlayer(Stage stage, int port) {
+        logger.info("Hosting multiplayer game on port {}", port);
         startServer(port);
         connectMultiplayer(stage, LOCALHOST, port);
     }
 
     private void connectMultiPlayer(Stage stage, String serverAddress, int port) {
-        System.out.println("Connecting to " + serverAddress + ":" + port);
+        logger.info("Connecting to server {}:{}", serverAddress, port);
         connectMultiplayer(stage, serverAddress, port);
     }
 
@@ -131,6 +152,7 @@ public class NRApp extends Application {
 
     private GameSession createMultiplayerSession(String serverAddress, int port) {
         unitManager.reset();
+        logger.debug("Unit manager reset");
 
         GameUnit main = createMainUnit();
         GameUnit secondPlayer = createSecondPlayer(main);
@@ -139,10 +161,11 @@ public class NRApp extends Application {
 
         Model model = new ClientModel(players, unitManager, ai);
         model.loadGame();
+
         ClientServerCom com = new ClientServerCom(serverAddress, model, main, port, unitManager);
         com.start();
 
-        return new GameSession(model, main, com, true);
+        return new GameSession(model, main, com, true, false);
     }
 
     private GameUnit createSecondPlayer(GameUnit main) {
@@ -166,6 +189,7 @@ public class NRApp extends Application {
             try {
                 Thread.sleep(CONNECTION_WAIT_MILLIS);
             } catch (InterruptedException e) {
+                logger.error("Interrupted while waiting for client connection", e);
                 Thread.currentThread().interrupt();
                 throw new RuntimeException(e);
             }
@@ -175,6 +199,7 @@ public class NRApp extends Application {
     private GameUnit createMainUnit() {
         int id;
         Units selectedUnit;
+
         switch (menuView.getPlayerLoadout().getCharacter()) {
             case DETECTIVE -> {
                 selectedUnit = Units.DETECTIVE;
@@ -188,11 +213,12 @@ public class NRApp extends Application {
                 selectedUnit = Units.ELDERLY_MAN;
                 id = 0;
             }
-        };
+        }
 
         GameUnit unit = new GameUnit(MAIN_PLAYER_X, PLAYER_Y, true, id, selectedUnit);
         unit.setAttack(createSelectedAttack(unit));
         unit.setSkill(createSelectedSkill(unit));
+
         return unit;
     }
 
@@ -214,6 +240,12 @@ public class NRApp extends Application {
         };
     }
 
-    private record GameSession(Model model, GameUnit main, ClientServerCom com, boolean isMultiplayer) {
+    private record GameSession(
+            Model model,
+            GameUnit main,
+            ClientServerCom com,
+            boolean isMultiplayer,
+            boolean loadSave
+    ) {
     }
 }

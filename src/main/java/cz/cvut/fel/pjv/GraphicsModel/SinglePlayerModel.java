@@ -30,6 +30,10 @@ public class SinglePlayerModel extends Model{
         }
 
         for (GameUnit enemy : unitManager.get()) {
+            if (enemy.isAlly()) {
+                continue;
+            }
+
             enemy.update();
         }
 

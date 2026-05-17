@@ -2,6 +2,12 @@ package cz.cvut.fel.pjv.save;
 
 public class StatsData {
 
+    private int health;
+    private int maxHealth;
+    private int concentrationPoints;
+    private int maxConcentrationPoints;
+    private int coins;
+
     private double damageDealt;
     private int range;
     private int unitOfSpeed;
@@ -9,6 +15,46 @@ public class StatsData {
     private int totalGoldCollected;
 
     public StatsData() {
+    }
+
+    public int getHealth() {
+        return health;
+    }
+
+    public void setHealth(int health) {
+        this.health = health;
+    }
+
+    public int getMaxHealth() {
+        return maxHealth;
+    }
+
+    public void setMaxHealth(int maxHealth) {
+        this.maxHealth = maxHealth;
+    }
+
+    public int getConcentrationPoints() {
+        return concentrationPoints;
+    }
+
+    public void setConcentrationPoints(int concentrationPoints) {
+        this.concentrationPoints = concentrationPoints;
+    }
+
+    public int getMaxConcentrationPoints() {
+        return maxConcentrationPoints;
+    }
+
+    public void setMaxConcentrationPoints(int maxConcentrationPoints) {
+        this.maxConcentrationPoints = maxConcentrationPoints;
+    }
+
+    public int getCoins() {
+        return coins;
+    }
+
+    public void setCoins(int coins) {
+        this.coins = coins;
     }
 
     public double getDamageDealt() {

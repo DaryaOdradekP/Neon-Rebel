@@ -103,4 +103,5 @@ public class UnitStats {
     public void setCoins(int coins) {
         this.coins = Math.max(0, coins);
     }
+
 }
