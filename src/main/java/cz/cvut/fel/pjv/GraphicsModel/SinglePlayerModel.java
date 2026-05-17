@@ -23,10 +23,6 @@ public class SinglePlayerModel extends Model{
 
         for (GameUnit player : players) {
             player.update();
-
-            if (player.getAttack() != null) {
-                player.getAttack().updateCD();
-            }
         }
 
         if (getEnemyCount() <= 0) {
@@ -35,10 +31,6 @@ public class SinglePlayerModel extends Model{
 
         for (GameUnit enemy : unitManager.get()) {
             enemy.update();
-
-            if (enemy.getAttack() != null) {
-                enemy.getAttack().updateCD();
-            }
         }
 
         int lastId = currentLevel.getCurrentRoom().getLastId();

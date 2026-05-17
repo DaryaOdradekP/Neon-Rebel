@@ -316,6 +316,11 @@ public class GameUnit extends GameItem {
         if (this.attack != null) this.attack.updateCD();
     }
 
+    public void updateCd() {
+        if (this.skill != null) this.skill.updateCD();
+        if (this.attack != null) this.attack.updateCD();
+    }
+
     public int getPrevState() {
         return state.StateId;
     }

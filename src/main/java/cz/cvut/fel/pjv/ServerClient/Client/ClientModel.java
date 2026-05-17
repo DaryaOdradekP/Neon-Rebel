@@ -22,9 +22,7 @@ public class ClientModel extends Model {
     public void update() {
 
         for (GameUnit player : players) {
-            if (player.getAttack() != null) {
-                player.getAttack().updateCD();
-            }
+            player.updateCd();
         }
 
         if (unitManager.get().size() - players.length <= 0) {
