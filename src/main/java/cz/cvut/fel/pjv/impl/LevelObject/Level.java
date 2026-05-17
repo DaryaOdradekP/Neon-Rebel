@@ -37,6 +37,10 @@ public class Level {
         return currentRoom;
     }
 
+    public Room[] getRooms() {
+        return rooms;
+    }
+
     public void setCurrentRoom(Room currentRoom) {
         this.currentRoom = currentRoom;
     }

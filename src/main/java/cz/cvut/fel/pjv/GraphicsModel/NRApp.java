@@ -1,11 +1,14 @@
 package cz.cvut.fel.pjv.GraphicsModel;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.GraphicsModel.view.MenuView;
 import cz.cvut.fel.pjv.ServerClient.Client.ClientModel;
 import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
 import cz.cvut.fel.pjv.ServerClient.Server.ServerNetworking;
+import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemService;
+import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.ability.*;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
@@ -22,10 +25,20 @@ import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+import cz.cvut.fel.pjv.save.GameData;
+import cz.cvut.fel.pjv.save.ItemData;
+import cz.cvut.fel.pjv.save.PlayerData;
+
 public class NRApp extends Application {
     private static final Logger logger = LoggerFactory.getLogger(NRApp.class);
     private static final String LOCALHOST = "localhost";
     private static final String LEVEL_SAVE_FILE = "savegame.txt";
+    private static final String SAVE_FILE = "savegame.json";
     private static final int CONNECTION_WAIT_MILLIS = 500;
     private static final int MAIN_PLAYER_X = 100;
     private static final int OTHER_PLAYER_X = 200;
@@ -36,6 +49,7 @@ public class NRApp extends Application {
     private MenuView menuView;
     private final GameSettings gameSettings = new GameSettings();
     private final UnitManager unitManager = new UnitManager();
+    private List<ItemData> loadedInventory = List.of();
 
     @Override
     public void start(Stage stage) {
@@ -62,12 +76,11 @@ public class NRApp extends Application {
         GameUnit main = session.main();
 
         loadLevels(model, session.com());
-        applySaveIfRequested(session);
         giveDebugStartingCoins(main);
         showGame(stage, session);
     }
 
-    private GameSession createSinglePlayerSession(boolean loadSave) {
+    private GameSession createSinglePlayerSession() {
         unitManager.reset();
         logger.debug("Unit manager reset");
 
@@ -77,21 +90,12 @@ public class NRApp extends Application {
         Model model = new SinglePlayerModel(main, unitManager, ai);
         logger.debug("Singleplayer model created");
 
-        return new GameSession(model, main, null, false, loadSave);
+        return new GameSession(model, main, null, false);
     }
 
     private void loadLevels(Model model, ClientServerCom com) {
         model.loadLevels(new ItemService(com), LEVEL_SAVE_FILE);
         logger.info("Levels loaded");
-    }
-
-    private void applySaveIfRequested(GameSession session) {
-        if (!session.loadSave()) {
-            return;
-        }
-
-        session.model().loadGame();
-        logger.info("Save file applied to game");
     }
 
     private void giveDebugStartingCoins(GameUnit main) {
@@ -122,12 +126,12 @@ public class NRApp extends Application {
 
     private void startSinglePlayer(Stage stage) {
         logger.info("Starting new singleplayer game");
-        startGame(stage, createSinglePlayerSession(false));
+        startGame(stage, createSinglePlayerSession());
     }
 
     private void loadSinglePlayer(Stage stage) {
-        logger.info("Loading singleplayer game from save file");
-        startGame(stage, createSinglePlayerSession(true));
+        logger.info("Loading inventory from save file");
+        loadedInventory = loadSavedInventoryForSelectedCharacter();
     }
 
     private void hostMultiPlayer(Stage stage, int port) {
@@ -165,7 +169,7 @@ public class NRApp extends Application {
         ClientServerCom com = new ClientServerCom(serverAddress, model, main, port, unitManager);
         com.start();
 
-        return new GameSession(model, main, com, true, false);
+        return new GameSession(model, main, com, true);
     }
 
     private GameUnit createSecondPlayer(GameUnit main) {
@@ -218,8 +222,68 @@ public class NRApp extends Application {
         GameUnit unit = new GameUnit(MAIN_PLAYER_X, PLAYER_Y, true, id, selectedUnit);
         unit.setAttack(createSelectedAttack(unit));
         unit.setSkill(createSelectedSkill(unit));
+        applyLoadedInventory(unit);
 
         return unit;
+    }
+
+    private List<ItemData> loadSavedInventoryForSelectedCharacter() {
+        try {
+            GameData gameData = new ObjectMapper().readValue(new File(SAVE_FILE), GameData.class);
+            PlayerData playerData = findSelectedPlayerData(gameData);
+
+            if (playerData == null || playerData.getItems() == null) {
+                logger.warn("No saved inventory found for selected character");
+                return List.of();
+            }
+
+            logger.info("Loaded {} inventory items from {}", playerData.getItems().size(), SAVE_FILE);
+            return new ArrayList<>(playerData.getItems());
+        } catch (IOException e) {
+            logger.error("Failed to load inventory from {}", SAVE_FILE, e);
+            return List.of();
+        }
+    }
+
+    private PlayerData findSelectedPlayerData(GameData gameData) {
+        if (gameData == null || gameData.getPlayers() == null) {
+            return null;
+        }
+
+        int selectedPlayerId = selectedCharacterId();
+        for (PlayerData playerData : gameData.getPlayers()) {
+            if (playerData.getId() == selectedPlayerId) {
+                return playerData;
+            }
+        }
+
+        return null;
+    }
+
+    private int selectedCharacterId() {
+        return switch (menuView.getPlayerLoadout().getCharacter()) {
+            case DETECTIVE -> 1;
+            case DR_WILLIAMS -> 2;
+        };
+    }
+
+    private void applyLoadedInventory(GameUnit unit) {
+        for (ItemData itemData : loadedInventory) {
+            if (itemData == null) {
+                continue;
+            }
+
+            ItemType itemType = ItemType.fromCodeName(itemData.getCodeName());
+            if (itemType == null) {
+                logger.warn("Saved inventory item {} is unknown", itemData.getCodeName());
+                continue;
+            }
+
+            Item item = new Item(itemType, 0);
+            if (unit.addItemToInventory(item)) {
+                unit.registerCollectedItem(itemType);
+            }
+        }
     }
 
     private Attack createSelectedAttack(GameUnit unit) {
@@ -244,8 +308,7 @@ public class NRApp extends Application {
             Model model,
             GameUnit main,
             ClientServerCom com,
-            boolean isMultiplayer,
-            boolean loadSave
+            boolean isMultiplayer
     ) {
     }
 }

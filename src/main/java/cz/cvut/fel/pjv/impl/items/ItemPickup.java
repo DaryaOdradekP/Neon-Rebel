@@ -34,6 +34,10 @@ public class ItemPickup extends IntractableGameItem {
         return collected;
     }
 
+    public void setCollected(boolean collected) {
+        this.collected = collected;
+    }
+
     @Override
     public boolean canInteractWith(GameUnit gameUnit) {
         if (gameUnit == null) {
