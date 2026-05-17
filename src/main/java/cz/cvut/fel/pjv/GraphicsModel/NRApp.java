@@ -93,7 +93,7 @@ public class NRApp extends Application {
         GameUnit[] players;
 
         main = createMainUnit();
-        GameUnit secondPlayer = new GameUnit(200, 100, true, main.getId() == 1 ? 2 : 1, main.getId() == 1 ? Units.DR_WILLIAMS : Units.OFFICER);
+        GameUnit secondPlayer = new GameUnit(200, 100, true, main.getId() == 1 ? 2 : 1, main.getId() == 1 ? Units.DR_WILLIAMS : Units.DETECTIVE);
         players = new GameUnit[]{main, secondPlayer};
         EnemyAI ai = new EnemyAI(players, unitManager);
 
