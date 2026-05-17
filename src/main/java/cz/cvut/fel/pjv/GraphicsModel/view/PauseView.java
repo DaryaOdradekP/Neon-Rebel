@@ -7,7 +7,12 @@ import javafx.scene.layout.VBox;
 
 public class PauseView extends VBox {
 
-    public PauseView(Runnable onResume, Runnable onControls, Runnable onSettings, Runnable onMainMenu, Runnable onExit) {
+    public PauseView(Runnable onResume,
+                     Runnable onSave,
+                     Runnable onControls,
+                     Runnable onSettings,
+                     Runnable onMainMenu,
+                     Runnable onExit) {
         setSpacing(20);
         setAlignment(Pos.CENTER);
 
@@ -23,17 +28,27 @@ public class PauseView extends VBox {
         );
 
         Button resumeButton = UiButtonFactory.createBlueButton("Resume");
+        Button saveButton = UiButtonFactory.createBlueButton("Save Game");
         Button controlsButton = UiButtonFactory.createBlueButton("Controls");
-        Button menuButton = UiButtonFactory.createBlueButton("Main Menu");
         Button settingsButton = UiButtonFactory.createBlueButton("Settings");
+        Button menuButton = UiButtonFactory.createBlueButton("Main Menu");
         Button exitButton = UiButtonFactory.createBlueButton("Exit");
 
         resumeButton.setOnAction(event -> onResume.run());
+        saveButton.setOnAction(event -> onSave.run());
         controlsButton.setOnAction(event -> onControls.run());
-        menuButton.setOnAction(event -> onMainMenu.run());
         settingsButton.setOnAction(event -> onSettings.run());
+        menuButton.setOnAction(event -> onMainMenu.run());
         exitButton.setOnAction(event -> onExit.run());
 
-        getChildren().addAll(title, resumeButton, controlsButton, settingsButton, menuButton, exitButton);
+        getChildren().addAll(
+                title,
+                resumeButton,
+                saveButton,
+                controlsButton,
+                settingsButton,
+                menuButton,
+                exitButton
+        );
     }
 }

@@ -34,6 +34,7 @@ public class NRApp extends Application {
         menuView = new MenuView(
                 stage,
                 () -> startSinglePlayer(stage),
+                () -> loadSinglePlayer(stage),
                 (serverAddress, port) -> hostMultiPlayer(stage, port),
                 (serverAddress, port) -> connectMultiPlayer(stage, serverAddress, port),
                 gameSettings
@@ -47,29 +48,34 @@ public class NRApp extends Application {
         menuView.show();
     }
 
-    private void startGame(Stage stage, boolean multiplayer) {
+    private void startGame(Stage stage, boolean multiplayer, boolean loadSave) {
         unitManager.reset();
 
-        if (multiplayer) {
-
-        } else {
+        if (!multiplayer) {
             main = createMainUnit();
+
             GameUnit[] players = new GameUnit[]{main};
             EnemyAI ai = new EnemyAI(players, unitManager);
+
             model = new SinglePlayerModel(main, unitManager, ai);
-            model.loadGame();
+
+            if (loadSave) {
+                model.loadGame();
+            }
         }
 
         model.loadLevels(new ItemService(com), "savegame.txt");
 
-        System.out.println("Levels loaded");
+        if (loadSave) {
+            model.loadGame();
+        }
 
         // TODO remove test coins before final version
         main.addCoins(100);
 
         gameView = new GameView(
                 model,
-                () -> startGame(stage, multiplayer),
+                () -> startGame(stage, multiplayer, loadSave),
                 stage,
                 gameSettings,
                 main,
@@ -85,22 +91,34 @@ public class NRApp extends Application {
     }
 
     private void startSinglePlayer(Stage stage) {
-        startGame(stage, false);
+        startGame(stage, false, false);
+    }
+
+    private void loadSinglePlayer(Stage stage) {
+        startGame(stage, false, true);
     }
 
     private void hostMultiPlayer(Stage stage, int port) {
         new ServerNetworking(port).host();
-        GameUnit[] players;
 
         main = createMainUnit();
-        GameUnit secondPlayer = new GameUnit(200, 100, true, main.getId() == 1 ? 2 : 1, main.getId() == 1 ? Units.DR_WILLIAMS : Units.DETECTIVE);
-        players = new GameUnit[]{main, secondPlayer};
+        GameUnit secondPlayer = new GameUnit(
+                200,
+                100,
+                true,
+                main.getId() == 1 ? 2 : 1,
+                main.getId() == 1 ? Units.DR_WILLIAMS : Units.DETECTIVE
+        );
+
+        GameUnit[] players = new GameUnit[]{main, secondPlayer};
         EnemyAI ai = new EnemyAI(players, unitManager);
 
         model = new ClientModel(players, unitManager, ai);
         model.loadGame();
+
         com = new ClientServerCom("localhost", model, main, port, unitManager);
         com.start();
+
         while (!com.isReady()) {
             try {
                 Thread.sleep(500);
@@ -109,22 +127,30 @@ public class NRApp extends Application {
             }
         }
 
-        startGame(stage, true);
+        startGame(stage, true, false);
     }
 
     private void connectMultiPlayer(Stage stage, String serverAddress, int port) {
         System.out.println("Connecting to " + serverAddress + ":" + port);
-        GameUnit[] players;
 
         main = createMainUnit();
-        GameUnit secondPlayer = new GameUnit(200, 100, true, main.getId() == 1 ? 2 : 1, main.getId() == 1 ? Units.DR_WILLIAMS : Units.DETECTIVE );
-        players = new GameUnit[]{main, secondPlayer};
+        GameUnit secondPlayer = new GameUnit(
+                200,
+                100,
+                true,
+                main.getId() == 1 ? 2 : 1,
+                main.getId() == 1 ? Units.DR_WILLIAMS : Units.DETECTIVE
+        );
+
+        GameUnit[] players = new GameUnit[]{main, secondPlayer};
         EnemyAI ai = new EnemyAI(players, unitManager);
 
         model = new ClientModel(players, unitManager, ai);
         model.loadGame();
+
         com = new ClientServerCom(serverAddress, model, main, port, unitManager);
         com.start();
+
         while (!com.isReady()) {
             try {
                 Thread.sleep(500);
@@ -133,12 +159,13 @@ public class NRApp extends Application {
             }
         }
 
-        startGame(stage, true);
+        startGame(stage, true, false);
     }
 
     private GameUnit createMainUnit() {
         int id;
         Units selectedUnit;
+
         switch (menuView.getPlayerLoadout().getCharacter()) {
             case DETECTIVE -> {
                 selectedUnit = Units.DETECTIVE;
@@ -152,11 +179,12 @@ public class NRApp extends Application {
                 selectedUnit = Units.ELDERLY_MAN;
                 id = 0;
             }
-        };
+        }
 
         GameUnit unit = new GameUnit(100, 100, true, id, selectedUnit);
         unit.setAttack(createSelectedAttack(unit));
         unit.setSkill(createSelectedSkill(unit));
+
         return unit;
     }
 

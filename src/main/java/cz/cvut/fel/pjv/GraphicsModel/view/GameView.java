@@ -112,6 +112,7 @@ public class GameView {
     private void createPauseView() {
         pauseView = new PauseView(
                 this::togglePause,
+                this::saveGame,
                 this::openControlsOverlay,
                 this::openSettingsOverlay,
                 this::goToMenu,
@@ -588,6 +589,11 @@ public class GameView {
 
         pauseView.setVisible(true);
         paused = true;
+    }
+
+    private void saveGame() {
+        model.saveGame();
+        showStatusMessage("Game saved");
     }
 
     public boolean isSettingsOpen() {

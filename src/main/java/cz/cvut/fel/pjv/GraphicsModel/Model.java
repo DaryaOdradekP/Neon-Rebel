@@ -94,8 +94,29 @@ public abstract class Model {
 
         try {
             GameData gameData = objectMapper.readValue(new File(SAVE_FILE_PATH), GameData.class);
-            applyGameData(gameData);
 
+            if (levels == null || levels.length == 0) {
+                System.err.println("ERROR: levels must be loaded before loading game save");
+                return;
+            }
+
+            currentLevelId = gameData.getCurrentLevelId();
+
+            if (currentLevelId < 0 || currentLevelId >= levels.length) {
+                currentLevelId = 0;
+            }
+
+            currentLevel = levels[currentLevelId];
+
+            char roomName = gameData.getCurrentRoomName();
+
+            if (roomName == 0) {
+                roomName = 'Z';
+            }
+
+            currentLevel.initRoom(roomName, (char) 0);
+
+            applyGameData(gameData);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -133,6 +154,14 @@ public abstract class Model {
         }
 
         gameData.setPlayers(playerDataList);
+        gameData.setCurrentLevelId(currentLevelId);
+
+        if (currentLevel != null && currentLevel.getCurrentRoom() != null) {
+            gameData.setCurrentRoomName(currentLevel.getCurrentRoom().getName());
+        } else {
+            gameData.setCurrentRoomName('Z');
+        }
+
         return gameData;
     }
 
@@ -164,6 +193,12 @@ public abstract class Model {
 
     private StatsData createStatsData(GameUnit unit) {
         StatsData statsData = new StatsData();
+
+        statsData.setHealth(unit.getHealth());
+        statsData.setMaxHealth(unit.getMaxHealth());
+        statsData.setConcentrationPoints(unit.getConcentrationPoints());
+        statsData.setMaxConcentrationPoints(unit.getMaxConcentrationPoints());
+        statsData.setCoins(unit.getCoins());
 
         statsData.setDamageDealt(unit.getDamageDealt());
         statsData.setRange(unit.getReach());
@@ -209,6 +244,14 @@ public abstract class Model {
         if (statsData == null || unit == null) {
             return;
         }
+
+        unit.setMaxHealth(statsData.getMaxHealth());
+        unit.setHealth(statsData.getHealth());
+
+        unit.setMaxConcentrationPoints(statsData.getMaxConcentrationPoints());
+        unit.setConcentrationPoints(statsData.getConcentrationPoints());
+
+        unit.setCoins(statsData.getCoins());
 
         unit.setDamageDealt(statsData.getDamageDealt());
         unit.setReach(statsData.getRange());
@@ -366,6 +409,14 @@ public abstract class Model {
         return null;
     }
 
+    public GameUnit getMain() {
+        if (players.length == 0) {
+            throw new IllegalStateException("No players available in model");
+        }
+
+        return players[0];
+    }
+
     public EnergyDrinkMachine getAvailableEnergyDrinkMachine(GameUnit player) {
         Room current = currentLevel.getCurrentRoom();
 
@@ -438,10 +489,6 @@ public abstract class Model {
         }
 
         return null;
-    }
-
-    private boolean isSecretDoor(Door door) {
-        return door.getName() == 'S';
     }
 
 }

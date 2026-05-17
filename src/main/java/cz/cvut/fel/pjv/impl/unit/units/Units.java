@@ -5,8 +5,8 @@ import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
 import cz.cvut.fel.pjv.impl.unit.units.anim.*;
 
 public enum Units {
-    DETECTIVE(100, 100, 100, 100, 100, 500, 500, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE, DetectiveAnim.POS_0),
-    DR_WILLIAMS(200, 200, 100,100,  100, 500, 500, new UnitHitBox(30, 64, 64), ImgId.DR_WILLIAMS, SageAnim.POS_0),
+    DETECTIVE(100, 100, 100, 100, 100, 3, 500, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE, DetectiveAnim.POS_0),
+    DR_WILLIAMS(200, 200, 100, 100, 100, 3, 500, new UnitHitBox(30, 64, 64), ImgId.DR_WILLIAMS, SageAnim.POS_0),
     SECURITY(10, 10, 10,  100, 100, 3, 111, new UnitHitBox(30, 64, 64), ImgId.SECURITY, SecAnim.POS_0),
     OFFICER(10, 10, 10,  100,100, 3, 150, new UnitHitBox(30, 64, 64), ImgId.OFFICER, OfficerAnim.POS_0),
     CHIEF(10, 10, 10, 100,100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE, DetectiveAnim.POS_0),

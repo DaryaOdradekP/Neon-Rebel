@@ -307,13 +307,15 @@ public class GameUnit extends GameItem {
         posX = Math.max(0, Math.min(posX, Constants.getRoomWidth() - unitWidth));
         posY = Math.max(0, Math.min(posY, Constants.getRoomHeight() - unitHeight));
 
-        if (this.attack != null) {
-            attack.updateCD();
-        }
         effects.update(this);
 
-        if (this.skill != null) this.skill.updateCD();
-        if (this.attack != null) this.attack.updateCD();
+        if (this.skill != null) {
+            this.skill.updateCD();
+        }
+
+        if (this.attack != null) {
+            this.attack.updateCD();
+        }
     }
 
     public void updateCd() {
