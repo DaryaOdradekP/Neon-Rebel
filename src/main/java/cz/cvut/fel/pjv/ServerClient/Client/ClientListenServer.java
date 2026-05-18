@@ -17,8 +17,16 @@ import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-public class ClientListenServer implements Runnable{
+/**
+ * Listens for packets sent from the server to the client.
+ * <p>
+ * This class receives server updates, applies unit state payloads to the local
+ * model, handles room initialization confirmations and processes the initial
+ * connection confirmation.
+ */
+public class ClientListenServer implements Runnable {
     private static final Logger log = LoggerFactory.getLogger(ClientListenServer.class);
+
     private final DatagramSocket socket;
     private final Model model;
     private final GameUnit main;
@@ -29,7 +37,24 @@ public class ClientListenServer implements Runnable{
     private final ClientServerCom com;
     private final UnitManager unitManager;
 
-    public ClientListenServer(int port, DatagramSocket socket, InetAddress address, Model model, GameUnit main, ClientServerCom com, UnitManager unitManager) {
+    /**
+     * Creates a client listener.
+     *
+     * @param port server port
+     * @param socket UDP socket used for receiving packets
+     * @param address server address
+     * @param model client-side game model
+     * @param main main player unit controlled by this client
+     * @param com client communication controller
+     * @param unitManager unit manager used to find and update units
+     */
+    public ClientListenServer(int port,
+                              DatagramSocket socket,
+                              InetAddress address,
+                              Model model,
+                              GameUnit main,
+                              ClientServerCom com,
+                              UnitManager unitManager) {
         this.socket = socket;
         this.model = model;
         this.main = main;
@@ -42,6 +67,7 @@ public class ClientListenServer implements Runnable{
     private void manageRequest(DatagramPacket request) {
         byte[] data = request.getData();
         int length = request.getLength();
+
         if (length == 0) {
             return;
         }
@@ -65,23 +91,30 @@ public class ClientListenServer implements Runnable{
             }
             default -> log.error("Unknow package type");
         }
-
     }
 
+    /**
+     * Applies a received unit state payload to the local model.
+     * <p>
+     * The method updates unit position, direction and health. For units other
+     * than the local main player, it also updates animation state and velocity.
+     *
+     * @param payload unit state payload received from the server
+     */
     public void applyGameUnitPayloadToModel(GameUnitPayload payload) {
         GameUnit unit = unitManager.findById(payload.id());
+
         if (unit == null) {
             log.error("Unknown unit Id: {}. Skipping", payload.id());
             return;
         }
-//        log.info("Managing package");
 
         unit.setPosX(payload.posX());
         unit.setPosY(payload.posY());
         unit.setDirection(payload.direction());
         unit.setHealth(payload.health());
-        States state = States.fromCode(payload.state());
 
+        States state = States.fromCode(payload.state());
 
         if (unit.getId() != main.getId()) {
             unit.state.prevState = unit.state.state;
@@ -91,7 +124,11 @@ public class ClientListenServer implements Runnable{
         }
     }
 
-
+    /**
+     * Runs the listener loop.
+     * <p>
+     * The loop receives packets from the server until listening is stopped.
+     */
     @Override
     public void run() {
         while (is_running) {
@@ -101,6 +138,7 @@ public class ClientListenServer implements Runnable{
 
     private void listen() {
         DatagramPacket request = new DatagramPacket(this.buffer, this.buffer.length);
+
         try {
             socket.receive(request);
             manageRequest(request);
@@ -112,6 +150,7 @@ public class ClientListenServer implements Runnable{
 
     private void manageConfirm(DatagramPacket request) {
         ConfirmRequest confirmRequest = ConfirmRequest.fromBytes(request.getData(), request.getLength());
+
         if (confirmRequest.requestType() == ConfirmRequest.ROOM_INIT) {
             model.initRoom(confirmRequest.option());
         }
@@ -123,8 +162,12 @@ public class ClientListenServer implements Runnable{
         }
     }
 
+    /**
+     * Changes the running state of the client listener.
+     *
+     * @param is_running new running state
+     */
     public void setIs_running(boolean is_running) {
         this.is_running = is_running;
     }
-
 }

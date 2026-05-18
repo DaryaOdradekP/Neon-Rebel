@@ -13,7 +13,14 @@ import java.io.*;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 
-public class ServerSend implements Runnable{
+/**
+ * Sends server-side game state updates to connected clients.
+ * <p>
+ * This class periodically broadcasts unit state snapshots to all connected
+ * clients and sends pending confirmation requests when clients need to
+ * acknowledge server-side events.
+ */
+public class ServerSend implements Runnable {
     private final DatagramSocket socket;
     private final Model model;
     private final ClientManager clientManager;
@@ -24,7 +31,20 @@ public class ServerSend implements Runnable{
 
     private static final Logger log = LoggerFactory.getLogger(ServerSend.class);
 
-    public ServerSend(Model model, DatagramSocket socket, ClientManager clientManager, ServerClientCom com, UnitManager unitManager) {
+    /**
+     * Creates a server sender.
+     *
+     * @param model server-side game model
+     * @param socket UDP socket used for sending packets
+     * @param clientManager manager of connected clients
+     * @param com server communication controller
+     * @param unitManager unit manager containing active units
+     */
+    public ServerSend(Model model,
+                      DatagramSocket socket,
+                      ClientManager clientManager,
+                      ServerClientCom com,
+                      UnitManager unitManager) {
         this.com = com;
         this.model = model;
         this.socket = socket;
@@ -40,6 +60,11 @@ public class ServerSend implements Runnable{
         broadcast(GameUnitPayload.snapshot(unit).toBytes());
     }
 
+    /**
+     * Sends raw payload bytes to all connected clients.
+     *
+     * @param payload payload bytes to broadcast
+     */
     public void broadcast(byte[] payload) {
         if (payload == null || payload.length == 0) {
             return;
@@ -52,6 +77,7 @@ public class ServerSend implements Runnable{
                     client.clientAddress(),
                     client.clientPort()
             );
+
             try {
                 socket.send(packet);
             } catch (IOException e) {
@@ -62,15 +88,17 @@ public class ServerSend implements Runnable{
 
     private void setUnitData(GameUnitPayload payload) {
         GameUnit unit;
+
         try {
             unit = unitManager.findById(payload.id());
+
             if (unit == null) {
                 return;
             }
+
             unit.setPosX(payload.posX());
             unit.setPosY(payload.posY());
             unit.setHealth(payload.health());
-
 
             unit.state.setState(States.fromCode(payload.stateCode()));
             unit.setDirection(payload.direction());
@@ -79,11 +107,18 @@ public class ServerSend implements Runnable{
         }
     }
 
+    /**
+     * Runs the server sending loop.
+     * <p>
+     * The loop sends all active unit snapshots and pending confirmation
+     * requests while the sender is running.
+     */
     @Override
     public void run() {
         while (is_running) {
             send();
             handleConfirmRequests();
+
             try {
                 Thread.sleep(3);
             } catch (InterruptedException e) {
@@ -92,17 +127,32 @@ public class ServerSend implements Runnable{
         }
     }
 
+    /**
+     * Sends snapshots of all active units to connected clients.
+     */
     public void send() {
         for (GameUnit unit : unitManager.get()) {
             sendUnit(unit);
         }
     }
 
+    /**
+     * Sends pending confirmation requests to clients.
+     * <p>
+     * Confirmation requests are kept in {@link ServerClientCom} and are sent
+     * repeatedly until the corresponding client confirms them.
+     */
     public void handleConfirmRequests() {
-        for (ClientData clientData : clientManager.getData() ) {
+        for (ClientData clientData : clientManager.getData()) {
             if (com.getRequests().containsKey(clientData)) {
                 byte[] payload = com.getRequests().get(clientData).toBytes();
-                DatagramPacket packet = new DatagramPacket(payload, payload.length, clientData.clientAddress(), clientData.clientPort());
+                DatagramPacket packet = new DatagramPacket(
+                        payload,
+                        payload.length,
+                        clientData.clientAddress(),
+                        clientData.clientPort()
+                );
+
                 try {
                     socket.send(packet);
                 } catch (IOException e) {
@@ -112,6 +162,11 @@ public class ServerSend implements Runnable{
         }
     }
 
+    /**
+     * Changes the running state of the server sender.
+     *
+     * @param is_running new running state
+     */
     public void setIs_running(boolean is_running) {
         this.is_running = is_running;
     }
