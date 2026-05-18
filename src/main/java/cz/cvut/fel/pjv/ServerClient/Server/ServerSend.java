@@ -112,4 +112,7 @@ public class ServerSend implements Runnable{
         }
     }
 
+    public void setIs_running(boolean is_running) {
+        this.is_running = is_running;
+    }
 }

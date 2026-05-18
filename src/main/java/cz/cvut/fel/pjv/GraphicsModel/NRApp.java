@@ -53,6 +53,8 @@ public class NRApp extends Application {
 
     private GameView gameView;
     private MenuView menuView;
+    private GameSession session;
+    private ServerNetworking server;
     private final GameSettings gameSettings = new GameSettings();
     private final UnitManager unitManager = new UnitManager();
     private List<ItemData> loadedInventory = List.of();
@@ -104,6 +106,9 @@ public class NRApp extends Application {
     }
 
     private void startGame(Stage stage, GameSession session) {
+        managePrevSession(this.session);
+
+        this.session = session;
         Model model = session.model();
         GameUnit main = session.main();
 
@@ -126,7 +131,11 @@ public class NRApp extends Application {
     }
 
     private void startServer(int port) {
-        new ServerNetworking(port).host();
+        if (server != null) {
+            server.stop();
+        }
+        server = new ServerNetworking(port);
+        server.host();
     }
 
     private void connectMultiplayer(Stage stage, String serverAddress, int port) {
@@ -329,5 +338,11 @@ public class NRApp extends Application {
             ClientServerCom com,
             boolean isMultiplayer
     ) {
+    }
+
+    private void managePrevSession(GameSession session) {
+        if (session != null && session.com != null) {
+            session.com().stop();
+        }
     }
 }

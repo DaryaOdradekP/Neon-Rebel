@@ -23,16 +23,20 @@ public class ServerNetworking {
     long lastSlowUpdate = 0;
     final long slowUpdateInterval = 500_000_000L;
     private final ItemService itemService = new ItemService();
+    private ScheduledExecutorService executor;
+    private ServerClientCom com;
 
     public ServerNetworking(int port) {
         this.port = port;
     }
 
     public void host() {
+        if (executor != null) executor.close();
+        if (com != null) com.stop();
         model.loadLevels(itemService, "serverlevels.txt");
-        ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(runnable -> {
+        executor = Executors.newSingleThreadScheduledExecutor(runnable -> {
             Thread t = new Thread(runnable);
-            t.setDaemon(false);
+            t.setDaemon(true);
             return t;
         });
 
@@ -51,7 +55,12 @@ public class ServerNetworking {
             }
         }, 0, 16, TimeUnit.MILLISECONDS);
 
-        ServerClientCom com = new ServerClientCom(port, model, unitManager, itemService);
+        com = new ServerClientCom(port, model, unitManager, itemService);
         com.start();
+    }
+
+    public void stop() {
+        executor.close();
+        if (com != null) com.stop();
     }
 }

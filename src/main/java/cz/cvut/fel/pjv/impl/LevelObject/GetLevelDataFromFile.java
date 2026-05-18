@@ -142,6 +142,7 @@ public class GetLevelDataFromFile {
             levels.add(createLevel(levelCode));
             secret = null;
         }
+        scanner.close();
 
         LOG.info("Levels initiated successfully");
         return levels.toArray(new Level[0]);
@@ -310,16 +311,6 @@ public class GetLevelDataFromFile {
         return room;
     }
 
-    /**
-     * Saves level data.
-     *
-     * @param currentLevelID current level id
-     */
-    public void saveData(int currentLevelID) {
-        scanner.reset();
-        saveRooms();
-        saveLevels(currentLevelID);
-    }
 
     /**
      * Creates a trader object.
@@ -425,41 +416,6 @@ public class GetLevelDataFromFile {
         }
 
         return roomData.toString();
-    }
-
-    private void saveRoomParams(String roomData) {
-        printWriter.print(roomData);
-    }
-
-    private String saveRooms() {
-        StringBuilder stringBuilder = new StringBuilder();
-
-        while (scanner.hasNext() && !scanner.hasNext("STR")) {
-            stringBuilder.append(readRoomParams()).append('\n');
-        }
-
-        return stringBuilder.toString();
-    }
-
-    private String saveLevels(int currentLevelId) {
-        StringBuilder stringBuilder = new StringBuilder();
-        String line;
-
-        scanner.nextLine();
-        printWriter.print("STR\n");
-
-        int counter = 0;
-
-        while (scanner.hasNext()) {
-            if (++counter < currentLevelId) {
-                continue;
-            }
-
-            line = scanner.nextLine();
-            stringBuilder.append(line);
-        }
-
-        return stringBuilder.toString();
     }
 
     private Scanner reinit() {

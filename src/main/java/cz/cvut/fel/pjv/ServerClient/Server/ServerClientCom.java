@@ -18,11 +18,12 @@ public class ServerClientCom {
     private final HashMap<ClientData, ConfirmRequest> requests = new HashMap<>();
     private final UnitManager unitManager;
     private final ItemService itemService;
+    private final DatagramSocket socket;
 
     public ServerClientCom(int port, Model model, UnitManager unitManager, ItemService itemService) {
         this.itemService = itemService;
         try {
-            DatagramSocket socket = new DatagramSocket(port);
+            socket = new DatagramSocket(port);
             clientManager = new ClientManager();
             receiver = new ServerListen(model, socket, clientManager, this, unitManager);
             sender = new ServerSend(model, socket, clientManager, this, unitManager);
@@ -64,5 +65,11 @@ public class ServerClientCom {
 
     public HashMap<ClientData, ConfirmRequest> getRequests() {
         return requests;
+    }
+
+    public void stop() {
+        receiver.setIs_running(false);
+        sender.setIs_running(false);
+        socket.close();
     }
 }

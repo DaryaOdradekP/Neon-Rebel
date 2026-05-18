@@ -181,4 +181,10 @@ public class ClientServerCom {
     public void setReady(boolean ready) {
         this.ready = ready;
     }
+
+    public void stop() {
+        sender.setIs_running(false);
+        receiver.setIs_running(false);
+        socket.close();
+    }
 }
