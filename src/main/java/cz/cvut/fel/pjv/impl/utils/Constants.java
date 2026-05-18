@@ -14,6 +14,10 @@ public class Constants {
     public static double WINDOW_HEIGHT = 700;
     public static final int OBJECT_SIZE = 64;
 
+    public static final int STARTING_COINS = 7;
+    public static final int ENEMY_KILL_REWARD = 3;
+    public static final int BOSS_KILL_REWARD = 20;
+
     private static double roomWidth = 500;
     private static double roomHeight = 500;
     private static double roomXmin = 290;

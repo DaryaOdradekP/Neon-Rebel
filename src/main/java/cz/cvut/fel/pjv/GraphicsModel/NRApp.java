@@ -18,6 +18,7 @@ import cz.cvut.fel.pjv.impl.unit.ability.Skills.ReactiveShield;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
+import cz.cvut.fel.pjv.impl.utils.Constants;
 import cz.cvut.fel.pjv.save.GameData;
 import cz.cvut.fel.pjv.save.ItemData;
 import cz.cvut.fel.pjv.save.PlayerData;
@@ -49,7 +50,6 @@ public class NRApp extends Application {
     private static final int MAIN_PLAYER_X = 100;
     private static final int OTHER_PLAYER_X = 200;
     private static final int PLAYER_Y = 100;
-    private static final int TEST_STARTING_COINS = 100;
 
     private GameView gameView;
     private MenuView menuView;
@@ -113,7 +113,6 @@ public class NRApp extends Application {
         GameUnit main = session.main();
 
         loadLevels(model, session.com());
-        giveDebugStartingCoins(main);
         showGame(stage, session);
     }
 
@@ -188,11 +187,6 @@ public class NRApp extends Application {
         logger.info("Levels loaded");
     }
 
-    private void giveDebugStartingCoins(GameUnit main) {
-        // TODO remove test coins before final version
-        main.addCoins(TEST_STARTING_COINS);
-    }
-
     private void showGame(Stage stage, GameSession session) {
         Model model = session.model();
         GameUnit main = session.main();
@@ -233,6 +227,7 @@ public class NRApp extends Application {
         }
 
         GameUnit unit = new GameUnit(MAIN_PLAYER_X, PLAYER_Y, true, id, selectedUnit);
+        unit.setCoins(Constants.STARTING_COINS);
         unit.setAttack(createSelectedAttack(unit));
         unit.setSkill(createSelectedSkill(unit));
         applyLoadedInventory(unit);

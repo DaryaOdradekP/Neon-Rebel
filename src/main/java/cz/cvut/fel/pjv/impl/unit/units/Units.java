@@ -12,28 +12,28 @@ import cz.cvut.fel.pjv.impl.unit.units.anim.*;
  */
 public enum Units {
     DETECTIVE(
-            100, 100, 100, 100, 100, 3, 500,
+            100, 100, 100, 100, 100, 5, 500,
             new UnitHitBox(30, 64, 64),
             ImgId.DETECTIVE,
             DetectiveAnim.POS_0
     ),
 
     DR_WILLIAMS(
-            200, 200, 100, 100, 100, 3, 500,
+            200, 200, 100, 100, 100, 4, 500,
             new UnitHitBox(30, 64, 64),
             ImgId.DR_WILLIAMS,
             SageAnim.POS_0
     ),
 
     SECURITY(
-            10, 10, 10, 100, 100, 3, 111,
+            10, 10, 10, 100, 100, 5, 111,
             new UnitHitBox(30, 64, 64),
             ImgId.SECURITY,
             SecAnim.POS_0
     ),
 
     OFFICER(
-            10, 10, 10, 100, 100, 3, 150,
+            10, 10, 10, 100, 100, 6, 150,
             new UnitHitBox(30, 64, 64),
             ImgId.OFFICER,
             OfficerAnim.POS_0

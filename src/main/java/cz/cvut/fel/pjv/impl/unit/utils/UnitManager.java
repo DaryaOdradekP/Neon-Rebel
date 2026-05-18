@@ -1,7 +1,9 @@
 package cz.cvut.fel.pjv.impl.unit.utils;
 
+import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.GraphicsModel.controller.Cursor;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
+import cz.cvut.fel.pjv.impl.utils.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -171,13 +173,38 @@ public class UnitManager {
 
         for (GameUnit unit : units) {
             if (unit.getHealth() <= 0) {
+                awardCoinsForKill(unit);
                 ret.add(unit);
             }
         }
 
         units.removeIf(unit -> unit.getHealth() <= 0);
-
         return ret.toArray(new GameUnit[0]);
+    }
+
+    private void awardCoinsForKill(GameUnit defeatedUnit) {
+        if (defeatedUnit == null || defeatedUnit.isAlly()) {
+            return;
+        }
+
+        GameUnit killer = defeatedUnit.getLastDamageDealer();
+
+        if (killer == null || !killer.isAlly()) {
+            return;
+        }
+
+        int reward = defeatedUnit.imgId == ImgId.BOSS
+                ? Constants.BOSS_KILL_REWARD
+                : Constants.ENEMY_KILL_REWARD;
+
+        killer.addCoins(reward);
+
+        LOG.info(
+                "Unit {} received {} coins for defeating unit {}",
+                killer.getId(),
+                reward,
+                defeatedUnit.getId()
+        );
     }
 
     /**

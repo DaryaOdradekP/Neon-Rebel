@@ -150,14 +150,14 @@ public class FireBall extends Attack {
                 continue;
             }
 
-            unit.incrementHealthBy(radiusDamage);
+            unit.incrementHealthBy(radiusDamage, user);
             unit.onHit();
         }
 
         if (hurtUnit.isAlly() != user.isAlly()) {
             int finalDamage = getFinalDamage();
 
-            hurtUnit.incrementHealthBy(finalDamage);
+            hurtUnit.incrementHealthBy(finalDamage, user);
             hurtUnit.onHit();
 
             itemEffectManager.applyFragmentationEffect(user, hurtUnit, finalDamage);

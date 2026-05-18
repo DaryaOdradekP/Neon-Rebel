@@ -153,7 +153,7 @@ public class Attack {
 
             hitEnemy = true;
 
-            target.incrementHealthBy(finalDamage);
+            target.incrementHealthBy(finalDamage, user);
             target.onHit();
 
             itemEffectManager.applyFragmentationEffect(user, target, finalDamage);
