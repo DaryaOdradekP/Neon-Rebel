@@ -327,7 +327,17 @@ public class GameView {
     }
 
     private void showGameOverIfPlayerIsDead() {
-        if (main.getHealth() <= 0 && !gameOverView.isVisible()) {
+        if (gameOverView.isVisible()) return;
+
+        GameUnit[] players = model.getPlayers();
+        boolean show = true;
+        for (GameUnit player : players) {
+            if (player.getHealth() > 0) {
+                show = false;
+                break;
+            }
+        }
+        if (show) {
             showGameOver();
         }
     }

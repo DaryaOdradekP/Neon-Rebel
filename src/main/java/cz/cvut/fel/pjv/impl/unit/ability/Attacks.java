@@ -13,7 +13,7 @@ public enum Attacks {
     FIRE_BALL(5, 5, 180, 3, 5),
     SEC_ATTACK(1, 5, 180, 0, 0),
     OFFICER_SHOT(1, 5, 240, 0, 0),
-    BOSS_LASER(3, 50, 240, 0, 0);
+    BOSS_LASER(30, 50, 240, 0, 0);
 
     private final int damage;
     private final int width;

@@ -8,11 +8,7 @@ import cz.cvut.fel.pjv.impl.utils.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Controls enemy behavior in the game.
@@ -222,12 +218,23 @@ public class EnemyAI {
         }
 
         if (target == null) {
+            logger.info("No target found");
             return;
         }
+        logger.info("Target health {}", target.getHealth());
 
         if (unit.getReach() < closestDistance) {
-            double newVx = unit.getSpeed() * (target.posX - unit.posX > 0 ? 1 : -1);
-            double newVy = unit.getSpeed() * (target.posY - unit.posY > 0 ? 1 : -1);
+            int tolerance = unit.getSpeed() * 2 ;
+            double xDelta = target.posX - unit.posX;
+            double yDelta = target.posY - unit.posY;
+
+            Random rnd = new Random();
+            double mult = (double) rnd.nextInt(40, 100) / 100;
+
+            double newVx = mult * unit.getSpeed() * (xDelta > tolerance ? 1 : xDelta < -tolerance ? -1 : 0);
+            double newVy = mult * unit.getSpeed() * (yDelta > tolerance ? 1 : yDelta < -tolerance ? -1 : 0);
+
+
 
             unit.setVx(newVx);
             unit.setVy(newVy);
@@ -273,9 +280,24 @@ public class EnemyAI {
     }
 
     private void attackClosest(GameUnit unit) {
-        GameUnit closest = unitManager.findClosestToFromList(unit, playerControlledUnits);
+        GameUnit closest = null;
+        double closestDistance = Double.POSITIVE_INFINITY;
+        for (GameUnit player : playerControlledUnits) {
+            if (player.getHealth() <= 0) {
+                continue;
+            }
 
-        assert closest != null && closest != unit;
+            double currentDistance = unitManager.unitDistance(player, unit);
+
+            if (currentDistance < closestDistance) {
+                closest = player;
+                closestDistance = currentDistance;
+            }
+        }
+        if (closest == null) {
+            return;
+        }
+
 
         double angleToClosest = unitManager.angleBetweenUnits(unit, closest);
         unit.setDirection(angleToClosest);

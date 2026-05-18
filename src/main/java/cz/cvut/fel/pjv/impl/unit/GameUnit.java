@@ -410,6 +410,9 @@ public class GameUnit extends GameItem {
     public void onAttack() {
         if (attack != null) {
             attack.onAttack();
+            if (isDoubleHold()) {
+                attack.onAttack();
+            }
         }
     }
 

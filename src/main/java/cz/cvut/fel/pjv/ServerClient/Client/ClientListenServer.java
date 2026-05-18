@@ -16,6 +16,7 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Optional;
 
 /**
  * Listens for packets sent from the server to the client.
@@ -102,7 +103,9 @@ public class ClientListenServer implements Runnable {
      * @param payload unit state payload received from the server
      */
     public void applyGameUnitPayloadToModel(GameUnitPayload payload) {
-        GameUnit unit = unitManager.findById(payload.id());
+        GameUnit unit = findAmongPlayers(payload.id());
+        unit = Optional.ofNullable(unit)
+                .orElseGet(() -> unitManager.findById(payload.id()));
 
         if (unit == null) {
             log.error("Unknown unit Id: {}. Skipping", payload.id());
@@ -169,5 +172,14 @@ public class ClientListenServer implements Runnable {
      */
     public void setIs_running(boolean is_running) {
         this.is_running = is_running;
+    }
+
+    public GameUnit findAmongPlayers(int id) {
+        for (GameUnit player : model.getPlayers()) {
+            if (player.getId() == id) {
+                return player;
+            }
+        }
+        return null;
     }
 }

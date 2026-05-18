@@ -47,7 +47,7 @@ public enum Units {
     ),
 
     BOSS(
-            100, 10, 10, 100, 100, 0, 500,
+            100, 10, 10, 100, 100, 10, 500,
             new UnitHitBox(30, 64, 64),
             ImgId.BOSS,
             BossAnim.POS_0

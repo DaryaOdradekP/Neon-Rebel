@@ -22,6 +22,9 @@ import org.slf4j.LoggerFactory;
 public class ServerModel extends Model {
     private static final Logger log = LoggerFactory.getLogger(ServerModel.class);
     private final EnemyAI ai;
+    private static final int REVIVE_COST = -1;
+    private static final int REVIE_GIFT_HEALTH = 10;
+
 
     /**
      * Creates a server-side model.
@@ -45,9 +48,6 @@ public class ServerModel extends Model {
     public void update() {
         ai.update(System.nanoTime());
 
-        for (GameUnit player : this.players) {
-            player.update();
-        }
 
         if (getEnemyCount() <= 0) {
             currentLevel.getCurrentRoom().setCleared(true);
@@ -113,5 +113,23 @@ public class ServerModel extends Model {
         }
 
         return null;
+    }
+
+    public void tryRevive(GameUnit unit) {
+        GameUnit target = null;
+        for (GameUnit player : players) {
+            if (unit != player) {
+                target = player;
+                break;
+            }
+        }
+        if (target == null) {
+            return;
+        }
+
+        if (target.getHealth() <= 0) {
+            target.setHealth(REVIE_GIFT_HEALTH);
+            unit.incrementHealthBy(REVIVE_COST);
+        }
     }
 }
