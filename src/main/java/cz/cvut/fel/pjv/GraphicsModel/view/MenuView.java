@@ -14,6 +14,13 @@ import javafx.util.Duration;
 
 import java.util.function.BiConsumer;
 
+/**
+ * Main menu view of the game.
+ * <p>
+ * This class creates the main menu, multiplayer menu and character creation menu.
+ * It also stores the selected player loadout that is later used when creating
+ * the main player unit.
+ */
 public class MenuView {
     private final Stage stage;
     private final Scene scene;
@@ -23,6 +30,16 @@ public class MenuView {
     private final SettingsView settingsView;
     private final PlayerLoadout playerLoadout = new PlayerLoadout();
 
+    /**
+     * Creates the main menu and all related menu scenes.
+     *
+     * @param stage primary JavaFX stage
+     * @param onSinglePlayer action used to start a singleplayer game
+     * @param onLoadGame action used to load saved game data
+     * @param onHost action used to host a multiplayer game
+     * @param onConnect action used to connect to a multiplayer game
+     * @param gameSettings shared game settings
+     */
     public MenuView(Stage stage,
                     Runnable onSinglePlayer,
                     Runnable onLoadGame,
@@ -56,7 +73,7 @@ public class MenuView {
         Button singlePlayerButton = UiButtonFactory.createBlueButton("Singleplayer");
         Button loadGameButton = UiButtonFactory.createBlueButton("Load Game");
         Button multiPlayerButton = UiButtonFactory.createBlueButton("Multiplayer");
-        Button characterCreationButton = UiButtonFactory.createBlueButton("CharakterCreation");
+        Button characterCreationButton = UiButtonFactory.createBlueButton("Character Creation");
         Button controlsButton = UiButtonFactory.createBlueButton("Controls");
         Button settingsButton = UiButtonFactory.createBlueButton("Settings");
         Button exitButton = UiButtonFactory.createBlueButton("Exit");
@@ -70,20 +87,14 @@ public class MenuView {
         );
 
         singlePlayerButton.setOnAction(event -> onSinglePlayer.run());
-
         loadGameButton.setOnAction(event -> onLoadGame.run());
-
         multiPlayerButton.setOnAction(event -> showMultiplayerMenu());
-
         characterCreationButton.setOnAction(event -> showCharacterCreationMenu());
-
         controlsButton.setOnAction(event -> controlsView.show());
-
         settingsButton.setOnAction(event -> settingsView.show());
-
         exitButton.setOnAction(event -> stage.close());
 
-        VBox root = new VBox(25);
+        VBox root = new VBox(16);
         root.setAlignment(Pos.CENTER);
         root.setStyle(
                 "-fx-background-color: linear-gradient(to bottom, #050510, #14001f, #001f2b);"
@@ -95,6 +106,7 @@ public class MenuView {
                 singlePlayerButton,
                 loadGameButton,
                 multiPlayerButton,
+                characterCreationButton,
                 controlsButton,
                 settingsButton,
                 exitButton
@@ -182,6 +194,7 @@ public class MenuView {
         }
 
         int port;
+
         try {
             port = Integer.parseInt(portText);
         } catch (NumberFormatException e) {
@@ -214,7 +227,7 @@ public class MenuView {
     }
 
     private Scene createCharacterCreationScene() {
-        Label title = new Label("CHARAKTER CREATION");
+        Label title = new Label("CHARACTER CREATION");
         title.setStyle(
                 "-fx-text-fill: #00f5ff;" +
                         "-fx-font-size: 44px;" +
@@ -271,6 +284,7 @@ public class MenuView {
             } else {
                 playerLoadout.setAttack(PlayerLoadout.AttackChoice.CHAIN_LIGHTNING);
             }
+
             refreshOptions.run();
         });
 
@@ -280,6 +294,7 @@ public class MenuView {
             } else {
                 playerLoadout.setAttack(PlayerLoadout.AttackChoice.FIRE_BALL);
             }
+
             refreshOptions.run();
         });
 
@@ -289,6 +304,7 @@ public class MenuView {
             } else {
                 playerLoadout.setSkill(PlayerLoadout.SkillChoice.HEAL);
             }
+
             refreshOptions.run();
         });
 
@@ -298,6 +314,7 @@ public class MenuView {
             } else {
                 playerLoadout.setSkill(PlayerLoadout.SkillChoice.REACTIVE_SHIELD);
             }
+
             refreshOptions.run();
         });
 
@@ -334,6 +351,7 @@ public class MenuView {
                 "-fx-text-fill: white;" +
                         "-fx-font-size: 18px;"
         );
+
         return label;
     }
 
@@ -366,10 +384,18 @@ public class MenuView {
         stage.show();
     }
 
+    /**
+     * Returns the currently selected player loadout.
+     *
+     * @return selected player loadout
+     */
     public PlayerLoadout getPlayerLoadout() {
         return playerLoadout;
     }
 
+    /**
+     * Shows the main menu scene.
+     */
     public void show() {
         stage.setScene(scene);
         stage.show();

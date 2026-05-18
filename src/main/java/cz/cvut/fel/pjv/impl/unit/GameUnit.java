@@ -7,7 +7,6 @@ import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.ability.Attack;
-import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
 import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.unit.units.States;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
@@ -17,45 +16,110 @@ import cz.cvut.fel.pjv.impl.utils.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Set;
 import java.util.Objects;
+import java.util.Set;
 
+/**
+ * Represents one active unit in the game.
+ * <p>
+ * A game unit can be a player or an enemy. It stores movement data, identity,
+ * combat abilities, hitbox, stats, inventory, progress and active effects.
+ * The unit also updates its position, cooldowns and item-related effects.
+ */
 public class GameUnit extends GameItem {
     private static final Logger log = LoggerFactory.getLogger(GameUnit.class);
+    private static final double SQRT_2 = Math.sqrt(2);
 
-    // Movement
     private double vx;
     private double vy;
     private double direction;
-    private static final double sqrt2 = Math.sqrt(2);
+
     public final UnitState state;
 
-    // Identity
     private final boolean ally;
     private final int id;
 
-    // Combat
     private Attack attack;
     private Skill skill;
     private Attack reactiveShieldAttack;
     private final UnitHitBox hitBox;
 
-    // Components
     private final UnitProgress unitProgress = new UnitProgress();
     private final UnitInventoryData inventoryData = new UnitInventoryData();
     private final UnitStats stats;
     private final UnitEffects effects;
     private final ItemEffectManager itemEffectManager;
 
-    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
-                    int concentrationPoints, int speed, int reach,
-                    UnitHitBox hitBox, int id, double posX, double posY) {
-        this(imgId, ally, health, maxHealth, concentrationPoints, speed, reach, hitBox, id, posX, posY, new ItemEffectManager(new UnitManager()));
+    /**
+     * Creates a unit from explicit unit parameters.
+     *
+     * @param imgId image id used for rendering
+     * @param ally whether the unit is allied with the player
+     * @param health initial health
+     * @param maxHealth maximum health
+     * @param concentrationPoints initial concentration points
+     * @param speed movement speed
+     * @param reach attack reach
+     * @param hitBox unit hitbox
+     * @param id unique unit id
+     * @param posX initial x position
+     * @param posY initial y position
+     */
+    public GameUnit(ImgId imgId,
+                    boolean ally,
+                    int health,
+                    int maxHealth,
+                    int concentrationPoints,
+                    int speed,
+                    int reach,
+                    UnitHitBox hitBox,
+                    int id,
+                    double posX,
+                    double posY) {
+        this(
+                imgId,
+                ally,
+                health,
+                maxHealth,
+                concentrationPoints,
+                speed,
+                reach,
+                hitBox,
+                id,
+                posX,
+                posY,
+                new ItemEffectManager(new UnitManager())
+        );
     }
 
-    public GameUnit(ImgId imgId, boolean ally, int health, int maxHealth,
-                    int concentrationPoints, int speed, int reach,
-                    UnitHitBox hitBox, int id, double posX, double posY, ItemEffectManager itemEffectManager) {
+    /**
+     * Creates a unit from explicit unit parameters and a shared item effect manager.
+     *
+     * @param imgId image id used for rendering
+     * @param ally whether the unit is allied with the player
+     * @param health initial health
+     * @param maxHealth maximum health
+     * @param concentrationPoints initial concentration points
+     * @param speed movement speed
+     * @param reach attack reach
+     * @param hitBox unit hitbox
+     * @param id unique unit id
+     * @param posX initial x position
+     * @param posY initial y position
+     * @param itemEffectManager manager used to apply item effects
+     */
+    public GameUnit(ImgId imgId,
+                    boolean ally,
+                    int health,
+                    int maxHealth,
+                    int concentrationPoints,
+                    int speed,
+                    int reach,
+                    UnitHitBox hitBox,
+                    int id,
+                    double posX,
+                    double posY,
+                    ItemEffectManager itemEffectManager) {
         super(posX, posY, imgId);
         this.itemEffectManager = Objects.requireNonNull(itemEffectManager, "itemEffectManager");
         this.effects = new UnitEffects(this.itemEffectManager);
@@ -66,11 +130,35 @@ public class GameUnit extends GameItem {
         this.state = new UnitState(DetectiveAnim.POS_0);
     }
 
+    /**
+     * Creates a unit from predefined unit data.
+     *
+     * @param posX initial x position
+     * @param posY initial y position
+     * @param ally whether the unit is allied with the player
+     * @param id unique unit id
+     * @param unitData predefined unit data
+     */
     public GameUnit(double posX, double posY, boolean ally, int id, Units unitData) {
         this(posX, posY, ally, id, unitData, new ItemEffectManager(new UnitManager()));
     }
 
-    public GameUnit(double posX, double posY, boolean ally, int id, Units unitData, ItemEffectManager itemEffectManager) {
+    /**
+     * Creates a unit from predefined unit data and a shared item effect manager.
+     *
+     * @param posX initial x position
+     * @param posY initial y position
+     * @param ally whether the unit is allied with the player
+     * @param id unique unit id
+     * @param unitData predefined unit data
+     * @param itemEffectManager manager used to apply item effects
+     */
+    public GameUnit(double posX,
+                    double posY,
+                    boolean ally,
+                    int id,
+                    Units unitData,
+                    ItemEffectManager itemEffectManager) {
         super(posX, posY, unitData.getImgId());
         this.itemEffectManager = Objects.requireNonNull(itemEffectManager, "itemEffectManager");
         this.effects = new UnitEffects(this.itemEffectManager);
@@ -85,20 +173,28 @@ public class GameUnit extends GameItem {
                 unitData.getReach(),
                 0
         );
-        direction = Math.PI/2;
+        direction = Math.PI / 2;
         state = new UnitState(unitData.getAnimData());
     }
 
-    // Identity
+    /**
+     * Returns unique unit id.
+     *
+     * @return unit id
+     */
     public int getId() {
         return id;
     }
 
+    /**
+     * Returns whether this unit is allied with the player.
+     *
+     * @return {@code true} if the unit is an ally
+     */
     public boolean isAlly() {
         return ally;
     }
 
-    // Movement
     public double getVx() {
         return vx;
     }
@@ -123,7 +219,6 @@ public class GameUnit extends GameItem {
         this.direction = direction;
     }
 
-    // Stats
     public int getHealth() {
         return stats.getHealth();
     }
@@ -140,6 +235,10 @@ public class GameUnit extends GameItem {
         return stats.getConcentrationPoints();
     }
 
+    public int getMaxConcentrationPoints() {
+        return stats.getMaxConcentrationPoints();
+    }
+
     public int getSpeed() {
         return stats.getSpeed();
     }
@@ -148,8 +247,24 @@ public class GameUnit extends GameItem {
         return stats.getReach();
     }
 
+    public void setHealth(int health) {
+        stats.setHealth(health);
+    }
+
+    public void setMaxHealth(int maxHealth) {
+        stats.setMaxHealth(maxHealth);
+    }
+
     public void setConcentrationPoints(int concentrationPoints) {
         stats.setConcentrationPoints(concentrationPoints);
+    }
+
+    public void setMaxConcentrationPoints(int maxConcentrationPoints) {
+        stats.setMaxConcentrationPoints(maxConcentrationPoints);
+    }
+
+    public void setCoins(int coins) {
+        stats.setCoins(coins);
     }
 
     public void setSpeed(int speed) {
@@ -168,18 +283,26 @@ public class GameUnit extends GameItem {
         stats.spendCoins(amount);
     }
 
-    public void heal(int amount) {
-        stats.heal(amount);
+    public void addCoins(int amount) {
+        stats.addCoins(amount);
     }
 
-    public void setHealth(int health) {
-        stats.setHealth(health);
+    public void heal(int amount) {
+        stats.heal(amount);
     }
 
     public void increaseMaxHealth(int amount) {
         stats.increaseMaxHealth(amount);
     }
 
+    /**
+     * Applies health change to this unit.
+     * <p>
+     * If the unit is invulnerable, the change is ignored. If the unit reaches
+     * zero health, item effects can try to trigger auto-defibrillator behavior.
+     *
+     * @param increment damage or health change value passed to stats
+     */
     public void incrementHealthBy(int increment) {
         if (isInvulnerable()) {
             return;
@@ -196,13 +319,16 @@ public class GameUnit extends GameItem {
         stats.spendMana(increment);
     }
 
-    // Inventory
     public Inventory getInventory() {
         return inventoryData.getInventory();
     }
 
     public boolean addItemToInventory(Item item) {
         return inventoryData.addItemToInventory(item);
+    }
+
+    public boolean removeItemFromInventory(ItemType itemType) {
+        return inventoryData.removeItemFromInventory(itemType);
     }
 
     public boolean hasItem(ItemType itemType) {
@@ -229,7 +355,6 @@ public class GameUnit extends GameItem {
         inventoryData.clearInventory();
     }
 
-    // Combat
     public Attack getAttack() {
         return attack;
     }
@@ -250,7 +375,6 @@ public class GameUnit extends GameItem {
         return reactiveShieldAttack;
     }
 
-
     public void setReactiveShieldAttack(Attack reactiveShieldAttack) {
         this.reactiveShieldAttack = reactiveShieldAttack;
     }
@@ -263,21 +387,30 @@ public class GameUnit extends GameItem {
         return attack != null ? attack.getDamage() : 0;
     }
 
+    /**
+     * Executes the unit's current attack if one is assigned.
+     */
     public void onAttack() {
         if (attack != null) {
             attack.onAttack();
         }
     }
 
+    /**
+     * Executes the unit's current skill if one is assigned.
+     */
     public void onSkill() {
         if (skill != null) {
             skill.executeSkill();
         }
     }
 
+    /**
+     * Changes the unit animation state to hit and triggers reactive shield attack if active.
+     */
     public void onHit() {
         state.setState(States.HIT);
-        log.info("HP left {}", stats.getHealth());
+        log.debug("HP left {}", stats.getHealth());
 
         if (isReactiveShield()) {
             reactiveShieldAttack.onAttack();
@@ -294,9 +427,12 @@ public class GameUnit extends GameItem {
         return state.animDat.getData(0).height();
     }
 
+    /**
+     * Updates unit position, clamps it inside the current room and updates effects and cooldowns.
+     */
     public void update() {
-        double actVx = Math.abs(vx * vy) > this.getSpeed() ? vx / sqrt2 : vx;
-        double actVy = Math.abs(vx * vy) > this.getSpeed() ? vy / sqrt2 : vy;
+        double actVx = Math.abs(vx * vy) > getSpeed() ? vx / SQRT_2 : vx;
+        double actVy = Math.abs(vx * vy) > getSpeed() ? vy / SQRT_2 : vy;
 
         posX += actVx;
         posY += actVy;
@@ -309,18 +445,26 @@ public class GameUnit extends GameItem {
 
         effects.update(this);
 
-        if (this.skill != null) {
-            this.skill.updateCD();
+        if (skill != null) {
+            skill.updateCD();
         }
 
-        if (this.attack != null) {
-            this.attack.updateCD();
+        if (attack != null) {
+            attack.updateCD();
         }
     }
 
+    /**
+     * Updates attack and skill cooldowns without moving the unit.
+     */
     public void updateCd() {
-        if (this.skill != null) this.skill.updateCD();
-        if (this.attack != null) this.attack.updateCD();
+        if (skill != null) {
+            skill.updateCD();
+        }
+
+        if (attack != null) {
+            attack.updateCD();
+        }
     }
 
     public int getPrevState() {
@@ -331,7 +475,6 @@ public class GameUnit extends GameItem {
         this.state.StateId = prevState;
     }
 
-    // Effects
     public int getAttackCounter() {
         return effects.getAttackCounter();
     }
@@ -376,7 +519,6 @@ public class GameUnit extends GameItem {
         effects.applySlow(this, multiplier, duration);
     }
 
-    // Progress
     public double getDamageDealt() {
         return unitProgress.getDamageDealt();
     }
@@ -397,32 +539,7 @@ public class GameUnit extends GameItem {
         return unitProgress.getTotalGoldCollected();
     }
 
-    public int getMaxConcentrationPoints() {
-        return stats.getMaxConcentrationPoints();
-    }
-
-    public void setMaxHealth(int maxHealth) {
-        stats.setMaxHealth(maxHealth);
-    }
-
-    public void setMaxConcentrationPoints(int maxConcentrationPoints) {
-        stats.setMaxConcentrationPoints(maxConcentrationPoints);
-    }
-
-    public void setCoins(int coins) {
-        stats.setCoins(coins);
-    }
-
     public void setTotalGoldCollected(int totalGoldCollected) {
         unitProgress.setTotalGoldCollected(totalGoldCollected);
     }
-
-    public void addCoins(int amount) {
-        stats.addCoins(amount);
-    }
-
-    public boolean removeItemFromInventory(ItemType itemType) {
-        return inventoryData.removeItemFromInventory(itemType);
-    }
-
 }

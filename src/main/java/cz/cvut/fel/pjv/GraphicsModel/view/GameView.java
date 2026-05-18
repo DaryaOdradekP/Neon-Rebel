@@ -1,14 +1,15 @@
 package cz.cvut.fel.pjv.GraphicsModel.view;
 
-import cz.cvut.fel.pjv.GraphicsModel.*;
+import cz.cvut.fel.pjv.GraphicsModel.Drawable;
+import cz.cvut.fel.pjv.GraphicsModel.GameSettings;
+import cz.cvut.fel.pjv.GraphicsModel.ImgId;
+import cz.cvut.fel.pjv.GraphicsModel.Model;
+import cz.cvut.fel.pjv.GraphicsModel.UnitDrawable;
 import cz.cvut.fel.pjv.GraphicsModel.controller.KbdController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;
 import cz.cvut.fel.pjv.impl.Interactables.EnergyDrinkMachine;
 import cz.cvut.fel.pjv.impl.Interactables.Trader;
-import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
-import cz.cvut.fel.pjv.ServerClient.Client.ClientServerCom;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 import cz.cvut.fel.pjv.impl.utils.Constants;
@@ -20,7 +21,6 @@ import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.Paint;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,58 +30,83 @@ import java.util.Map;
 
 import static cz.cvut.fel.pjv.impl.utils.Constants.OBJECT_SIZE;
 
+/**
+ * Main JavaFX view for the gameplay screen.
+ * <p>
+ * This class creates the canvas, scene, input controllers, game loop timer
+ * and all gameplay overlays. It renders the current model state, including
+ * room objects, units, HUD, interaction hints, status messages and overlay
+ * screens such as pause, inventory, trader, settings and game over.
+ */
 public class GameView {
     private static final Logger logger = LoggerFactory.getLogger(GameView.class);
 
-    private final Model model;
-    private final GameUnit main;
-    private Scene scene;
-    private MenuView menuView;
-    private final Map<ImgId, Image> images = new HashMap<>();
-    private final GraphicsContext gc;
-    private boolean paused = false;
-    private boolean inventoryOpen = false;
-    private boolean traderOpen = false;
-    private AnimationTimer timer;
-    private final Pane root;
-    private PauseView pauseView;
-    private GameOverView gameOverView;
-    private InventoryView inventoryView;
-    private TraderView traderView;
-    private Trader currentTrader;
-    private ControlsOverlayView controlsOverlayView;
-    private boolean controlsOpen = false;
-    private SettingsOverlayView settingsOverlayView;
-    private boolean settingsOpen = false;
-    private final Stage stage;
-    private final GameSettings gameSettings;
-    private KbdController kbdController;
-    private MouseController mouseController;
-
     private static final int HUD_X = 20;
-    private final UnitManager unitManager;
 
     private static final int HP_BAR_Y = 25;
     private static final int HP_BAR_WIDTH = 150;
     private static final int HP_BAR_HEIGHT = 18;
 
-    private static final int LINE_HEIGHT = 25;
-    private static final int START_Y = 25;
-
     private static final int BK_BAR_Y = 60;
     private static final int BK_BAR_WIDTH = 150;
     private static final int BK_BAR_HEIGHT = 14;
 
+    private static final int LINE_HEIGHT = 25;
+    private static final int START_Y = 25;
+
+    private final Model model;
+    private final GameUnit main;
+    private final Stage stage;
+    private final GameSettings gameSettings;
+    private final UnitManager unitManager;
+    private final Map<ImgId, Image> images = new HashMap<>();
+    private final GraphicsContext gc;
+    private final Pane root;
+
+    private Scene scene;
+    private MenuView menuView;
+    private AnimationTimer timer;
+
+    private KbdController kbdController;
+    private MouseController mouseController;
+
+    private PauseView pauseView;
+    private GameOverView gameOverView;
+    private InventoryView inventoryView;
+    private TraderView traderView;
+    private ControlsOverlayView controlsOverlayView;
+    private SettingsOverlayView settingsOverlayView;
+
+    private Trader currentTrader;
+
+    private boolean paused = false;
+    private boolean inventoryOpen = false;
+    private boolean traderOpen = false;
+    private boolean controlsOpen = false;
+    private boolean settingsOpen = false;
+
     private String statusMessage = null;
     private long statusMessageUntil = 0;
 
-    public GameView(Model model, Runnable onRestart, Stage stage, GameSettings gameSettings, GameUnit main, UnitManager unitManager) {
+    /**
+     * Creates the gameplay view and initializes all visual and input components.
+     *
+     * @param model game model used as the source of game state
+     * @param stage JavaFX stage where the game scene is displayed
+     * @param gameSettings user-configurable game settings
+     * @param main main player controlled by this client
+     * @param unitManager manager used for unit-related calculations
+     */
+    public GameView(Model model,
+                    Stage stage,
+                    GameSettings gameSettings,
+                    GameUnit main,
+                    UnitManager unitManager) {
         this.model = model;
         this.main = main;
         this.stage = stage;
         this.gameSettings = gameSettings;
         this.unitManager = unitManager;
-
 
         Canvas canvas = createCanvas();
         gc = canvas.getGraphicsContext2D();
@@ -99,8 +124,7 @@ public class GameView {
     }
 
     private Canvas createCanvas() {
-        Canvas canvas = new Canvas(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
-        return canvas;
+        return new Canvas(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
     }
 
     private void createOverlays() {
@@ -123,17 +147,6 @@ public class GameView {
         );
 
         setupOverlay(pauseView);
-    }
-
-    private void createSettingsOverlayView() {
-        settingsOverlayView = new SettingsOverlayView(
-                stage,
-                gameSettings::toggleInteractionHints,
-                gameSettings::areInteractionHintsEnabled,
-                this::backToPauseFromSettings
-        );
-
-        setupOverlay(settingsOverlayView);
     }
 
     private void createGameOverView() {
@@ -160,6 +173,17 @@ public class GameView {
         setupOverlay(controlsOverlayView);
     }
 
+    private void createSettingsOverlayView() {
+        settingsOverlayView = new SettingsOverlayView(
+                stage,
+                gameSettings::toggleInteractionHints,
+                gameSettings::areInteractionHintsEnabled,
+                this::backToPauseFromSettings
+        );
+
+        setupOverlay(settingsOverlayView);
+    }
+
     private void setupOverlay(Pane pane) {
         pane.setPrefSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
         pane.setVisible(false);
@@ -177,7 +201,7 @@ public class GameView {
         scene.setOnKeyPressed(kbdController);
         scene.setOnKeyReleased(kbdController);
 
-        mouseController = new MouseController(model, main,this);
+        mouseController = new MouseController(model, main, this);
 
         scene.setOnMouseMoved(mouseController);
         scene.setOnMouseClicked(mouseController);
@@ -187,23 +211,44 @@ public class GameView {
         timer = new TimerController(model, this);
     }
 
+    /**
+     * Sets the main menu view used when returning from the game to menu.
+     *
+     * @param menuView main menu view
+     */
     public void setMenuView(MenuView menuView) {
         this.menuView = menuView;
     }
 
+    /**
+     * Shows the game scene and starts the game loop timer.
+     *
+     * @param stage JavaFX stage where the game scene is displayed
+     */
     public void show(Stage stage) {
         stage.setScene(scene);
         timer.start();
     }
 
+    /**
+     * Stops the game loop and returns to the main menu.
+     */
     public void goToMenu() {
         timer.stop();
-
         menuView.show();
     }
 
+    /**
+     * Draws one frame of the game.
+     * <p>
+     * This method draws the room background, static objects, units, HUD,
+     * interaction hints, temporary status messages and game over screen.
+     *
+     * @param now current animation timestamp
+     */
     public void render(long now) {
         main.setDirection(unitManager.angleToCursor(main));
+
         gc.clearRect(0, 0, Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
 
         gc.setFill(Color.BLACK);
@@ -237,7 +282,7 @@ public class GameView {
                 gc.drawImage(image, d.x() + offsetX, d.y() + offsetY, OBJECT_SIZE, OBJECT_SIZE);
             }
 
-            // DEBUG: название объекта
+            // DEBUG: object name and position.
             gc.setFill(Color.YELLOW);
             gc.fillText(
                     d.imgId().name() + " (" + (int) d.x() + ", " + (int) d.y() + ")",
@@ -251,34 +296,46 @@ public class GameView {
         }
 
         drawHud();
+        drawInteractionHintIfAvailable();
+        drawStatusMessageIfActive();
+        showGameOverIfPlayerIsDead();
+        closeTraderIfPlayerIsTooFar();
+    }
 
-        if (gameSettings.areInteractionHintsEnabled()) {
-            String interactionHint = model.getInteractionHint(main);
-
-            if (interactionHint != null) {
-                drawInteractionHint(interactionHint);
-            }
+    private void drawInteractionHintIfAvailable() {
+        if (!gameSettings.areInteractionHintsEnabled()) {
+            return;
         }
 
-        if (statusMessage != null) {
-            if (System.currentTimeMillis() < statusMessageUntil) {
-                drawInteractionHint(statusMessage);
-            } else {
-                statusMessage = null;
-            }
+        String interactionHint = model.getInteractionHint(main);
+
+        if (interactionHint != null) {
+            drawInteractionHint(interactionHint);
+        }
+    }
+
+    private void drawStatusMessageIfActive() {
+        if (statusMessage == null) {
+            return;
         }
 
+        if (System.currentTimeMillis() < statusMessageUntil) {
+            drawInteractionHint(statusMessage);
+        } else {
+            statusMessage = null;
+        }
+    }
+
+    private void showGameOverIfPlayerIsDead() {
         if (main.getHealth() <= 0 && !gameOverView.isVisible()) {
-
             showGameOver();
         }
+    }
 
-        if (traderOpen && currentTrader != null &&
-                !currentTrader.canInteractWith(main)) {
-
+    private void closeTraderIfPlayerIsTooFar() {
+        if (traderOpen && currentTrader != null && !currentTrader.canInteractWith(main)) {
             toggleTrader();
         }
-
     }
 
     private void drawInteractionHint(String text) {
@@ -329,7 +386,6 @@ public class GameView {
     }
 
     private void drawHud() {
-
         drawBar(
                 "HP",
                 main.getHealth(),
@@ -362,6 +418,13 @@ public class GameView {
         );
     }
 
+    /**
+     * Draws a unit image rotated around its center.
+     *
+     * @param image unit drawable data
+     * @param offsetX horizontal room offset
+     * @param offsetY vertical room offset
+     */
     public void drawRotatedImage(UnitDrawable image, double offsetX, double offsetY) {
         gc.save();
 
@@ -406,6 +469,12 @@ public class GameView {
         }
     }
 
+    /**
+     * Opens or closes the pause menu.
+     * <p>
+     * If controls or settings overlay is open, this method returns back to
+     * the pause menu instead of immediately unpausing the game.
+     */
     public void togglePause() {
         if (controlsOpen) {
             controlsOpen = false;
@@ -427,10 +496,18 @@ public class GameView {
         pauseView.setVisible(paused);
     }
 
+    /**
+     * Returns whether the game is paused.
+     *
+     * @return {@code true} if pause menu or another pause state is active
+     */
     public boolean isPaused() {
         return paused;
     }
 
+    /**
+     * Shows the game over overlay and hides other overlays.
+     */
     public void showGameOver() {
         gameOverView.updateStats(
                 main.getCoins(),
@@ -452,10 +529,18 @@ public class GameView {
         controlsOpen = false;
     }
 
+    /**
+     * Returns whether the inventory overlay is open.
+     *
+     * @return {@code true} if inventory overlay is open
+     */
     public boolean isInventoryOpen() {
         return inventoryOpen;
     }
 
+    /**
+     * Opens or closes the inventory overlay.
+     */
     public void toggleInventory() {
         if (!inventoryOpen && (paused || traderOpen || controlsOpen || settingsOpen)) {
             return;
@@ -473,6 +558,9 @@ public class GameView {
         pauseView.setVisible(false);
     }
 
+    /**
+     * Closes the trader overlay.
+     */
     public void toggleTrader() {
         traderOpen = false;
         traderView.setVisible(false);
@@ -480,6 +568,11 @@ public class GameView {
         paused = false;
     }
 
+    /**
+     * Returns whether the trader overlay is open.
+     *
+     * @return {@code true} if trader overlay is open
+     */
     public boolean isTraderOpen() {
         return traderOpen;
     }
@@ -508,6 +601,11 @@ public class GameView {
         }
     }
 
+    /**
+     * Opens the trader overlay if the main player is close enough to a trader.
+     *
+     * @return {@code true} if trader overlay was opened
+     */
     public boolean openTraderIfAvailable() {
         currentTrader = model.getAvailableTrader(main);
 
@@ -527,6 +625,9 @@ public class GameView {
         return true;
     }
 
+    /**
+     * Opens the controls overlay.
+     */
     public void openControlsOverlay() {
         controlsOpen = true;
         controlsOverlayView.setVisible(true);
@@ -543,15 +644,30 @@ public class GameView {
         paused = true;
     }
 
+    /**
+     * Returns whether the controls overlay is open.
+     *
+     * @return {@code true} if controls overlay is open
+     */
     public boolean isControlsOpen() {
         return controlsOpen;
     }
 
+    /**
+     * Shows a temporary status message on the gameplay screen.
+     *
+     * @param message message text to show
+     */
     public void showStatusMessage(String message) {
         statusMessage = message;
         statusMessageUntil = System.currentTimeMillis() + 2000;
     }
 
+    /**
+     * Uses an energy drink machine if the main player can interact with one.
+     *
+     * @return {@code true} if a nearby machine handled the interaction
+     */
     public boolean useEnergyDrinkMachineIfAvailable() {
         EnergyDrinkMachine machine = model.getAvailableEnergyDrinkMachine(main);
 
@@ -571,6 +687,11 @@ public class GameView {
         return true;
     }
 
+    /**
+     * Returns whether the game model should be updated.
+     *
+     * @return {@code true} if no blocking overlay is open
+     */
     public boolean shouldUpdateGame() {
         return !paused
                 && !inventoryOpen
@@ -579,6 +700,9 @@ public class GameView {
                 && !settingsOpen;
     }
 
+    /**
+     * Opens the settings overlay.
+     */
     public void openSettingsOverlay() {
         settingsOpen = true;
         settingsOverlayView.setVisible(true);
@@ -595,19 +719,34 @@ public class GameView {
         paused = true;
     }
 
+    /**
+     * Returns whether the settings overlay is open.
+     *
+     * @return {@code true} if settings overlay is open
+     */
+    public boolean isSettingsOpen() {
+        return settingsOpen;
+    }
+
     private void saveGame() {
         model.saveGame();
         showStatusMessage("Game saved");
     }
 
-    public boolean isSettingsOpen() {
-        return settingsOpen;
-    }
-
+    /**
+     * Returns the keyboard controller used by this game view.
+     *
+     * @return keyboard controller
+     */
     public KbdController getKbdController() {
         return kbdController;
     }
 
+    /**
+     * Returns the mouse controller used by this game view.
+     *
+     * @return mouse controller
+     */
     public MouseController getMouseController() {
         return mouseController;
     }

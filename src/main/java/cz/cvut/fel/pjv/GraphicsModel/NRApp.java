@@ -18,6 +18,9 @@ import cz.cvut.fel.pjv.impl.unit.ability.Skills.ReactiveShield;
 import cz.cvut.fel.pjv.impl.unit.units.Units;
 import cz.cvut.fel.pjv.impl.unit.utils.EnemyAI;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
+import cz.cvut.fel.pjv.save.GameData;
+import cz.cvut.fel.pjv.save.ItemData;
+import cz.cvut.fel.pjv.save.PlayerData;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.input.KeyCombination;
@@ -30,10 +33,13 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import cz.cvut.fel.pjv.save.GameData;
-import cz.cvut.fel.pjv.save.ItemData;
-import cz.cvut.fel.pjv.save.PlayerData;
-
+/**
+ * Main JavaFX application class for Neon Rebel.
+ * <p>
+ * This class initializes the application window, creates the main menu,
+ * starts singleplayer and multiplayer sessions, creates player units according
+ * to the selected loadout, loads level data and opens the main game view.
+ */
 public class NRApp extends Application {
     private static final Logger logger = LoggerFactory.getLogger(NRApp.class);
     private static final String LOCALHOST = "localhost";
@@ -51,6 +57,11 @@ public class NRApp extends Application {
     private final UnitManager unitManager = new UnitManager();
     private List<ItemData> loadedInventory = List.of();
 
+    /**
+     * Initializes the primary JavaFX stage and shows the main menu.
+     *
+     * @param stage primary stage provided by the JavaFX runtime
+     */
     @Override
     public void start(Stage stage) {
         logger.info("Application started");
@@ -69,6 +80,27 @@ public class NRApp extends Application {
         stage.setFullScreenExitHint("");
 
         menuView.show();
+    }
+
+    private void startSinglePlayer(Stage stage) {
+        logger.info("Starting new singleplayer game");
+        startGame(stage, createSinglePlayerSession());
+    }
+
+    private void loadSinglePlayer(Stage stage) {
+        logger.info("Loading inventory from save file");
+        loadedInventory = loadSavedInventoryForSelectedCharacter();
+    }
+
+    private void hostMultiPlayer(Stage stage, int port) {
+        logger.info("Hosting multiplayer game on port {}", port);
+        startServer(port);
+        connectMultiplayer(stage, LOCALHOST, port);
+    }
+
+    private void connectMultiPlayer(Stage stage, String serverAddress, int port) {
+        logger.info("Connecting to server {}:{}", serverAddress, port);
+        connectMultiplayer(stage, serverAddress, port);
     }
 
     private void startGame(Stage stage, GameSession session) {
@@ -91,58 +123,6 @@ public class NRApp extends Application {
         logger.debug("Singleplayer model created");
 
         return new GameSession(model, main, null, false);
-    }
-
-    private void loadLevels(Model model, ClientServerCom com) {
-        model.loadLevels(new ItemService(com), LEVEL_SAVE_FILE);
-        logger.info("Levels loaded");
-    }
-
-    private void giveDebugStartingCoins(GameUnit main) {
-        // TODO remove test coins before final version
-        main.addCoins(TEST_STARTING_COINS);
-    }
-
-    private void showGame(Stage stage, GameSession session) {
-        Model model = session.model();
-        GameUnit main = session.main();
-
-        gameView = new GameView(
-                model,
-                () -> startGame(stage, session),
-                stage,
-                gameSettings,
-                main,
-                unitManager
-        );
-
-        if (session.isMultiplayer()) {
-            gameView.getKbdController().setCom(session.com());
-        }
-
-        gameView.setMenuView(menuView);
-        gameView.show(stage);
-    }
-
-    private void startSinglePlayer(Stage stage) {
-        logger.info("Starting new singleplayer game");
-        startGame(stage, createSinglePlayerSession());
-    }
-
-    private void loadSinglePlayer(Stage stage) {
-        logger.info("Loading inventory from save file");
-        loadedInventory = loadSavedInventoryForSelectedCharacter();
-    }
-
-    private void hostMultiPlayer(Stage stage, int port) {
-        logger.info("Hosting multiplayer game on port {}", port);
-        startServer(port);
-        connectMultiplayer(stage, LOCALHOST, port);
-    }
-
-    private void connectMultiPlayer(Stage stage, String serverAddress, int port) {
-        logger.info("Connecting to server {}:{}", serverAddress, port);
-        connectMultiplayer(stage, serverAddress, port);
     }
 
     private void startServer(int port) {
@@ -172,18 +152,12 @@ public class NRApp extends Application {
         return new GameSession(model, main, com, true);
     }
 
-    private GameUnit createSecondPlayer(GameUnit main) {
-        int secondPlayerId = main.getId() == 1 ? 2 : 1;
-        Units secondPlayerUnit = main.getId() == 1 ? Units.DR_WILLIAMS : Units.DETECTIVE;
-
-        return new GameUnit(OTHER_PLAYER_X, PLAYER_Y, true, secondPlayerId, secondPlayerUnit);
-    }
-
     private void waitForConnectionThenStart(Stage stage, GameSession session) {
         Thread connectionWaiter = new Thread(() -> {
             waitUntilReady(session.com());
             Platform.runLater(() -> startGame(stage, session));
         });
+
         connectionWaiter.setDaemon(true);
         connectionWaiter.start();
     }
@@ -198,6 +172,36 @@ public class NRApp extends Application {
                 throw new RuntimeException(e);
             }
         }
+    }
+
+    private void loadLevels(Model model, ClientServerCom com) {
+        model.loadLevels(new ItemService(com), LEVEL_SAVE_FILE);
+        logger.info("Levels loaded");
+    }
+
+    private void giveDebugStartingCoins(GameUnit main) {
+        // TODO remove test coins before final version
+        main.addCoins(TEST_STARTING_COINS);
+    }
+
+    private void showGame(Stage stage, GameSession session) {
+        Model model = session.model();
+        GameUnit main = session.main();
+
+        gameView = new GameView(
+                model,
+                stage,
+                gameSettings,
+                main,
+                unitManager
+        );
+
+        if (session.isMultiplayer()) {
+            gameView.getKbdController().setCom(session.com());
+        }
+
+        gameView.setMenuView(menuView);
+        gameView.show(stage);
     }
 
     private GameUnit createMainUnit() {
@@ -225,6 +229,13 @@ public class NRApp extends Application {
         applyLoadedInventory(unit);
 
         return unit;
+    }
+
+    private GameUnit createSecondPlayer(GameUnit main) {
+        int secondPlayerId = main.getId() == 1 ? 2 : 1;
+        Units secondPlayerUnit = main.getId() == 1 ? Units.DR_WILLIAMS : Units.DETECTIVE;
+
+        return new GameUnit(OTHER_PLAYER_X, PLAYER_Y, true, secondPlayerId, secondPlayerUnit);
     }
 
     private List<ItemData> loadSavedInventoryForSelectedCharacter() {
@@ -304,6 +315,14 @@ public class NRApp extends Application {
         };
     }
 
+    /**
+     * Groups all objects needed to start and display one game session.
+     *
+     * @param model game model used by the session
+     * @param main player controlled by this application instance
+     * @param com network communication object, or {@code null} in singleplayer
+     * @param isMultiplayer whether this session uses multiplayer networking
+     */
     private record GameSession(
             Model model,
             GameUnit main,

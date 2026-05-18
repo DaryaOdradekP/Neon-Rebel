@@ -8,7 +8,7 @@
       "maxHealth" : 100,
       "concentrationPoints" : 100,
       "maxConcentrationPoints" : 100,
-      "coins" : 62,
+      "coins" : 72,
       "damageDealt" : 0.0,
       "range" : 500,
       "unitOfSpeed" : 3,
@@ -16,25 +16,25 @@
       "totalGoldCollected" : 0
     },
     "items" : [ {
-      "codeName" : "DataParasite",
+      "codeName" : "EnergyCondenser",
       "count" : 1,
       "owner" : 1
     }, {
-      "codeName" : "QuantumOverload",
+      "codeName" : "ResonanceCrystal",
+      "count" : 1,
+      "owner" : 1
+    }, {
+      "codeName" : "DataParasite",
       "count" : 1,
       "owner" : 1
     }, {
       "codeName" : "SecretKey",
       "count" : 1,
       "owner" : 1
-    }, {
-      "codeName" : "FragmentationCore",
-      "count" : 1,
-      "owner" : 1
     } ],
-    "posX" : 144.26850660117398,
-    "posY" : 216.12132034355966
+    "posX" : 398.1837661840739,
+    "posY" : 169.48171003677027
   } ],
   "currentLevelId" : 0,
-  "currentRoomName" : "S"
+  "currentRoomName" : "B"
 }

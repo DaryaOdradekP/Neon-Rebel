@@ -10,6 +10,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Interactable trader that sells a small random selection of items.
+ * <p>
+ * The trader can be used only when the player is close enough. Items can be
+ * bought if the player has enough coins and has not already collected or owned
+ * the same item type.
+ */
 public class Trader extends IntractableGameItem {
 
     private static final double INTERACTION_DISTANCE = 60.0;
@@ -28,24 +35,34 @@ public class Trader extends IntractableGameItem {
     private final List<Item> itemsForSale;
     private final ItemService itemService;
 
+    /**
+     * Creates a trader at the given position.
+     *
+     * @param posY trader y position
+     * @param posX trader x position
+     * @param itemService service used to validate and obtain items
+     */
     public Trader(double posY, double posX, ItemService itemService) {
         super(posX, posY, ImgId.TRADER);
         this.itemsForSale = generateRandomItems();
         this.itemService = itemService;
     }
 
-    private List<Item> generateRandomItems() {
-        List<Item> shuffledItems = new ArrayList<>(ALL_ITEMS);
-        Collections.shuffle(shuffledItems);
-
-        int count = Math.min(ITEMS_FOR_SALE_COUNT, shuffledItems.size());
-        return new ArrayList<>(shuffledItems.subList(0, count));
-    }
-
+    /**
+     * Returns a copy of items currently offered by this trader.
+     *
+     * @return copied list of items for sale
+     */
     public List<Item> getItemsForSale() {
         return new ArrayList<>(itemsForSale);
     }
 
+    /**
+     * Checks whether the given unit is close enough to interact with the trader.
+     *
+     * @param gameUnit unit checked for interaction
+     * @return {@code true} if the unit is close enough
+     */
     @Override
     public boolean canInteractWith(GameUnit gameUnit) {
         if (gameUnit == null) {
@@ -63,22 +80,49 @@ public class Trader extends IntractableGameItem {
         return distance <= INTERACTION_DISTANCE;
     }
 
+    /**
+     * Checks whether the trader can currently be interacted with.
+     *
+     * @param gameUnit unit trying to interact with the trader
+     * @return interaction availability result
+     */
     @Override
     public InteractionResult onInteraction(GameUnit gameUnit) {
         return getInteractionAvailability(gameUnit);
     }
 
+    /**
+     * Tries to buy an item by index.
+     * <p>
+     * The purchase succeeds only if the player can interact with the trader,
+     * the index is valid, the player has enough coins and the item can be obtained.
+     *
+     * @param gameUnit unit buying the item
+     * @param index item index in the trader inventory
+     * @return purchase result
+     */
     public InteractionResult buyItem(GameUnit gameUnit, int index) {
         InteractionResult availability = getBuyAvailability(gameUnit, index);
+
         if (availability != InteractionResult.SUCCESS) {
             return availability;
         }
 
         Item item = getItemByIndex(index);
+
         performPurchase(gameUnit, item);
         removeItemFromSale(index);
 
         return InteractionResult.SUCCESS;
+    }
+
+    private List<Item> generateRandomItems() {
+        List<Item> shuffledItems = new ArrayList<>(ALL_ITEMS);
+        Collections.shuffle(shuffledItems);
+
+        int count = Math.min(ITEMS_FOR_SALE_COUNT, shuffledItems.size());
+
+        return new ArrayList<>(shuffledItems.subList(0, count));
     }
 
     private InteractionResult getInteractionAvailability(GameUnit gameUnit) {
@@ -133,6 +177,7 @@ public class Trader extends IntractableGameItem {
 
     private void performPurchase(GameUnit gameUnit, Item item) {
         boolean success = itemService.tryObtainItem(gameUnit, item);
+
         if (success) {
             gameUnit.spendCoins(item.getPrice());
         }
