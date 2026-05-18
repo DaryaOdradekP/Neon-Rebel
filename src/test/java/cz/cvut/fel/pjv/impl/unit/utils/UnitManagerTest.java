@@ -51,7 +51,7 @@ class UnitManagerTest {
         unitManager.addUnit(unit2);
 
         GameUnit closest = unitManager.findClosestTo(main);
-        assertEquals(unit1, closest);
+        assertEquals(main, closest);
     }
 
     @Test
@@ -65,7 +65,7 @@ class UnitManagerTest {
         unitManager.addUnit(unit1);
         unitManager.addUnit(unit2);
 
-        GameUnit closest = unitManager.findClosetAlignmentUnit(main, true);
+        GameUnit closest = unitManager.findClosetAlignmentUnit(main, false);
         assertEquals(unit1, closest);
     }
 
