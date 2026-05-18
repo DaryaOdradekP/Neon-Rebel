@@ -4,7 +4,16 @@ import cz.cvut.fel.pjv.ServerClient.Communication.UnitInventoryEffectsSnapshot;
 import cz.cvut.fel.pjv.impl.items.ItemEffectManager;
 import cz.cvut.fel.pjv.impl.unit.utils.UnitManager;
 
+/**
+ * Stores and updates temporary effects applied to a game unit.
+ * <p>
+ * This class handles attack counters, skill-related flags, auto-defibrillator state,
+ * invulnerability, slow effect and concentration regeneration timing.
+ */
 public class UnitEffects {
+
+    private static final int DATA_PARASITE_DURATION = 600;
+    private static final double DATA_PARASITE_SLOW_MULTIPLIER = 0.7;
 
     private int attackCounter;
     private boolean doubleHold;
@@ -20,27 +29,37 @@ public class UnitEffects {
 
     private final ItemEffectManager itemEffectManager;
 
-    // ====== CONSTANTS ======
-    private static final int DATA_PARASITE_DURATION = 600;
-    private static final double DATA_PARASITE_SLOW_MULTIPLIER = 0.7;
-
-    // ====== UPDATE ======
-    public void update(GameUnit unit) {
-        updateInvulnerability();
-        updateSlow(unit);
-        updateConcentrationRegen(unit);
-    }
-
+    /**
+     * Creates unit effects with a default item effect manager.
+     */
     public UnitEffects() {
         this(new ItemEffectManager(new UnitManager()));
     }
 
+    /**
+     * Creates unit effects with the given item effect manager.
+     *
+     * @param itemEffectManager manager used for item-related effect values
+     */
     public UnitEffects(ItemEffectManager itemEffectManager) {
         this.itemEffectManager = itemEffectManager;
     }
 
     /**
-     * Constructor used for restoring state from {@link UnitInventoryEffectsSnapshot}.
+     * Creates unit effects from saved effect state.
+     * <p>
+     * This constructor is used when restoring state from
+     * {@link UnitInventoryEffectsSnapshot}.
+     *
+     * @param attackCounter saved attack counter
+     * @param doubleHold saved Double Hold flag
+     * @param reactiveShield saved Reactive Shield flag
+     * @param autoDefibrillatorUsed whether Auto Defibrillator was already used
+     * @param invulnerabilityTimer remaining invulnerability time
+     * @param slowed whether the unit is slowed
+     * @param slowTimer remaining slow duration
+     * @param originalSpeed original speed before slow was applied
+     * @param concentrationRegenTimer current concentration regeneration timer
      */
     public UnitEffects(
             int attackCounter,
@@ -63,6 +82,46 @@ public class UnitEffects {
         this.slowTimer = slowTimer;
         this.originalSpeed = originalSpeed;
         this.concentrationRegenTimer = concentrationRegenTimer;
+    }
+
+    /**
+     * Updates all active timed effects for one game tick.
+     *
+     * @param unit unit affected by these effects
+     */
+    public void update(GameUnit unit) {
+        updateInvulnerability();
+        updateSlow(unit);
+        updateConcentrationRegen(unit);
+    }
+
+    /**
+     * Applies a slow effect to the unit.
+     * <p>
+     * If the unit is not already slowed, its current speed is stored as the
+     * original speed. The speed is then reduced by the given multiplier.
+     *
+     * @param unit unit affected by slow
+     * @param multiplier speed multiplier
+     * @param duration slow duration in ticks
+     */
+    public void applySlow(GameUnit unit, double multiplier, int duration) {
+        if (!slowed) {
+            originalSpeed = unit.getSpeed();
+        }
+
+        unit.setSpeed((int) Math.round(originalSpeed * multiplier));
+        slowTimer = duration;
+        slowed = true;
+    }
+
+    /**
+     * Applies the default Data Parasite slow effect.
+     *
+     * @param unit unit affected by the effect
+     */
+    public void applyDataParasite(GameUnit unit) {
+        applySlow(unit, DATA_PARASITE_SLOW_MULTIPLIER, DATA_PARASITE_DURATION);
     }
 
     private void updateInvulnerability() {
@@ -105,27 +164,12 @@ public class UnitEffects {
                     unit.getConcentrationPoints() + 1,
                     unit.getMaxConcentrationPoints()
             );
+
             unit.setConcentrationPoints(newValue);
             concentrationRegenTimer = 0;
         }
     }
 
-    // ====== APPLY EFFECTS ======
-    public void applySlow(GameUnit unit, double multiplier, int duration) {
-        if (!slowed) {
-            originalSpeed = unit.getSpeed();
-        }
-
-        unit.setSpeed((int) Math.round(originalSpeed * multiplier));
-        slowTimer = duration;
-        slowed = true;
-    }
-
-    public void applyDataParasite(GameUnit unit) {
-        applySlow(unit, DATA_PARASITE_SLOW_MULTIPLIER, DATA_PARASITE_DURATION);
-    }
-
-    // ====== GETTERS / SETTERS ======
     public int getAttackCounter() {
         return attackCounter;
     }
@@ -166,6 +210,11 @@ public class UnitEffects {
         this.invulnerabilityTimer = invulnerabilityTimer;
     }
 
+    /**
+     * Checks whether the unit is currently invulnerable.
+     *
+     * @return {@code true} if invulnerability timer is active
+     */
     public boolean isInvulnerable() {
         return invulnerabilityTimer > 0;
     }

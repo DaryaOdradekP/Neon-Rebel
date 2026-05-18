@@ -9,49 +9,107 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * Manages active game units and provides helper methods for unit lookup,
+ * distance calculation, aiming and attack collision detection.
+ * <p>
+ * The manager stores players and enemies currently active in the game.
+ * It is also used by combat logic to find units hit by attacks or affected
+ * by area effects.
+ */
 public class UnitManager {
-    private final List<GameUnit> units = new CopyOnWriteArrayList<>();
-    private final Logger LOG = LoggerFactory.getLogger(UnitManager.class);
+    private static final Logger LOG = LoggerFactory.getLogger(UnitManager.class);
 
+    private final List<GameUnit> units = new CopyOnWriteArrayList<>();
+
+    /**
+     * Creates an empty unit manager.
+     */
     public UnitManager() {
     }
 
+    /**
+     * Returns the internal list of active units.
+     *
+     * @return active unit list
+     */
     public List<GameUnit> get() {
         return units;
     }
 
+    /**
+     * Finds a unit by its id.
+     *
+     * @param id unit id
+     * @return matching unit, or {@code null} if no unit with this id exists
+     */
     public GameUnit findById(int id) {
-        for (GameUnit unit : units) if (unit.getId() == id) return unit;
+        for (GameUnit unit : units) {
+            if (unit.getId() == id) {
+                return unit;
+            }
+        }
+
         return null;
     }
 
+    /**
+     * Adds a unit to the active unit list.
+     *
+     * @param unit unit to add
+     */
     public void addUnit(GameUnit unit) {
         units.add(unit);
     }
-    
+
+    /**
+     * Removes a unit by index.
+     *
+     * @param idx index of the unit to remove
+     * @return {@code true} if a unit was removed
+     */
     public boolean removeUnit(int idx) {
-        if (units.size() <= idx) return false;
+        if (units.size() <= idx) {
+            return false;
+        }
+
         units.remove(idx);
         return true;
     }
 
+    /**
+     * Removes all active units.
+     */
     public void reset() {
         units.clear();
     }
 
+    /**
+     * Adds all units from the given array.
+     *
+     * @param units units to add
+     */
     public void set(GameUnit[] units) {
-        for (GameUnit unit : units) addUnit(unit);
+        for (GameUnit unit : units) {
+            addUnit(unit);
+        }
     }
 
+    /**
+     * Finds all units that are hit by the attack line of the given unit.
+     *
+     * @param gameUnit attacking unit
+     * @return units intersecting the attack line
+     */
     public GameUnit[] unitsOnAttackLine(GameUnit gameUnit) {
         List<GameUnit> retVal = new LinkedList<>();
 
         for (GameUnit target : units) {
             if (calculateInteraction(target, gameUnit)) {
-                // HIT
                 retVal.add(target);
             }
         }
+
         return retVal.toArray(new GameUnit[0]);
     }
 
@@ -60,72 +118,127 @@ public class UnitManager {
                 - calculateProj(gameUnit, target.getPosX() + target.getHitBox().getxOffset()))
                 * Math.cos(gameUnit.getDirection()));
 
-    /* three conditions:
-        1. distance between the attack line and the unit is less or equal to
-         hitbox radius + attack width
-        2. Target is within attack reach
-        3. target is in front of the unit and not behind
-
-        **3. condition might be changed, since it doesn't account on a situation,
-            when the target is behind a unit, but a part it's the hitbox is in front of the unit
-     */
+        /*
+         * Three conditions:
+         * 1. distance between the attack line and the unit is less or equal to
+         *    hitbox radius + attack width
+         * 2. target is within attack reach
+         * 3. target is in front of the unit and not behind
+         *
+         * The third condition may need improvement because it does not handle
+         * the case where the target is behind the unit but part of its hitbox
+         * is still in front of the unit.
+         */
         boolean hitBoxCond = target.getHitBox().getRadius() + gameUnit.getAttack().getWidth() >= hitBoxDist;
-        boolean reachCond = gameUnit.getReach() >= Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2));
-        LOG.info("Reach log: distance: {}, unitReach: {}", Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2)), gameUnit.getReach());
+        boolean reachCond = gameUnit.getReach() >= Math.sqrt(
+                Math.pow(unitDistance(gameUnit, target), 2) + Math.pow(hitBoxDist, 2)
+        );
+
+        LOG.debug(
+                "Reach log: distance: {}, unitReach: {}",
+                Math.sqrt(Math.pow(unitDistance(gameUnit, target), 2)),
+                gameUnit.getReach()
+        );
 
         boolean dirCond = dirCond(gameUnit, target);
-        LOG.info("Attack log: hitBoxCond {} reachCond {} dirCond {}. unit Id: {}, targetId: {};", hitBoxCond, reachCond, dirCond, gameUnit.getId(), target.getId());
-        return  hitBoxCond && reachCond && dirCond;
 
+        LOG.debug(
+                "Attack log: hitBoxCond {} reachCond {} dirCond {}. unit Id: {}, targetId: {};",
+                hitBoxCond,
+                reachCond,
+                dirCond,
+                gameUnit.getId(),
+                target.getId()
+        );
+
+        return hitBoxCond && reachCond && dirCond;
     }
 
     private double calculateProj(GameUnit gameUnit, double posX) {
-        return (gameUnit.getPosY() + gameUnit.getHitBox().getyOffset() - Math.tan(gameUnit.getDirection()) * (gameUnit.getPosX() + gameUnit.getHitBox().getxOffset() - posX));
+        return gameUnit.getPosY()
+                + gameUnit.getHitBox().getyOffset()
+                - Math.tan(gameUnit.getDirection())
+                * (gameUnit.getPosX() + gameUnit.getHitBox().getxOffset() - posX);
     }
 
+    /**
+     * Removes dead units from the active unit list and returns them.
+     *
+     * @return units whose health is less than or equal to zero
+     */
     public GameUnit[] updateUnitStatus() {
         LinkedList<GameUnit> ret = new LinkedList<>();
+
         for (GameUnit unit : units) {
-            if (unit.getHealth() <= 0) ret.add(unit);
+            if (unit.getHealth() <= 0) {
+                ret.add(unit);
+            }
         }
 
         units.removeIf(unit -> unit.getHealth() <= 0);
+
         return ret.toArray(new GameUnit[0]);
     }
 
+    /**
+     * Finds the closest unit to the given unit.
+     *
+     * @param gameUnit source unit
+     * @return closest unit
+     */
     public GameUnit findClosestTo(GameUnit gameUnit) {
         GameUnit closest = units.getFirst();
         GameUnit current;
 
         double closestDist = unitDistance(gameUnit, closest);
+
         for (GameUnit unit : units) {
             current = unit;
+
             if (unitDistance(current, gameUnit) < closestDist && current != gameUnit) {
                 closestDist = unitDistance(current, gameUnit);
                 closest = current;
             }
         }
+
         return closest;
     }
 
-    public GameUnit findClosetAlignmentUnit(GameUnit gameUnit, boolean Alignment)  {
+    /**
+     * Finds the closest unit with the given alignment.
+     *
+     * @param gameUnit source unit
+     * @param alignment required alignment
+     * @return closest matching unit, or {@code null} if no matching unit exists
+     */
+    public GameUnit findClosetAlignmentUnit(GameUnit gameUnit, boolean alignment) {
         GameUnit closest = null;
         double closestDist = Double.POSITIVE_INFINITY;
 
         for (GameUnit unit : units) {
             if (unitDistance(unit, gameUnit) < closestDist
-                && unit != gameUnit
-                && unit.isAlly() == Alignment)
-            {
+                    && unit != gameUnit
+                    && unit.isAlly() == alignment) {
                 closestDist = unitDistance(unit, gameUnit);
                 closest = unit;
             }
         }
+
         return closest;
     }
 
+    /**
+     * Finds the closest unit to the given unit from a provided unit array.
+     *
+     * @param gameUnit source unit
+     * @param unitList units to search
+     * @return closest unit from the array, or {@code null} if the array is empty
+     */
     public GameUnit findClosestToFromList(GameUnit gameUnit, GameUnit[] unitList) {
-        if (unitList.length == 0) return null;
+        if (unitList.length == 0) {
+            return null;
+        }
+
         GameUnit closest = unitList[0];
         double closestDist = unitDistance(gameUnit, closest);
 
@@ -135,9 +248,18 @@ public class UnitManager {
                 closest = unit;
             }
         }
+
         return closest;
     }
 
+    /**
+     * Finds all units in a radius around the given point.
+     *
+     * @param posX center x position
+     * @param posY center y position
+     * @param radius radius to search
+     * @return units inside the radius
+     */
     public GameUnit[] findUnitsInRadius(double posX, double posY, int radius) {
         List<GameUnit> unitsInRadius = new LinkedList<>();
 
@@ -146,78 +268,145 @@ public class UnitManager {
                 unitsInRadius.add(unit);
             }
         }
+
         return unitsInRadius.toArray(new GameUnit[0]);
     }
 
+    /**
+     * Calculates distance between two units.
+     *
+     * @param unit1 first unit
+     * @param unit2 second unit
+     * @return distance between units
+     */
     public double unitDistance(GameUnit unit1, GameUnit unit2) {
         return Math.sqrt(Math.pow(unit1.getPosX() - unit2.getPosX(), 2)
                 + Math.pow(unit1.getPosY() - unit2.getPosY(), 2));
     }
 
+    /**
+     * Finds the unit closest to the cursor.
+     *
+     * @return closest unit to cursor
+     */
     public GameUnit closestToCursor() {
         GameUnit closest = units.getFirst();
 
         double closestDist = toCursorDistance(closest);
+
         for (GameUnit unit : units) {
             if (toCursorDistance(unit) < closestDist) {
                 closestDist = toCursorDistance(unit);
                 closest = unit;
             }
         }
+
         return closest;
     }
 
+    /**
+     * Finds the unit with the given alignment closest to the cursor.
+     *
+     * @param isAlly required alignment
+     * @return closest matching unit, or {@code null} if no matching unit exists
+     */
     public GameUnit closestToCursor(boolean isAlly) {
         GameUnit closest = null;
-
         double closestDist = Double.POSITIVE_INFINITY;
+
         for (GameUnit unit : units) {
             if (toCursorDistance(unit) < closestDist && unit.isAlly() == isAlly) {
                 closestDist = toCursorDistance(unit);
                 closest = unit;
             }
         }
+
         return closest;
     }
 
+    /**
+     * Calculates distance between a unit and the cursor.
+     *
+     * @param gameUnit unit
+     * @return distance from unit to cursor
+     */
     public double toCursorDistance(GameUnit gameUnit) {
         return Math.sqrt(Math.pow(Cursor.getCursorX() - (gameUnit.getPosX() + gameUnit.getHitBox().getxOffset()), 2)
                 + Math.pow(Cursor.getCursorY() - (gameUnit.getPosY() + gameUnit.getHitBox().getxOffset()), 2));
     }
 
-    // The calculated angle is a counterclockwise angle between the horizontal axis and a line connecting 2 units.
-    // Angle is calculated using cos theorem, where A, B, C are lengths of triangle's sides. The seeked angle is between A and B.
-    // Then is multiplied by 1 or -1 to account on enemy being above or below the unit.
+    /**
+     * Calculates the counterclockwise angle between the horizontal axis and
+     * the line connecting two units.
+     * <p>
+     * The angle is calculated using the cosine theorem. The sign is then
+     * adjusted depending on whether the second unit is above or below the first one.
+     *
+     * @param unit1 source unit
+     * @param unit2 target unit
+     * @return signed angle between units
+     */
     public double angleBetweenUnits(GameUnit unit1, GameUnit unit2) {
         int mult = unit1.getPosY() <= unit2.getPosY() ? 1 : -1;
-        double A = unitDistance(unit1, unit2);
-        double B = 1;
-        double C = twoPointDist(unit1.getPosX() + unit1.getHitBox().getxOffset() + B, unit1.getPosY() + unit1.getHitBox().getyOffset(), unit2.getPosX() + unit2.getHitBox().getxOffset(), unit2.getPosY() + unit2.getHitBox().getyOffset());
+        double a = unitDistance(unit1, unit2);
+        double b = 1;
+        double c = twoPointDist(
+                unit1.getPosX() + unit1.getHitBox().getxOffset() + b,
+                unit1.getPosY() + unit1.getHitBox().getyOffset(),
+                unit2.getPosX() + unit2.getHitBox().getxOffset(),
+                unit2.getPosY() + unit2.getHitBox().getyOffset()
+        );
 
-        double cosAngle = Math.acos((Math.pow(A, 2) + Math.pow(B, 2) - Math.pow(C, 2)) / (2 * A * B));
+        double cosAngle = Math.acos((Math.pow(a, 2) + Math.pow(b, 2) - Math.pow(c, 2)) / (2 * a * b));
 
         return mult * cosAngle;
     }
 
+    /**
+     * Calculates the signed angle from a unit to the cursor.
+     *
+     * @param unit1 source unit
+     * @return signed angle to cursor
+     */
     public double angleToCursor(GameUnit unit1) {
         int mult = unit1.getPosY() + unit1.getHitBox().getyOffset() <= Cursor.getCursorY() ? 1 : -1;
-        double A = toCursorDistance(unit1);
-        double B = 1;
-        double C = twoPointDist(unit1.getPosX() + unit1.getHitBox().getxOffset() + B, unit1.getPosY() + unit1.getHitBox().getyOffset(), Cursor.getCursorX(), Cursor.getCursorY());
-        double cosAngle = Math.acos((Math.pow(A, 2) + Math.pow(B, 2) - Math.pow(C, 2)) / (2 * A * B));
+        double a = toCursorDistance(unit1);
+        double b = 1;
+        double c = twoPointDist(
+                unit1.getPosX() + unit1.getHitBox().getxOffset() + b,
+                unit1.getPosY() + unit1.getHitBox().getyOffset(),
+                Cursor.getCursorX(),
+                Cursor.getCursorY()
+        );
+
+        double cosAngle = Math.acos((Math.pow(a, 2) + Math.pow(b, 2) - Math.pow(c, 2)) / (2 * a * b));
 
         return mult * cosAngle;
     }
 
+    /**
+     * Checks whether the target is in the attack direction of the attacking unit.
+     *
+     * @param gameUnit attacking unit
+     * @param target target unit
+     * @return {@code true} if target is in attack direction
+     */
     public boolean dirCond(GameUnit gameUnit, GameUnit target) {
-        double angle = Math.abs((angleToCursor(gameUnit) - angleBetweenUnits(gameUnit, target)));
+        double angle = Math.abs(angleToCursor(gameUnit) - angleBetweenUnits(gameUnit, target));
 
         return angle <= Math.PI || Math.PI * 2 - angle <= Math.PI;
     }
 
+    /**
+     * Calculates distance between two points.
+     *
+     * @param x1 first x coordinate
+     * @param y1 first y coordinate
+     * @param x2 second x coordinate
+     * @param y2 second y coordinate
+     * @return distance between points
+     */
     public double twoPointDist(double x1, double y1, double x2, double y2) {
-        return Math.sqrt(Math.pow(x1- x2, 2) + Math.pow(y1 - y2, 2));
+        return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
     }
-
-
 }
