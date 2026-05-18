@@ -117,7 +117,7 @@ public class ChainLighting extends Attack {
             return;
         }
 
-        target.incrementHealthBy(finalDamage);
+        target.incrementHealthBy(finalDamage, user);
         target.onHit();
 
         itemEffectManager.applyFragmentationEffect(user, target, finalDamage);
@@ -130,7 +130,7 @@ public class ChainLighting extends Attack {
                 break;
             }
 
-            target.incrementHealthBy(finalDamage);
+            target.incrementHealthBy(finalDamage, user);
             target.onHit();
 
             itemEffectManager.applyFragmentationEffect(user, target, finalDamage);

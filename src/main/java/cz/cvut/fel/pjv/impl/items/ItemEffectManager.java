@@ -209,7 +209,7 @@ public class ItemEffectManager {
                 continue;
             }
 
-            enemy.incrementHealthBy(damage);
+            enemy.incrementHealthBy(damage, attacker);
             enemy.onHit();
 
             applied++;
@@ -313,7 +313,7 @@ public class ItemEffectManager {
                 continue;
             }
 
-            enemy.incrementHealthBy(damage);
+            enemy.incrementHealthBy(damage, attacker);
             enemy.onHit();
         }
     }

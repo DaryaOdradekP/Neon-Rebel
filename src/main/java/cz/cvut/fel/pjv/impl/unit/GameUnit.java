@@ -43,6 +43,7 @@ public class GameUnit extends GameItem {
     private Skill skill;
     private Attack reactiveShieldAttack;
     private final UnitHitBox hitBox;
+    private GameUnit lastDamageDealer;
 
     private final UnitProgress unitProgress = new UnitProgress();
     private final UnitInventoryData inventoryData = new UnitInventoryData();
@@ -285,6 +286,10 @@ public class GameUnit extends GameItem {
 
     public void addCoins(int amount) {
         stats.addCoins(amount);
+
+        if (amount > 0) {
+            unitProgress.setTotalGoldCollected(unitProgress.getTotalGoldCollected() + amount);
+        }
     }
 
     public void heal(int amount) {
@@ -304,8 +309,16 @@ public class GameUnit extends GameItem {
      * @param increment damage or health change value passed to stats
      */
     public void incrementHealthBy(int increment) {
+        incrementHealthBy(increment, null);
+    }
+
+    public void incrementHealthBy(int increment, GameUnit damageDealer) {
         if (isInvulnerable()) {
             return;
+        }
+
+        if (damageDealer != null && damageDealer != this && damageDealer.isAlly() != isAlly()) {
+            lastDamageDealer = damageDealer;
         }
 
         stats.takeDamage(increment);
@@ -369,6 +382,10 @@ public class GameUnit extends GameItem {
 
     public void setSkill(Skill skill) {
         this.skill = skill;
+    }
+
+    public GameUnit getLastDamageDealer() {
+        return lastDamageDealer;
     }
 
     public Attack getReactiveShieldAttack() {
