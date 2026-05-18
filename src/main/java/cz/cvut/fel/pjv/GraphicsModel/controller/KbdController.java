@@ -99,10 +99,6 @@ public class KbdController implements EventHandler<KeyEvent> {
                     return;
                 }
 
-                if (gameView.useEnergyDrinkMachineIfAvailable()) {
-                    return;
-                }
-
                 model.interact(main);
 
                 if (com != null) {
