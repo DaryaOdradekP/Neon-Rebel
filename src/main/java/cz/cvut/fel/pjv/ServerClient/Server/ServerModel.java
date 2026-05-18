@@ -68,8 +68,8 @@ public class ServerModel extends Model {
     /**
      * Handles server-side interaction for a player.
      * <p>
-     * In multiplayer mode this method mainly handles door interaction and room
-     * transition. After changing rooms, active units are reset and the new room
+     * In multiplayer mode this method mainly handles door interaction, room
+     * transition and teammate revival. After changing rooms, active units are reset and the new room
      * enemies are added if the room is not cleared.
      *
      * @param player player trying to interact
@@ -115,6 +115,12 @@ public class ServerModel extends Model {
         return null;
     }
 
+    /**
+     * Handles server-side reviving for a player.
+     * <p>
+     *
+     * @param unit player trying to revive a teammate.
+     */
     public void tryRevive(GameUnit unit) {
         GameUnit target = null;
         for (GameUnit player : players) {
