@@ -5,8 +5,25 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
+/**
+ * Overlay view shown when the game is paused.
+ * <p>
+ * This view provides pause-menu actions such as resuming the game,
+ * saving the current game, opening controls and settings, returning to
+ * the main menu or exiting the application.
+ */
 public class PauseView extends VBox {
 
+    /**
+     * Creates the pause overlay.
+     *
+     * @param onResume action used to resume the game
+     * @param onSave action used to save the current game
+     * @param onControls action used to open the controls overlay
+     * @param onSettings action used to open the settings overlay
+     * @param onMainMenu action used to return to the main menu
+     * @param onExit action used to exit the application
+     */
     public PauseView(Runnable onResume,
                      Runnable onSave,
                      Runnable onControls,

@@ -14,6 +14,12 @@ import javafx.scene.layout.VBox;
 
 import java.util.Map;
 
+/**
+ * Overlay view that displays the player's inventory.
+ * <p>
+ * Items are shown as icons in a grid. When the player hovers over an item,
+ * the view displays its name, usage type and description.
+ */
 public class InventoryView extends VBox {
     private static final int ICON_SIZE = 48;
     private static final int COLUMNS = 5;
@@ -22,6 +28,11 @@ public class InventoryView extends VBox {
     private final Map<ImgId, Image> images;
     private final Label itemInfo;
 
+    /**
+     * Creates an inventory overlay.
+     *
+     * @param images loaded game images used for item icons
+     */
     public InventoryView(Map<ImgId, Image> images) {
         this.images = images;
 
@@ -60,6 +71,11 @@ public class InventoryView extends VBox {
         getChildren().addAll(title, content);
     }
 
+    /**
+     * Updates the inventory grid using items from the given unit.
+     *
+     * @param unit unit whose inventory should be displayed
+     */
     public void update(GameUnit unit) {
         itemGrid.getChildren().clear();
 

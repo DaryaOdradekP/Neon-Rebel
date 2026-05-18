@@ -5,8 +5,19 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
+/**
+ * Overlay view that displays gameplay controls during the game.
+ * <p>
+ * This overlay is opened from the pause menu and shows the basic keyboard
+ * and mouse controls used by the player.
+ */
 public class ControlsOverlayView extends VBox {
 
+    /**
+     * Creates the controls overlay.
+     *
+     * @param onBack action used to return back to the pause menu
+     */
     public ControlsOverlayView(Runnable onBack) {
         setSpacing(25);
         setAlignment(Pos.CENTER);
@@ -40,5 +51,4 @@ public class ControlsOverlayView extends VBox {
 
         getChildren().addAll(title, controlsText, backButton);
     }
-
 }

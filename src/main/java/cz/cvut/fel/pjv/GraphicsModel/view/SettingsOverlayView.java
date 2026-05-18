@@ -8,8 +8,22 @@ import javafx.stage.Stage;
 
 import java.util.function.Supplier;
 
+/**
+ * Overlay view for changing game settings during gameplay.
+ * <p>
+ * This overlay is opened from the pause menu. It allows the player to toggle
+ * fullscreen mode and enable or disable interaction hints.
+ */
 public class SettingsOverlayView extends VBox {
 
+    /**
+     * Creates the in-game settings overlay.
+     *
+     * @param stage JavaFX stage used for fullscreen switching
+     * @param onToggleHints action used to toggle interaction hints
+     * @param hintsEnabledSupplier supplier returning the current interaction hints state
+     * @param onBack action used to return back to the pause menu
+     */
     public SettingsOverlayView(Stage stage,
                                Runnable onToggleHints,
                                Supplier<Boolean> hintsEnabledSupplier,

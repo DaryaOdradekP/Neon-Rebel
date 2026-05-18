@@ -9,10 +9,24 @@ import javafx.stage.Stage;
 
 import java.util.function.Supplier;
 
+/**
+ * Full-screen settings view shown from the main menu.
+ * <p>
+ * This view allows the player to toggle fullscreen mode and enable or disable
+ * interaction hints before starting or loading the game.
+ */
 public class SettingsView {
     private final Stage stage;
     private final Scene scene;
 
+    /**
+     * Creates the settings view.
+     *
+     * @param stage JavaFX stage where this view is displayed
+     * @param onToggleHints action used to toggle interaction hints
+     * @param hintsEnabledSupplier supplier returning the current interaction hints state
+     * @param onBack action used to return back to the previous menu
+     */
     public SettingsView(Stage stage,
                         Runnable onToggleHints,
                         Supplier<Boolean> hintsEnabledSupplier,
@@ -56,6 +70,9 @@ public class SettingsView {
         return enabled ? "Interaction Hints: ON" : "Interaction Hints: OFF";
     }
 
+    /**
+     * Shows the settings scene on the stage.
+     */
     public void show() {
         stage.setScene(scene);
         stage.show();

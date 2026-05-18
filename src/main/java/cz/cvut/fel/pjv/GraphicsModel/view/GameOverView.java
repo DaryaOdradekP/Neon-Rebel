@@ -5,10 +5,22 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
+/**
+ * Overlay view shown when the main player dies.
+ * <p>
+ * This view displays the game over message, final player statistics
+ * and buttons for returning to the main menu or exiting the application.
+ */
 public class GameOverView extends VBox {
 
     private final Label statsLabel;
 
+    /**
+     * Creates the game over overlay.
+     *
+     * @param onMainMenu action used to return to the main menu
+     * @param onExit action used to exit the application
+     */
     public GameOverView(Runnable onMainMenu, Runnable onExit) {
         setSpacing(20);
         setAlignment(Pos.CENTER);
@@ -43,6 +55,12 @@ public class GameOverView extends VBox {
         getChildren().addAll(title, subtitle, statsLabel, menuButton, exitButton);
     }
 
+    /**
+     * Updates final statistics shown on the game over screen.
+     *
+     * @param gold amount of gold collected or currently owned by the player
+     * @param itemsCount number of items in the player's inventory
+     */
     public void updateStats(int gold, int itemsCount) {
         statsLabel.setText(
                 "Gold: " + gold + "\n" +

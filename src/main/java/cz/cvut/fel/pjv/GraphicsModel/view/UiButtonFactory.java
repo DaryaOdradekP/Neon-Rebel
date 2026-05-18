@@ -2,8 +2,24 @@ package cz.cvut.fel.pjv.GraphicsModel.view;
 
 import javafx.scene.control.Button;
 
+/**
+ * Factory class for creating styled JavaFX buttons used in the game UI.
+ * <p>
+ * This class centralizes button styling so menus and overlays use consistent
+ * button sizes, colors and hover effects.
+ */
 public class UiButtonFactory {
 
+    private UiButtonFactory() {
+        // Utility class.
+    }
+
+    /**
+     * Creates a standard blue-themed button.
+     *
+     * @param text text displayed on the button
+     * @return styled blue button
+     */
     public static Button createBlueButton(String text) {
         Button button = new Button(text);
         button.setPrefWidth(220);
@@ -30,6 +46,12 @@ public class UiButtonFactory {
         return button;
     }
 
+    /**
+     * Creates a red-themed button, usually used for dangerous or final actions.
+     *
+     * @param text text displayed on the button
+     * @return styled red button
+     */
     public static Button createRedButton(String text) {
         Button button = new Button(text);
         button.setPrefWidth(220);
@@ -56,6 +78,12 @@ public class UiButtonFactory {
         return button;
     }
 
+    /**
+     * Creates a small blue-themed button.
+     *
+     * @param text text displayed on the button
+     * @return styled small blue button
+     */
     public static Button createSmallBlueButton(String text) {
         Button button = new Button(text);
         button.setPrefWidth(100);
@@ -82,10 +110,15 @@ public class UiButtonFactory {
         return button;
     }
 
+    /**
+     * Creates a wide blue-themed button.
+     *
+     * @param text text displayed on the button
+     * @return styled wide blue button
+     */
     public static Button createWideBlueButton(String text) {
         Button button = createBlueButton(text);
         button.setPrefWidth(320);
         return button;
     }
-
 }

@@ -13,7 +13,14 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntConsumer;
 
+/**
+ * Overlay view that displays trader items for sale.
+ * <p>
+ * This view shows available shop items, their icons, prices and descriptions.
+ * It also provides buy buttons and displays messages after purchase attempts.
+ */
 public class TraderView extends VBox {
     private static final int ICON_SIZE = 48;
     private static final int SHOP_COLUMNS = 3;
@@ -21,10 +28,17 @@ public class TraderView extends VBox {
     private final GridPane shopGrid;
     private final Map<ImgId, Image> images;
     private final Label itemInfo;
-    private final java.util.function.IntConsumer onBuy;
+    private final IntConsumer onBuy;
     private final Label messageLabel;
 
-    public TraderView(Runnable onClose, Map<ImgId, Image> images, java.util.function.IntConsumer onBuy) {
+    /**
+     * Creates the trader overlay.
+     *
+     * @param onClose action used to close the trader view
+     * @param images loaded game images used for item icons
+     * @param onBuy action called with the selected item index when a buy button is pressed
+     */
+    public TraderView(Runnable onClose, Map<ImgId, Image> images, IntConsumer onBuy) {
         this.onBuy = onBuy;
         this.images = images;
 
@@ -78,6 +92,11 @@ public class TraderView extends VBox {
         getChildren().addAll(title, content, messageLabel, closeButton);
     }
 
+    /**
+     * Updates the trader item grid.
+     *
+     * @param itemsForSale items currently offered by the trader
+     */
     public void update(List<Item> itemsForSale) {
         messageLabel.setText("");
         shopGrid.getChildren().clear();
@@ -106,6 +125,15 @@ public class TraderView extends VBox {
         }
     }
 
+    /**
+     * Shows a message in the item information panel.
+     *
+     * @param message message text to display
+     */
+    public void showMessage(String message) {
+        itemInfo.setText(message);
+    }
+
     private VBox createShopSlot(Item item, int index) {
         VBox slot = new VBox(8);
         slot.setAlignment(Pos.CENTER);
@@ -132,9 +160,7 @@ public class TraderView extends VBox {
 
         Button buyButton = UiButtonFactory.createSmallBlueButton("Buy");
 
-        buyButton.setOnAction(e -> {
-            onBuy.accept(index);
-        });
+        buyButton.setOnAction(e -> onBuy.accept(index));
 
         slot.setOnMouseEntered(e -> {
             slot.setStyle(getHoverSlotStyle());
@@ -165,9 +191,5 @@ public class TraderView extends VBox {
                 "-fx-border-width: 2px;" +
                 "-fx-padding: 10px;" +
                 "-fx-background-color: rgba(20, 20, 60, 0.95);";
-    }
-
-    public void showMessage(String message) {
-        itemInfo.setText(message);
     }
 }
