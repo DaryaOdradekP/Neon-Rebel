@@ -1,13 +1,25 @@
 package cz.cvut.fel.pjv.impl;
 
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 
+/**
+ * Base class for drawable game objects.
+ * <p>
+ * This class stores object position and image id. Width and height are taken
+ * from the assigned {@link ImgId}.
+ */
 public class GameItem {
-    public double posX, posY;
+    public double posX;
+    public double posY;
     public ImgId imgId;
 
+    /**
+     * Creates a game item at the given position.
+     *
+     * @param posX initial x position
+     * @param posY initial y position
+     * @param imgId image id used for rendering this item
+     */
     public GameItem(double posX, double posY, ImgId imgId) {
         this.posX = posX;
         this.posY = posY;
@@ -30,12 +42,22 @@ public class GameItem {
         this.posY = posY;
     }
 
-    public void incrementX(double X) {
-        this.posX += X;
+    /**
+     * Moves the item along the x axis.
+     *
+     * @param x x coordinate increment
+     */
+    public void incrementX(double x) {
+        this.posX += x;
     }
 
-    public void incrementY(double Y) {
-        this.posY += Y;
+    /**
+     * Moves the item along the y axis.
+     *
+     * @param y y coordinate increment
+     */
+    public void incrementY(double y) {
+        this.posY += y;
     }
 
     public double getWidth() {

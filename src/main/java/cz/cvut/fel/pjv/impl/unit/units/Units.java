@@ -4,24 +4,98 @@ import cz.cvut.fel.pjv.GraphicsModel.ImgId;
 import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
 import cz.cvut.fel.pjv.impl.unit.units.anim.*;
 
+/**
+ * Defines predefined unit types used in the game.
+ * <p>
+ * Each unit type stores default stats, hitbox, image id and animation data.
+ * These values are used when creating player and enemy units.
+ */
 public enum Units {
-    DETECTIVE(100, 100, 100, 100, 100, 3, 500, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE, DetectiveAnim.POS_0),
-    DR_WILLIAMS(200, 200, 100, 100, 100, 3, 500, new UnitHitBox(30, 64, 64), ImgId.DR_WILLIAMS, SageAnim.POS_0),
-    SECURITY(10, 10, 10,  100, 100, 3, 111, new UnitHitBox(30, 64, 64), ImgId.SECURITY, SecAnim.POS_0),
-    OFFICER(10, 10, 10,  100,100, 3, 150, new UnitHitBox(30, 64, 64), ImgId.OFFICER, OfficerAnim.POS_0),
-    CHIEF(10, 10, 10, 100,100, 500, 0, new UnitHitBox(30, 64, 64), ImgId.DETECTIVE, DetectiveAnim.POS_0),
-    BOSS(100, 10, 10, 100, 100, 0, 500, new UnitHitBox(30, 64, 64), ImgId.BOSS, BossAnim.POS_0),
-    ELDERLY_MAN(10, 0, 0, 0, 10, 2, 0, new UnitHitBox(100, 64, 64), ImgId.ELDERLY, ElderAnim.POS_0)
-    ;
+    DETECTIVE(
+            100, 100, 100, 100, 100, 3, 500,
+            new UnitHitBox(30, 64, 64),
+            ImgId.DETECTIVE,
+            DetectiveAnim.POS_0
+    ),
 
-    private int health, concentrationPoints, cpRegen;
-    private int maxHealth, maxCP;
-    private int speed, reach;
+    DR_WILLIAMS(
+            200, 200, 100, 100, 100, 3, 500,
+            new UnitHitBox(30, 64, 64),
+            ImgId.DR_WILLIAMS,
+            SageAnim.POS_0
+    ),
+
+    SECURITY(
+            10, 10, 10, 100, 100, 3, 111,
+            new UnitHitBox(30, 64, 64),
+            ImgId.SECURITY,
+            SecAnim.POS_0
+    ),
+
+    OFFICER(
+            10, 10, 10, 100, 100, 3, 150,
+            new UnitHitBox(30, 64, 64),
+            ImgId.OFFICER,
+            OfficerAnim.POS_0
+    ),
+
+    CHIEF(
+            10, 10, 10, 100, 100, 500, 0,
+            new UnitHitBox(30, 64, 64),
+            ImgId.DETECTIVE,
+            DetectiveAnim.POS_0
+    ),
+
+    BOSS(
+            100, 10, 10, 100, 100, 0, 500,
+            new UnitHitBox(30, 64, 64),
+            ImgId.BOSS,
+            BossAnim.POS_0
+    ),
+
+    ELDERLY_MAN(
+            10, 0, 0, 0, 10, 2, 0,
+            new UnitHitBox(100, 64, 64),
+            ImgId.ELDERLY,
+            ElderAnim.POS_0
+    );
+
+    private int health;
+    private int concentrationPoints;
+    private int cpRegen;
+    private int maxHealth;
+    private int maxCP;
+    private int speed;
+    private int reach;
+
     private final UnitHitBox hitBox;
     private final ImgId imgId;
     private final GetAnimData animData;
 
-    Units(int health, int concentrationPoints, int cpRegen, int maxCP, int maxHealth, int speed, int reach, UnitHitBox hitBox, ImgId imgId, GetAnimData state) {
+    /**
+     * Creates a predefined unit type.
+     *
+     * @param health default health
+     * @param concentrationPoints default concentration points
+     * @param cpRegen concentration regeneration value
+     * @param maxCP maximum concentration points
+     * @param maxHealth maximum health
+     * @param speed default movement speed
+     * @param reach default attack reach
+     * @param hitBox unit hitbox
+     * @param imgId image id used for rendering
+     * @param animData animation data provider
+     */
+    Units(int health,
+          int concentrationPoints,
+          int cpRegen,
+          int maxCP,
+          int maxHealth,
+          int speed,
+          int reach,
+          UnitHitBox hitBox,
+          ImgId imgId,
+          GetAnimData animData) {
         this.health = health;
         this.concentrationPoints = concentrationPoints;
         this.cpRegen = cpRegen;
@@ -31,7 +105,7 @@ public enum Units {
         this.reach = reach;
         this.hitBox = hitBox;
         this.imgId = imgId;
-        this.animData = state;
+        this.animData = animData;
     }
 
     public ImgId getImgId() {
