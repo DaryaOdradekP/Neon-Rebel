@@ -88,7 +88,6 @@ public class ServerModel extends Model {
             if (interactable.canInteractWith(player)) {
                 log.info("Server Interaction");
                 if (interactable instanceof EnergyDrinkMachine energyDrinkMachine) {
-                    System.out.println(player.getCoins());
                     energyDrinkMachine.onInteraction(player);
                     log.info("Server Interaction with EDM, player health {}, max {}", player.getHealth(), player.getMaxHealth());
                 }
