@@ -73,20 +73,19 @@ public class SinglePlayerModel extends Model {
     @Override
     public Interactable interact(GameUnit player) {
         Room current = currentLevel.getCurrentRoom();
+        if (!current.isCleared()) {
+            logger.info(
+                    "Cannot interact, the current room is not cleared. Enemies left {}",
+                    getEnemyCount()
+            );
+            return null;
+        }
 
         for (Interactable interactable : current.getInteractables()) {
             if (interactable.canInteractWith(player)) {
                 interactable.onInteraction(player);
                 return interactable;
             }
-        }
-
-        if (!current.isCleared()) {
-            logger.info(
-                    "Cannot interact with doors, the current room is not cleared. Enemies left {}",
-                    getEnemyCount()
-            );
-            return null;
         }
 
         for (Door door : current.getDoors()) {

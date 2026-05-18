@@ -1,11 +1,8 @@
 package cz.cvut.fel.pjv.impl.LevelObject;
 
 import cz.cvut.fel.pjv.GraphicsModel.ImgId;
-import cz.cvut.fel.pjv.impl.Interactables.Door;
-import cz.cvut.fel.pjv.impl.Interactables.EnergyDrinkMachine;
-import cz.cvut.fel.pjv.impl.Interactables.IntractableGameItem;
-import cz.cvut.fel.pjv.impl.Interactables.SecretDoor;
-import cz.cvut.fel.pjv.impl.Interactables.Trader;
+import cz.cvut.fel.pjv.impl.GameItem;
+import cz.cvut.fel.pjv.impl.Interactables.*;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemPickup;
 import cz.cvut.fel.pjv.impl.items.ItemService;
@@ -26,6 +23,7 @@ import java.io.PrintWriter;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Scanner;
+import java.util.function.Consumer;
 
 /**
  * Loads level and room data from a text file.
@@ -46,7 +44,8 @@ public class GetLevelDataFromFile {
             "Security",
             "Chief",
             "Boss",
-            "Key"
+            "Key",
+            "Chest"
     };
 
     private final String saveFileName;
@@ -231,51 +230,32 @@ public class GetLevelDataFromFile {
             posX = Integer.parseInt(data[1]);
             posY = Integer.parseInt(data[2]);
 
-            if (type.equals(CODE_NAMES[0]) && secret == null) {
-                LOG.debug("Found object: {}", CODE_NAMES[0]);
-                doors.add(new SecretDoor(posX, posY, 'S'));
-                secretNeeded = name;
-            } else if (type.equals(CODE_NAMES[1])) {
-                LOG.debug("Found object: {}", CODE_NAMES[1]);
-                interactables.add(createTrader(posX, posY, itemService));
-            } else if (type.equals(CODE_NAMES[2])) {
-                LOG.debug("Found object: {}", CODE_NAMES[2]);
-                interactables.add(createEDM(posX, posY));
-            } else if (type.equals(CODE_NAMES[3])) {
-                LOG.debug("Found object: {}", CODE_NAMES[3]);
+            int typeIndex = java.util.Arrays.asList(CODE_NAMES).indexOf(type);
 
-                GameUnit officer = new GameUnit(posX, posY, false, lastId++, Units.OFFICER);
-                officer.setAttack(new Attack(officer, Attacks.OFFICER_SHOT, unitManager));
-                enemies.add(officer);
-                ai.addOfficer(officer);
-                lastId++;
-            } else if (type.equals(CODE_NAMES[4])) {
-                LOG.debug("Found object: {}", CODE_NAMES[4]);
-
-                GameUnit security = new GameUnit(posX, posY, false, lastId++, Units.SECURITY);
-                security.setAttack(new Attack(security, Attacks.SEC_ATTACK, unitManager));
-                enemies.add(security);
-                ai.addSecurity(security);
-                lastId++;
-            } else if (type.equals(CODE_NAMES[5])) {
-                LOG.debug("Found object: {}", CODE_NAMES[5]);
-
-                GameUnit chief = new GameUnit(posX, posY, false, lastId++, Units.CHIEF);
-                enemies.add(chief);
-                ai.addChief(chief);
-                lastId++;
-            } else if (type.equals(CODE_NAMES[6])) {
-                LOG.debug("Found object: {}", CODE_NAMES[6]);
-
-                GameUnit boss = new GameUnit(posX, posY, false, lastId++, Units.ELDERLY_MAN);
-                enemies.add(boss);
-                ai.addElder(boss);
-                lastId++;
-            } else if (type.equals(CODE_NAMES[7])) {
-                LOG.debug("Found object: {}", CODE_NAMES[7]);
-                interactables.add(createKeyPickup(posX, posY));
-            } else {
+            if (typeIndex == -1) {
                 LOG.error("Unknown object found in '{}' skipping it. Object: {}", name, line);
+                continue;
+            }
+
+            LOG.debug("Found object: {}", CODE_NAMES[typeIndex]);
+
+            switch (typeIndex) {
+                case 0 -> {
+                    if (secret == null) {
+                        doors.add(new SecretDoor(posX, posY, 'S'));
+                        secretNeeded = name;
+                    } else {
+                        LOG.warn("Secret door found, but secret is already assigned.");
+                    }
+                }
+                case 1 -> interactables.add(createTrader(posX, posY, itemService));
+                case 2 -> interactables.add(createEDM(posX, posY));
+                case 3 -> spawnEnemy(posX, posY, Units.OFFICER, Attacks.OFFICER_SHOT, ai::addOfficer, lastId++, enemies);
+                case 4 -> spawnEnemy(posX, posY, Units.SECURITY, Attacks.SEC_ATTACK, ai::addSecurity, lastId++, enemies);
+                case 5 -> spawnEnemy(posX, posY, Units.CHIEF, null, ai::addChief, lastId++, enemies);
+                case 6 -> spawnEnemy(posX, posY, Units.ELDERLY_MAN, null, ai::addElder, lastId++, enemies);
+                case 7 -> interactables.add(createKeyPickup(posX, posY));
+                case 8 -> interactables.add(createChest(posX, posY, itemService));
             }
         }
 
@@ -364,6 +344,10 @@ public class GetLevelDataFromFile {
         );
     }
 
+    public IntractableGameItem createChest(double posX, double posY, ItemService itemService) {
+        return new Chest(posX, posY, itemService);
+    }
+
     private Level createLevel(String levelCode) {
         LinkedList<Room> rooms = new LinkedList<>();
 
@@ -399,23 +383,29 @@ public class GetLevelDataFromFile {
         return level;
     }
 
-    private String readRoomParams() {
-        scanner = reinit();
+    /**
+     * Instantiates a new enemy unit, configures its attack behavior if applicable,
+     * registers it with the AI system, and tracks it in the active enemies list.
+     *
+     * @param x          the horizontal coordinate where the enemy will spawn
+     * @param y          the vertical coordinate where the enemy will spawn
+     * @param unitType   the specific type of unit to create (e.g., Officer, Chief)
+     * @param attackType the type of attack strategy to assign, or {@code null} if the unit has no attack capability
+     * @param aiAdder    a callback functional consumer used to register the unit with its matching AI routine
+     *                   (e.g., {@code ai::addOfficer})
+     * @param lastId     the unique identifier assigned to this specific unit instance
+     * @param enemies    the active game unit tracking list where this enemy will be stored
+     */
+    private void spawnEnemy(double x, double y, Units unitType, Attacks attackType, Consumer<GameUnit> aiAdder, int lastId, LinkedList<GameUnit> enemies) {
+        GameUnit enemy = new GameUnit(x, y, false, lastId, unitType);
 
-        StringBuilder roomData = new StringBuilder();
-        String line;
-
-        while (scanner.hasNextLine()) {
-            line = scanner.nextLine();
-
-            if (line.isEmpty()) {
-                break;
-            }
-
-            roomData.append(line).append('\n');
+        if (attackType != null) {
+            enemy.setAttack(new Attack(enemy, attackType, unitManager));
         }
 
-        return roomData.toString();
+        enemies.add(enemy);
+        aiAdder.accept(enemy);
+
     }
 
     private Scanner reinit() {

@@ -221,7 +221,6 @@ public class EnemyAI {
             logger.info("No target found");
             return;
         }
-        logger.info("Target health {}", target.getHealth());
 
         if (unit.getReach() < closestDistance) {
             int tolerance = unit.getSpeed() * 2 ;

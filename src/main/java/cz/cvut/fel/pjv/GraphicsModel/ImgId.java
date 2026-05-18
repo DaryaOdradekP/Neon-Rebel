@@ -19,6 +19,8 @@ public enum ImgId {
     DOOR("Door.png"),
     TRADER("Trader.png"),
     ENERGY_DRINK_MACHINE("edm.png"),
+    CHEST_CLOSE("Interactables/Chest.png"),
+    CHEST_OPEN("Interactables/ChestOpen.png"),
 
     NEON_EMITTER("images/neon_emiter.png"),
     OVERCLOCK_CHIP("images/overlock_chip.png"),
