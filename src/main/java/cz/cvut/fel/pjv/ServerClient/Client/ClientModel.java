@@ -42,7 +42,7 @@ public class ClientModel extends Model {
             player.updateCd();
         }
 
-        if (unitManager.get().size() - players.length <= 0) {
+        if (getEnemyCount() <= 0) {
             currentLevel.getCurrentRoom().setCleared(true);
         }
 

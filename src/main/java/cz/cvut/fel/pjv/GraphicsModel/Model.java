@@ -248,6 +248,23 @@ public abstract class Model {
     }
 
     /**
+     * Counts all active enemy units.
+     *
+     * @return number of active non-ally units
+     */
+    public int getEnemyCount() {
+        int count = 0;
+
+        for (GameUnit unit : unitManager.get()) {
+            if (!unit.isAlly()) {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    /**
      * Creates drawable data for the current room background, doors and interactable objects.
      *
      * @return drawable objects for static room elements

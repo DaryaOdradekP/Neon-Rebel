@@ -102,21 +102,4 @@ public class SinglePlayerModel extends Model {
 
         return null;
     }
-
-    /**
-     * Counts all active enemy units.
-     *
-     * @return number of active non-ally units
-     */
-    public int getEnemyCount() {
-        int count = 0;
-
-        for (GameUnit unit : unitManager.get()) {
-            if (!unit.isAlly()) {
-                count++;
-            }
-        }
-
-        return count;
-    }
 }
