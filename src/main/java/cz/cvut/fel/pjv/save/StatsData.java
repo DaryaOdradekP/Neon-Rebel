@@ -1,5 +1,12 @@
 package cz.cvut.fel.pjv.save;
 
+/**
+ * Data transfer object representing saved unit statistics.
+ * <p>
+ * This class is serialized to and deserialized from JSON. It stores combat
+ * stats, resources, movement-related values and progress statistics needed
+ * to restore a player from a save file.
+ */
 public class StatsData {
 
     private int health;
@@ -14,6 +21,11 @@ public class StatsData {
     private double manaAccumulated;
     private int totalGoldCollected;
 
+    /**
+     * Creates an empty stats data object.
+     * <p>
+     * Required by Jackson for JSON deserialization.
+     */
     public StatsData() {
     }
 

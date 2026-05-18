@@ -1,11 +1,22 @@
 package cz.cvut.fel.pjv.save;
 
+/**
+ * Data transfer object representing one saved item.
+ * <p>
+ * This class is serialized to and deserialized from JSON. It stores the item
+ * code name, item count and id of the owning unit.
+ */
 public class ItemData {
 
     private String codeName;
     private int count;
     private int owner;
 
+    /**
+     * Creates an empty item data object.
+     * <p>
+     * Required by Jackson for JSON deserialization.
+     */
     public ItemData() {
     }
 
