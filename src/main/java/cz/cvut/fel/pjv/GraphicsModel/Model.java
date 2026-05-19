@@ -58,7 +58,8 @@ public abstract class Model {
     protected int currentLevelId = 0;
     protected final EnemyAI ai;
     protected final UnitManager unitManager;
-
+    private boolean finalBossWasAlive = false;
+    private boolean finalBossDefeated = false;
     private GameUnit[] inDeathState;
     private final Map<GameUnit, Long> deathAnimVis = new HashMap<>();
 
@@ -362,8 +363,25 @@ public abstract class Model {
      */
     public void updateDeathState() {
         inDeathState = unitManager.updateUnitStatus();
-    }
 
+        if (levels == null || levels.length == 0 || currentLevel == null) {
+            return;
+        }
+
+        boolean isLastLevel = currentLevelId == levels.length - 1;
+
+        if (!isLastLevel) {
+            return;
+        }
+
+        for (GameUnit unit : inDeathState) {
+            if (!unit.isAlly() && unit.imgId == ImgId.BOSS) {
+                finalBossDefeated = true;
+                logger.info("Final boss defeated");
+                return;
+            }
+        }
+    }
     /**
      * Updates animation state of a unit according to its current action.
      *
@@ -696,5 +714,14 @@ public abstract class Model {
 
     public EnemyAI getAi() {
         return ai;
+    }
+
+    /**
+     * Checks whether the final boss has been defeated.
+     *
+     * @return {@code true} if the final boss was defeated
+     */
+    public boolean isFinalBossDefeated() {
+        return finalBossDefeated;
     }
 }
