@@ -54,6 +54,7 @@ public class ServerModel extends Model {
         }
 
         for (GameUnit enemy : unitManager.get()) {
+            if (enemy.getHealth() <= 0) continue;
             enemy.update();
 
             if (enemy.getAttack() != null) {
