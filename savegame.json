@@ -4,37 +4,33 @@
     "unitType" : "GameUnit",
     "ownerId" : 1,
     "stats" : {
-      "health" : 98,
-      "maxHealth" : 100,
+      "health" : 61,
+      "maxHealth" : 101,
       "concentrationPoints" : 100,
       "maxConcentrationPoints" : 100,
-      "coins" : 72,
+      "coins" : 23,
       "damageDealt" : 0.0,
       "range" : 500,
-      "unitOfSpeed" : 3,
+      "unitOfSpeed" : 5,
       "manaAccumulated" : 0.0,
-      "totalGoldCollected" : 0
+      "totalGoldCollected" : 29
     },
     "items" : [ {
-      "codeName" : "EnergyCondenser",
-      "count" : 1,
-      "owner" : 1
-    }, {
-      "codeName" : "ResonanceCrystal",
-      "count" : 1,
-      "owner" : 1
-    }, {
-      "codeName" : "DataParasite",
-      "count" : 1,
-      "owner" : 1
-    }, {
       "codeName" : "SecretKey",
       "count" : 1,
       "owner" : 1
+    }, {
+      "codeName" : "AutoDefibrillator",
+      "count" : 1,
+      "owner" : 1
+    }, {
+      "codeName" : "OverclockChip",
+      "count" : 1,
+      "owner" : 1
     } ],
-    "posX" : 398.1837661840739,
-    "posY" : 169.48171003677027
+    "posX" : 415.0,
+    "posY" : 243.0
   } ],
   "currentLevelId" : 0,
-  "currentRoomName" : "B"
+  "currentRoomName" : "C"
 }

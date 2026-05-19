@@ -1,7 +1,6 @@
 Z
 700 500
 Trader 200 200
-Chest 400 300
 
 F
 1000 500
@@ -19,6 +18,13 @@ Officer 300 300
 Trader 200 200
 Secret 800 100
 
+T
+1000 500
+Chest 400 300
+Chest 100 300
+Chest 400 100
+Chest 100 100
+
 S
 700 600
 Drink 100 100
@@ -29,4 +35,4 @@ C
 Boss 100 100
 
 STR
-ZABC
+ZABTC
