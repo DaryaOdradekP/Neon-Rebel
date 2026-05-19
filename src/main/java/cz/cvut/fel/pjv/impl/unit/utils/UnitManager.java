@@ -172,7 +172,7 @@ public class UnitManager {
         LinkedList<GameUnit> ret = new LinkedList<>();
 
         for (GameUnit unit : units) {
-            if (unit.getHealth() <= 0) {
+            if (unit.getHealth() <= 0 && !unit.isAlly()) {
                 awardCoinsForKill(unit);
                 ret.add(unit);
             }

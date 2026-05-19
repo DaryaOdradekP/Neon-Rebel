@@ -109,10 +109,10 @@ public abstract class Model {
             currentLevel = levels[currentLevelId];
             currentLevel.initRoom('Z', (char) 0);
         }
-
-        for (GameUnit player : players) {
-            if (!unitManager.get().contains(player)) unitManager.addUnit(player);
-        }
+//
+//        for (GameUnit player : players) {
+//            if (!unitManager.get().contains(player)) unitManager.addUnit(player);
+//        }
 
         Room currentRoom = currentLevel.getCurrentRoom();
 
