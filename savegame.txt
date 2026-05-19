@@ -14,7 +14,7 @@ Key 350 250
 B
 1000 500
 Officer 100 100
-Officer 300 300
+Security 300 300
 Trader 200 200
 Secret 800 100
 
@@ -22,6 +22,7 @@ S
 700 600
 Drink 100 100
 Trader 200 200
+Chief 300 300
 
 C
 1000 500

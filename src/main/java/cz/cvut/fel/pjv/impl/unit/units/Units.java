@@ -40,14 +40,14 @@ public enum Units {
     ),
 
     CHIEF(
-            10, 10, 10, 100, 100, 500, 0,
+            30, 10, 10, 100, 100, 10, 60,
             new UnitHitBox(30, 64, 64),
-            ImgId.DETECTIVE,
-            DetectiveAnim.POS_0
+            ImgId.CHIEF,
+            ChiefAnim.POS_0
     ),
 
     BOSS(
-            100, 10, 10, 100, 100, 10, 500,
+            50, 10, 10, 100, 100, 10, 500,
             new UnitHitBox(30, 64, 64),
             ImgId.BOSS,
             BossAnim.POS_0

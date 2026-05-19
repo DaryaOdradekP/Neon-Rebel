@@ -13,6 +13,7 @@ public enum ImgId {
     DR_WILLIAMS("Units/DrWilliams.png"),
     SECURITY("Units/Security.png"),
     OFFICER("Units/Officer.png"),
+    CHIEF("Units/Chief.png"),
     ELDERLY("Units/Elder.png"),
     BOSS("Units/BOss.png"),
 

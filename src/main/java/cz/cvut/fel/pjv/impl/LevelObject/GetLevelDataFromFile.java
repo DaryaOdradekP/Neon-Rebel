@@ -252,7 +252,7 @@ public class GetLevelDataFromFile {
                 case 2 -> interactables.add(createEDM(posX, posY));
                 case 3 -> spawnEnemy(posX, posY, Units.OFFICER, Attacks.OFFICER_SHOT, ai::addOfficer, lastId++, enemies);
                 case 4 -> spawnEnemy(posX, posY, Units.SECURITY, Attacks.SEC_ATTACK, ai::addSecurity, lastId++, enemies);
-                case 5 -> spawnEnemy(posX, posY, Units.CHIEF, null, ai::addChief, lastId++, enemies);
+                case 5 -> spawnEnemy(posX, posY, Units.CHIEF, Attacks.CHIEF_PUNCH, ai::addChief, lastId++, enemies);
                 case 6 -> spawnEnemy(posX, posY, Units.ELDERLY_MAN, null, ai::addElder, lastId++, enemies);
                 case 7 -> interactables.add(createKeyPickup(posX, posY));
                 case 8 -> interactables.add(createChest(posX, posY, itemService));
