@@ -109,10 +109,6 @@ public abstract class Model {
             currentLevel = levels[currentLevelId];
             currentLevel.initRoom('Z', (char) 0);
         }
-//
-//        for (GameUnit player : players) {
-//            if (!unitManager.get().contains(player)) unitManager.addUnit(player);
-//        }
 
         Room currentRoom = currentLevel.getCurrentRoom();
 
@@ -485,20 +481,22 @@ public abstract class Model {
                 continue;
             }
 
-            if (interactable instanceof Trader) {
-                return "Press E to trade";
-            }
-
-            if (interactable instanceof EnergyDrinkMachine) {
-                return "Press E to use machine";
-            }
-
-            if (interactable instanceof ItemPickup itemPickup) {
-                if (itemPickup.getItem().getType() == ItemType.SECRET_KEY) {
-                    return "Press E to pick up key";
+            switch (interactable) {
+                case Trader trader -> {
+                    return "Press E to trade";
                 }
+                case EnergyDrinkMachine energyDrinkMachine -> {
+                    return "Press E to use machine";
+                }
+                case ItemPickup itemPickup -> {
+                    if (itemPickup.getItem().getType() == ItemType.SECRET_KEY) {
+                        return "Press E to pick up key";
+                    }
 
-                return "Press E to pick up item";
+                    return "Press E to pick up item";
+                }
+                default -> {
+                }
             }
 
             return "Press E to interact";

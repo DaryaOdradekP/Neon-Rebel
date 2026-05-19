@@ -13,7 +13,7 @@ public class ServerStart {
     /**
      * Starts the multiplayer server.
      */
-    public static void main() {
+    static void main() {
         ServerNetworking serverNetworking = new ServerNetworking(9876);
         serverNetworking.host();
     }

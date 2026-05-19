@@ -77,4 +77,29 @@ public abstract class IntractableGameItem extends GameItem implements Interactab
      */
     @Override
     public abstract InteractionResult onInteraction(GameUnit unit);
+
+    /**
+     * Checks if the center of a given game unit is within a specified distance
+     * from the center of this object.
+     *
+     * @param unit The game unit to check. Can be null.
+     * @param Distance The maximum distance (radius) to check against.
+     * @return {@code true} if the unit is within the specified distance,
+     *         {@code false} otherwise or if the unit is null.
+     */
+    protected boolean isUnitInRange(GameUnit unit, double Distance) {
+        if (unit == null) {
+            return false;
+        }
+
+        double unitCenterX = unit.getPosX() + unit.getWidth() / 2.0;
+        double unitCenterY = unit.getPosY() + unit.getHeight() / 2.0;
+
+        double dx = unitCenterX - getCenterX();
+        double dy = unitCenterY - getCenterY();
+
+        double distance = Math.sqrt(dx * dx + dy * dy);
+
+        return distance <= Distance;
+    }
 }
