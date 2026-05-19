@@ -144,7 +144,7 @@ public class UnitManager {
 
         boolean dirCond = dirCond(gameUnit, target);
 
-        LOG.debug(
+        LOG.info(
                 "Attack log: hitBoxCond {} reachCond {} dirCond {}. unit Id: {}, targetId: {};",
                 hitBoxCond,
                 reachCond,

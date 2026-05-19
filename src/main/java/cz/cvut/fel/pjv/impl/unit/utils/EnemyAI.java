@@ -218,7 +218,6 @@ public class EnemyAI {
         }
 
         if (target == null) {
-            logger.info("No target found");
             return;
         }
 
