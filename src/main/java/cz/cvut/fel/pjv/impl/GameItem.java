@@ -1,6 +1,6 @@
 package cz.cvut.fel.pjv.impl;
 
-import cz.cvut.fel.pjv.GraphicsModel.ImgId;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.ImgId;
 
 /**
  * Base class for drawable game objects.

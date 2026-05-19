@@ -1,6 +1,9 @@
-package cz.cvut.fel.pjv.GraphicsModel;
+package cz.cvut.fel.pjv.application;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import cz.cvut.fel.pjv.GraphicsModel.GameSettings;
+import cz.cvut.fel.pjv.GraphicsModel.Model;
+import cz.cvut.fel.pjv.GraphicsModel.SinglePlayerModel;
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.GraphicsModel.view.MenuView;
 import cz.cvut.fel.pjv.ServerClient.Client.ClientModel;
@@ -29,7 +32,6 @@ import cz.cvut.fel.pjv.save.PlayerData;
 import cz.cvut.fel.pjv.save.StatsData;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.scene.input.KeyCombination;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

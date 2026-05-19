@@ -1,4 +1,4 @@
-package cz.cvut.fel.pjv.GraphicsModel;
+package cz.cvut.fel.pjv.GraphicsModel.Graphics;
 
 /**
  * Identifiers of images used by the game renderer.
@@ -7,7 +7,7 @@ package cz.cvut.fel.pjv.GraphicsModel;
  * filled after loading and then used by drawable game objects.
  */
 public enum ImgId {
-    BGR("BGR.png"),
+    BGR("Levels/BGR.png"),
 
     DETECTIVE("Units/Detective_Pistol.png"),
     DR_WILLIAMS("Units/DrWilliams.png"),
@@ -17,9 +17,9 @@ public enum ImgId {
     ELDERLY("Units/Elder.png"),
     BOSS("Units/BOss.png"),
 
-    DOOR("Door.png"),
-    TRADER("Trader.png"),
-    ENERGY_DRINK_MACHINE("edm.png"),
+    DOOR("Interactables/Door.png"),
+    TRADER("Interactables/Trader.png"),
+    ENERGY_DRINK_MACHINE("Interactables/edm.png"),
     CHEST_CLOSE("Interactables/Chest.png"),
     CHEST_OPEN("Interactables/ChestOpen.png"),
 

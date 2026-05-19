@@ -1,4 +1,4 @@
-package cz.cvut.fel.pjv.GraphicsModel;
+package cz.cvut.fel.pjv.GraphicsModel.Graphics;
 
 import cz.cvut.fel.pjv.impl.unit.units.ImgSrcData;
 

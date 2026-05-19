@@ -38,6 +38,7 @@ build/
 ### Mac OS ###
 .DS_Store
 
-logs
-savegame.txt
-serverlevels.txt
+/logs/
+/logs/*
+/savegame.txt
+/serverlevels.txt

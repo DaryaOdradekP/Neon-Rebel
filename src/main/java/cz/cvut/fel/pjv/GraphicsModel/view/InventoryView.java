@@ -1,6 +1,6 @@
 package cz.cvut.fel.pjv.GraphicsModel.view;
 
-import cz.cvut.fel.pjv.GraphicsModel.ImgId;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.ImgId;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
 import javafx.geometry.Pos;

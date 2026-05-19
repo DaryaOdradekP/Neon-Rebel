@@ -4,25 +4,41 @@
     "unitType" : "GameUnit",
     "ownerId" : 1,
     "stats" : {
-      "health" : 96,
-      "maxHealth" : 100,
-      "concentrationPoints" : 98,
+      "health" : 56,
+      "maxHealth" : 104,
+      "concentrationPoints" : 93,
       "maxConcentrationPoints" : 100,
-      "coins" : 6,
+      "coins" : 2,
       "damageDealt" : 0.0,
       "range" : 500,
       "unitOfSpeed" : 5,
       "manaAccumulated" : 0.0,
-      "totalGoldCollected" : 6
+      "totalGoldCollected" : 15
     },
     "items" : [ {
-      "codeName" : "OverclockChip",
+      "codeName" : "QuantumOverload",
+      "count" : 1,
+      "owner" : 1
+    }, {
+      "codeName" : "DataParasite",
+      "count" : 1,
+      "owner" : 1
+    }, {
+      "codeName" : "NeonChaos",
+      "count" : 1,
+      "owner" : 1
+    }, {
+      "codeName" : "SecretKey",
+      "count" : 1,
+      "owner" : 1
+    }, {
+      "codeName" : "AutoDefibrillator",
       "count" : 1,
       "owner" : 1
     } ],
-    "posX" : 313.9168795663875,
-    "posY" : 220.0354067311615
+    "posX" : 213.53553390593274,
+    "posY" : 209.46446609406726
   } ],
   "currentLevelId" : 0,
-  "currentRoomName" : "B"
+  "currentRoomName" : "C"
 }

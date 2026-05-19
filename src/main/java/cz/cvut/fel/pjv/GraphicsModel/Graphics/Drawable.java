@@ -1,4 +1,4 @@
-package cz.cvut.fel.pjv.GraphicsModel;
+package cz.cvut.fel.pjv.GraphicsModel.Graphics;
 
 /**
  * Represents a drawable object in the game world.
