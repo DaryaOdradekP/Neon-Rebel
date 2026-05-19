@@ -60,7 +60,6 @@ public abstract class Model {
     protected final UnitManager unitManager;
 
     private GameUnit[] inDeathState;
-    private final LinkedList<GameItem> deathVisuals = new LinkedList<>();
     private final Map<GameUnit, Long> deathAnimVis = new HashMap<>();
 
     private static final Logger logger = LoggerFactory.getLogger(Model.class);
@@ -150,6 +149,7 @@ public abstract class Model {
      * and room data are applied to the already loaded level array.
      */
     public void loadGame() {
+        logger.info("MODEL LOAD GAME STARTED");
         ObjectMapper objectMapper = new ObjectMapper();
 
         try {

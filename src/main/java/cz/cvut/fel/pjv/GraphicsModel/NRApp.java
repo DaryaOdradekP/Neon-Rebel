@@ -10,7 +10,11 @@ import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemService;
 import cz.cvut.fel.pjv.impl.items.ItemType;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
-import cz.cvut.fel.pjv.impl.unit.ability.*;
+import cz.cvut.fel.pjv.impl.unit.ability.Attack;
+import cz.cvut.fel.pjv.impl.unit.ability.Attacks;
+import cz.cvut.fel.pjv.impl.unit.ability.ChainLighting;
+import cz.cvut.fel.pjv.impl.unit.ability.FireBall;
+import cz.cvut.fel.pjv.impl.unit.ability.Skill;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.Dash;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.DoubleHold;
 import cz.cvut.fel.pjv.impl.unit.ability.Skills.Heal;
@@ -22,6 +26,7 @@ import cz.cvut.fel.pjv.impl.utils.Constants;
 import cz.cvut.fel.pjv.save.GameData;
 import cz.cvut.fel.pjv.save.ItemData;
 import cz.cvut.fel.pjv.save.PlayerData;
+import cz.cvut.fel.pjv.save.StatsData;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.input.KeyCombination;
@@ -31,8 +36,6 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Main JavaFX application class for Neon Rebel.
@@ -43,9 +46,11 @@ import java.util.List;
  */
 public class NRApp extends Application {
     private static final Logger logger = LoggerFactory.getLogger(NRApp.class);
+
     private static final String LOCALHOST = "localhost";
     private static final String LEVEL_SAVE_FILE = "savegame.txt";
     private static final String SAVE_FILE = "savegame.json";
+
     private static final int CONNECTION_WAIT_MILLIS = 500;
     private static final int MAIN_PLAYER_X = 100;
     private static final int OTHER_PLAYER_X = 200;
@@ -55,9 +60,16 @@ public class NRApp extends Application {
     private MenuView menuView;
     private GameSession session;
     private ServerNetworking server;
+
     private final GameSettings gameSettings = new GameSettings();
     private final UnitManager unitManager = new UnitManager();
-    private List<ItemData> loadedInventory = List.of();
+
+    /**
+     * Player data loaded from save file.
+     * <p>
+     * It is applied only when the next singleplayer game is started.
+     */
+    private PlayerData loadedPlayerData = null;
 
     /**
      * Initializes the primary JavaFX stage and shows the main menu.
@@ -67,6 +79,7 @@ public class NRApp extends Application {
     @Override
     public void start(Stage stage) {
         logger.info("Application started");
+
         menuView = new MenuView(
                 stage,
                 () -> startSinglePlayer(stage),
@@ -77,7 +90,6 @@ public class NRApp extends Application {
         );
 
         stage.setTitle("Neon Rebel");
-
         stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
         stage.setFullScreenExitHint("");
 
@@ -85,13 +97,19 @@ public class NRApp extends Application {
     }
 
     private void startSinglePlayer(Stage stage) {
-        logger.info("Starting new singleplayer game");
+        logger.info("Starting singleplayer game");
         startGame(stage, createSinglePlayerSession());
     }
 
+    /**
+     * Loads saved player data without starting the game.
+     * <p>
+     * Only player stats and inventory are later applied. Saved position, room
+     * and level are intentionally ignored.
+     */
     private void loadSinglePlayer(Stage stage) {
-        logger.info("Loading inventory from save file");
-        loadedInventory = loadSavedInventoryForSelectedCharacter();
+        logger.info("Loading player data from save file");
+        loadedPlayerData = loadSavedPlayerDataForSelectedCharacter();
     }
 
     private void hostMultiPlayer(Stage stage, int port) {
@@ -109,10 +127,8 @@ public class NRApp extends Application {
         managePrevSession(this.session);
 
         this.session = session;
-        Model model = session.model();
-        GameUnit main = session.main();
 
-        loadLevels(model, session.com());
+        loadLevels(session.model(), session.com());
         showGame(stage, session);
     }
 
@@ -120,10 +136,12 @@ public class NRApp extends Application {
         unitManager.reset();
         logger.debug("Unit manager reset");
 
-        GameUnit main = createMainUnit();
+        GameUnit main = createMainUnit(true);
         GameUnit[] players = {main};
+
         EnemyAI ai = new EnemyAI(players, unitManager);
         Model model = new SinglePlayerModel(main, unitManager, ai);
+
         logger.debug("Singleplayer model created");
 
         return new GameSession(model, main, null, false);
@@ -133,6 +151,7 @@ public class NRApp extends Application {
         if (server != null) {
             server.stop();
         }
+
         server = new ServerNetworking(port);
         server.host();
     }
@@ -146,13 +165,12 @@ public class NRApp extends Application {
         unitManager.reset();
         logger.debug("Unit manager reset");
 
-        GameUnit main = createMainUnit();
+        GameUnit main = createMainUnit(false);
         GameUnit secondPlayer = createSecondPlayer(main);
         GameUnit[] players = {main, secondPlayer};
-        EnemyAI ai = new EnemyAI(players, unitManager);
 
+        EnemyAI ai = new EnemyAI(players, unitManager);
         Model model = new ClientModel(players, unitManager, ai);
-        model.loadGame();
 
         ClientServerCom com = new ClientServerCom(serverAddress, model, main, port, unitManager);
         com.start();
@@ -188,14 +206,11 @@ public class NRApp extends Application {
     }
 
     private void showGame(Stage stage, GameSession session) {
-        Model model = session.model();
-        GameUnit main = session.main();
-
         gameView = new GameView(
-                model,
+                session.model(),
                 stage,
                 gameSettings,
-                main,
+                session.main(),
                 unitManager
         );
 
@@ -207,7 +222,7 @@ public class NRApp extends Application {
         gameView.show(stage);
     }
 
-    private GameUnit createMainUnit() {
+    private GameUnit createMainUnit(boolean applyLoadedData) {
         int id;
         Units selectedUnit;
 
@@ -227,10 +242,15 @@ public class NRApp extends Application {
         }
 
         GameUnit unit = new GameUnit(MAIN_PLAYER_X, PLAYER_Y, true, id, selectedUnit);
-        unit.setCoins(Constants.STARTING_COINS);
         unit.setAttack(createSelectedAttack(unit));
         unit.setSkill(createSelectedSkill(unit));
-        applyLoadedInventory(unit);
+
+        if (applyLoadedData && loadedPlayerData != null) {
+            applyLoadedPlayerData(unit);
+            loadedPlayerData = null;
+        } else {
+            unit.setCoins(Constants.STARTING_COINS);
+        }
 
         return unit;
     }
@@ -242,21 +262,21 @@ public class NRApp extends Application {
         return new GameUnit(OTHER_PLAYER_X, PLAYER_Y, true, secondPlayerId, secondPlayerUnit);
     }
 
-    private List<ItemData> loadSavedInventoryForSelectedCharacter() {
+    private PlayerData loadSavedPlayerDataForSelectedCharacter() {
         try {
             GameData gameData = new ObjectMapper().readValue(new File(SAVE_FILE), GameData.class);
             PlayerData playerData = findSelectedPlayerData(gameData);
 
-            if (playerData == null || playerData.getItems() == null) {
-                logger.warn("No saved inventory found for selected character");
-                return List.of();
+            if (playerData == null) {
+                logger.warn("No saved data found for selected character");
+                return null;
             }
 
-            logger.info("Loaded {} inventory items from {}", playerData.getItems().size(), SAVE_FILE);
-            return new ArrayList<>(playerData.getItems());
+            logger.info("Loaded player data from {}", SAVE_FILE);
+            return playerData;
         } catch (IOException e) {
-            logger.error("Failed to load inventory from {}", SAVE_FILE, e);
-            return List.of();
+            logger.error("Failed to load player data from {}", SAVE_FILE, e);
+            return null;
         }
     }
 
@@ -266,6 +286,7 @@ public class NRApp extends Application {
         }
 
         int selectedPlayerId = selectedCharacterId();
+
         for (PlayerData playerData : gameData.getPlayers()) {
             if (playerData.getId() == selectedPlayerId) {
                 return playerData;
@@ -282,22 +303,72 @@ public class NRApp extends Application {
         };
     }
 
-    private void applyLoadedInventory(GameUnit unit) {
-        for (ItemData itemData : loadedInventory) {
-            if (itemData == null) {
-                continue;
-            }
+    private void applyLoadedPlayerData(GameUnit unit) {
+        applyLoadedStats(unit);
+        applyLoadedItems(unit);
+    }
 
-            ItemType itemType = ItemType.fromCodeName(itemData.getCodeName());
-            if (itemType == null) {
-                logger.warn("Saved inventory item {} is unknown", itemData.getCodeName());
-                continue;
-            }
+    private void applyLoadedStats(GameUnit unit) {
+        StatsData stats = loadedPlayerData.getStats();
 
-            Item item = new Item(itemType, 0);
-            if (unit.addItemToInventory(item)) {
-                unit.registerCollectedItem(itemType);
-            }
+        if (stats == null) {
+            return;
+        }
+
+        unit.setMaxHealth(stats.getMaxHealth());
+        unit.setHealth(stats.getHealth());
+
+        unit.setMaxConcentrationPoints(stats.getMaxConcentrationPoints());
+        unit.setConcentrationPoints(stats.getConcentrationPoints());
+
+        unit.setCoins(stats.getCoins());
+
+        unit.setDamageDealt(stats.getDamageDealt());
+        unit.setReach(stats.getRange());
+        unit.setSpeed(stats.getUnitOfSpeed());
+        unit.setManaAccumulated(stats.getManaAccumulated());
+        unit.setTotalGoldCollected(stats.getTotalGoldCollected());
+
+        logger.info(
+                "Applied loaded stats: hp={}/{}, cp={}/{}, coins={}",
+                unit.getHealth(),
+                unit.getMaxHealth(),
+                unit.getConcentrationPoints(),
+                unit.getMaxConcentrationPoints(),
+                unit.getCoins()
+        );
+    }
+
+    private void applyLoadedItems(GameUnit unit) {
+        if (loadedPlayerData.getItems() == null) {
+            return;
+        }
+
+        unit.clearInventory();
+
+        for (ItemData itemData : loadedPlayerData.getItems()) {
+            restoreLoadedItem(unit, itemData);
+        }
+
+        logger.info("Applied {} loaded items", loadedPlayerData.getItems().size());
+    }
+
+    private void restoreLoadedItem(GameUnit unit, ItemData itemData) {
+        if (itemData == null) {
+            return;
+        }
+
+        ItemType itemType = ItemType.fromCodeName(itemData.getCodeName());
+
+        if (itemType == null) {
+            logger.warn("Saved inventory item {} is unknown", itemData.getCodeName());
+            return;
+        }
+
+        Item item = new Item(itemType, 0);
+
+        if (unit.addItemToInventory(item)) {
+            unit.registerCollectedItem(itemType);
         }
     }
 

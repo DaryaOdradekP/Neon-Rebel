@@ -19,7 +19,7 @@ public enum Units {
     ),
 
     DR_WILLIAMS(
-            200, 200, 100, 100, 100, 4, 500,
+            200, 200, 100, 100, 200, 4, 500,
             new UnitHitBox(30, 64, 64),
             ImgId.DR_WILLIAMS,
             SageAnim.POS_0

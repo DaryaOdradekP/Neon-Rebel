@@ -4,33 +4,25 @@
     "unitType" : "GameUnit",
     "ownerId" : 1,
     "stats" : {
-      "health" : 61,
-      "maxHealth" : 101,
-      "concentrationPoints" : 100,
+      "health" : 96,
+      "maxHealth" : 100,
+      "concentrationPoints" : 98,
       "maxConcentrationPoints" : 100,
-      "coins" : 23,
+      "coins" : 6,
       "damageDealt" : 0.0,
       "range" : 500,
       "unitOfSpeed" : 5,
       "manaAccumulated" : 0.0,
-      "totalGoldCollected" : 29
+      "totalGoldCollected" : 6
     },
     "items" : [ {
-      "codeName" : "SecretKey",
-      "count" : 1,
-      "owner" : 1
-    }, {
-      "codeName" : "AutoDefibrillator",
-      "count" : 1,
-      "owner" : 1
-    }, {
       "codeName" : "OverclockChip",
       "count" : 1,
       "owner" : 1
     } ],
-    "posX" : 415.0,
-    "posY" : 243.0
+    "posX" : 313.9168795663875,
+    "posY" : 220.0354067311615
   } ],
   "currentLevelId" : 0,
-  "currentRoomName" : "C"
+  "currentRoomName" : "B"
 }

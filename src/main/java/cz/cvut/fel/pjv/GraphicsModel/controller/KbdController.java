@@ -112,7 +112,6 @@ public class KbdController implements EventHandler<KeyEvent> {
                     addSkillToQ();
                 }
             }
-            case G -> gameView.showGameOver();
             case SPACE -> main.onAttack();
             case ESCAPE -> gameView.togglePause();
             case TAB -> gameView.toggleInventory();
