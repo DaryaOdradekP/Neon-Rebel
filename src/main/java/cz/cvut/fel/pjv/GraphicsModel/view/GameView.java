@@ -175,7 +175,6 @@ public class GameView {
 
     private void createSettingsOverlayView() {
         settingsOverlayView = new SettingsOverlayView(
-                stage,
                 gameSettings::toggleInteractionHints,
                 gameSettings::areInteractionHintsEnabled,
                 this::backToPauseFromSettings

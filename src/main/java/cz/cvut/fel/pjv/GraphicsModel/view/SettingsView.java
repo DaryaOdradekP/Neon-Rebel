@@ -1,19 +1,15 @@
 package cz.cvut.fel.pjv.GraphicsModel.view;
 
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.util.function.Supplier;
 
 /**
- * Full-screen settings view shown from the main menu.
+ * Settings view shown from the main menu.
  * <p>
- * This view allows the player to toggle fullscreen mode and enable or disable
- * interaction hints before starting or loading the game.
+ * This view allows the player to enable or disable interaction hints before
+ * starting or loading the game.
  */
 public class SettingsView {
     private final Stage stage;
@@ -33,38 +29,17 @@ public class SettingsView {
                         Runnable onBack) {
         this.stage = stage;
 
-        Label title = new Label("SETTINGS");
-        title.setStyle(
-                "-fx-text-fill: #00f5ff;" +
-                        "-fx-font-size: 44px;" +
-                        "-fx-font-weight: bold;"
+        SettingsContentView root = new SettingsContentView(
+                onToggleHints,
+                hintsEnabledSupplier,
+                onBack
         );
 
-        Button hintsButton = UiButtonFactory.createWideBlueButton(
-                getHintsButtonText(hintsEnabledSupplier.get())
-        );
-        Button backButton = UiButtonFactory.createWideBlueButton("Back");
-
-        hintsButton.setOnAction(event -> {
-            onToggleHints.run();
-            hintsButton.setText(getHintsButtonText(hintsEnabledSupplier.get()));
-        });
-
-        backButton.setOnAction(event -> onBack.run());
-
-        VBox root = new VBox(25);
-        root.setAlignment(Pos.CENTER);
         root.setStyle(
                 "-fx-background-color: linear-gradient(to bottom, #050510, #14001f, #001f2b);"
         );
 
-        root.getChildren().addAll(title, hintsButton, backButton);
-
         scene = new Scene(root, 800, 600);
-    }
-
-    private String getHintsButtonText(boolean enabled) {
-        return enabled ? "Interaction Hints: ON" : "Interaction Hints: OFF";
     }
 
     /**
