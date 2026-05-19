@@ -7,7 +7,7 @@ package cz.cvut.fel.pjv.impl.unit.ability;
  * parameters used by special attack implementations.
  */
 public enum Attacks {
-    PUNCTURE(30, 50, 180, 0, 0),
+    PUNCTURE(100, 50, 180, 0, 0),
     PISTOL_SHOT(5, 5, 180, 0, 0),
     CHAIN_LIGHTNING(5, 5, 180, 3, 0),
     FIRE_BALL(5, 5, 180, 3, 5),

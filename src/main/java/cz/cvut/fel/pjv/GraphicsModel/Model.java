@@ -264,6 +264,15 @@ public abstract class Model {
         return count;
     }
 
+    public GameUnit findAmongPlayers(int id) {
+        for (GameUnit player : this.getPlayers()) {
+            if (player.getId() == id) {
+                return player;
+            }
+        }
+        return null;
+    }
+
     /**
      * Creates drawable data for the current room background, doors and interactable objects.
      *

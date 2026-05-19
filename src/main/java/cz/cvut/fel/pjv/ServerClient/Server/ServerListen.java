@@ -88,10 +88,10 @@ public class ServerListen implements Runnable {
      * @param payload item pickup payload
      */
     public void addItemToClient(ClientItemData payload) {
-        GameUnit unit = unitManager.findById(payload.Id());
+        GameUnit unit = model.findAmongPlayers(payload.Id());
 
         if (unit == null) {
-            log.error("Got a Action payload with a nonexistent unit Id. Skipping packet");
+            log.error("Got a Action payload with a nonexistent player Id. Skipping packet");
             return;
         }
 
@@ -107,7 +107,7 @@ public class ServerListen implements Runnable {
      * @param payload game action payload
      */
     public void applyActionToModel(GameActionPayload payload) {
-        GameUnit unit = unitManager.findById(payload.Id());
+        GameUnit unit = model.findAmongPlayers(payload.Id());
 
         if (unit == null) {
             log.error("Got a Action payload with a nonexistent unit Id. Skipping packet");

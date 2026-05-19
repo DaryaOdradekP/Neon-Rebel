@@ -79,6 +79,7 @@ public class ServerModel extends Model {
     public Interactable interact(GameUnit player) {
         Room current = currentLevel.getCurrentRoom();
         char name;
+        tryRevive(player);
 
         if (!currentLevel.getCurrentRoom().isCleared()) {
             return null;
@@ -122,6 +123,7 @@ public class ServerModel extends Model {
      * @param unit player trying to revive a teammate.
      */
     public void tryRevive(GameUnit unit) {
+        log.info("Trying to revive a teammate");
         GameUnit target = null;
         for (GameUnit player : players) {
             if (unit != player) {
@@ -130,10 +132,12 @@ public class ServerModel extends Model {
             }
         }
         if (target == null) {
+            log.info("No one to revive");
             return;
         }
 
         if (target.getHealth() <= 0) {
+            log.info("Reviving");
             target.setHealth(REVIE_GIFT_HEALTH);
             unit.incrementHealthBy(REVIVE_COST);
         }
