@@ -281,13 +281,6 @@ public class GameView {
                 gc.drawImage(image, d.x() + offsetX, d.y() + offsetY, OBJECT_SIZE, OBJECT_SIZE);
             }
 
-            // DEBUG: object name and position.
-            gc.setFill(Color.YELLOW);
-            gc.fillText(
-                    d.imgId().name() + " (" + (int) d.x() + ", " + (int) d.y() + ")",
-                    d.x() + offsetX,
-                    d.y() + offsetY - 5
-            );
         }
 
         for (UnitDrawable unitDrawable : model.getUnitDrawables(now)) {
@@ -298,6 +291,11 @@ public class GameView {
         drawInteractionHintIfAvailable();
         drawStatusMessageIfActive();
         showGameOverIfPlayerIsDead();
+        if (model.isFinalBossDefeated()) {
+            goToMenu();
+            return;
+        }
+
         closeTraderIfPlayerIsTooFar();
     }
 
