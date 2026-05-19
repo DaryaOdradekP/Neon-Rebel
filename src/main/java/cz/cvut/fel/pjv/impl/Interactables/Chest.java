@@ -29,19 +29,7 @@ public class Chest extends IntractableGameItem {
 
     @Override
     public boolean canInteractWith(GameUnit unit) {
-        if (unit == null) {
-            return false;
-        }
-
-        double unitCenterX = unit.getPosX() + unit.getWidth() / 2.0;
-        double unitCenterY = unit.getPosY() + unit.getHeight() / 2.0;
-
-        double dx = unitCenterX - getCenterX();
-        double dy = unitCenterY - getCenterY();
-
-        double distance = Math.sqrt(dx * dx + dy * dy);
-
-        return distance <= INTERACTION_DISTANCE;
+        return isUnitInRange(unit, INTERACTION_DISTANCE);
     }
 
     @Override

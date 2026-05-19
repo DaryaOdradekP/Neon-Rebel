@@ -65,19 +65,7 @@ public class Trader extends IntractableGameItem {
      */
     @Override
     public boolean canInteractWith(GameUnit gameUnit) {
-        if (gameUnit == null) {
-            return false;
-        }
-
-        double unitCenterX = gameUnit.getPosX() + gameUnit.getWidth() / 2.0;
-        double unitCenterY = gameUnit.getPosY() + gameUnit.getHeight() / 2.0;
-
-        double dx = unitCenterX - getCenterX();
-        double dy = unitCenterY - getCenterY();
-
-        double distance = Math.sqrt(dx * dx + dy * dy);
-
-        return distance <= INTERACTION_DISTANCE;
+        return isUnitInRange(gameUnit, INTERACTION_DISTANCE);
     }
 
     /**

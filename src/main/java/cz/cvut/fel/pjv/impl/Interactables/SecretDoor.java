@@ -27,30 +27,6 @@ public class SecretDoor extends Door {
     }
 
     /**
-     * Checks only whether the player is close enough to the secret door.
-     * <p>
-     * This method does not check whether the player has the secret key.
-     *
-     * @param gameUnit unit checked for range
-     * @return {@code true} if the unit is close enough to the door
-     */
-    public boolean isPlayerInRange(GameUnit gameUnit) {
-        if (gameUnit == null) {
-            return false;
-        }
-
-        double unitCenterX = gameUnit.getPosX() + gameUnit.getWidth() / 2.0;
-        double unitCenterY = gameUnit.getPosY() + gameUnit.getHeight() / 2.0;
-
-        double dx = unitCenterX - getCenterX();
-        double dy = unitCenterY - getCenterY();
-
-        double distance = Math.sqrt(dx * dx + dy * dy);
-
-        return distance <= INTERACTION_DISTANCE;
-    }
-
-    /**
      * Checks whether the player can fully interact with the secret door.
      * <p>
      * The player must be close enough and must have the secret key.
@@ -60,7 +36,7 @@ public class SecretDoor extends Door {
      */
     @Override
     public boolean canInteractWith(GameUnit gameUnit) {
-        return isPlayerInRange(gameUnit) && gameUnit.hasItem(ItemType.SECRET_KEY);
+        return isUnitInRange(gameUnit, INTERACTION_DISTANCE) && gameUnit.hasItem(ItemType.SECRET_KEY);
     }
 
     /**
@@ -73,7 +49,7 @@ public class SecretDoor extends Door {
      */
     @Override
     public InteractionResult onInteraction(GameUnit gameUnit) {
-        if (!isPlayerInRange(gameUnit)) {
+        if (!isUnitInRange(gameUnit, INTERACTION_DISTANCE)) {
             return InteractionResult.TOO_FAR;
         }
 
@@ -83,5 +59,14 @@ public class SecretDoor extends Door {
 
         log.debug("Unit has the secret key");
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Checks if the player is in range of the secret door.
+     *  @param unit unit interacting with the door
+     *  @return {@code true} if the unit is in range
+     */
+    public boolean isPlayerInRange(GameUnit unit) {
+        return isUnitInRange(unit, INTERACTION_DISTANCE);
     }
 }
