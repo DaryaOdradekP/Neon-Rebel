@@ -140,6 +140,7 @@ public class ServerModel extends Model {
             log.info("Reviving");
             target.setHealth(REVIE_GIFT_HEALTH);
             unit.incrementHealthBy(REVIVE_COST);
+            unitManager.addUnit(target);
         }
     }
 }

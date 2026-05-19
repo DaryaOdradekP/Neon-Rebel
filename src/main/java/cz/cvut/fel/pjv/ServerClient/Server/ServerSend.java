@@ -134,6 +134,9 @@ public class ServerSend implements Runnable {
         for (GameUnit unit : unitManager.get()) {
             sendUnit(unit);
         }
+        for (GameUnit player : model.getPlayers()) {
+            sendUnit(player);
+        }
     }
 
     /**
