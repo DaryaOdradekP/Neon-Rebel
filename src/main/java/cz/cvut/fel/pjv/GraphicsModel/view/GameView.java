@@ -300,7 +300,6 @@ public class GameView {
             return;
         }
 
-        closeTraderIfPlayerIsTooFar();
     }
 
     private void drawInteractionHintIfAvailable() {
@@ -340,12 +339,6 @@ public class GameView {
         }
         if (show) {
             showGameOver();
-        }
-    }
-
-    private void closeTraderIfPlayerIsTooFar() {
-        if (traderOpen && currentTrader != null && !currentTrader.canInteractWith(main)) {
-            toggleTrader();
         }
     }
 
@@ -675,30 +668,6 @@ public class GameView {
     }
 
     /**
-     * Uses an energy drink machine if the main player can interact with one.
-     *
-     * @return {@code true} if a nearby machine handled the interaction
-     */
-    public boolean useEnergyDrinkMachineIfAvailable() {
-        EnergyDrinkMachine machine = model.getAvailableEnergyDrinkMachine(main);
-
-        if (machine == null) {
-            return false;
-        }
-
-        var result = machine.onInteraction(main);
-
-        switch (result) {
-            case SUCCESS -> showStatusMessage("Energy drink used");
-            case NOT_ENOUGH_COINS -> showStatusMessage("Not enough gold");
-            case TOO_FAR -> showStatusMessage("Too far");
-            default -> showStatusMessage("Cannot use machine");
-        }
-
-        return true;
-    }
-
-    /**
      * Returns whether the game model should be updated.
      *
      * @return {@code true} if no blocking overlay is open
@@ -753,12 +722,5 @@ public class GameView {
         return kbdController;
     }
 
-    /**
-     * Returns the mouse controller used by this game view.
-     *
-     * @return mouse controller
-     */
-    public MouseController getMouseController() {
-        return mouseController;
-    }
+
 }

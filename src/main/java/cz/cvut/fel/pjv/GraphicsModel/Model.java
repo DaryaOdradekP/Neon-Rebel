@@ -58,7 +58,6 @@ public abstract class Model {
     protected int currentLevelId = 0;
     protected final EnemyAI ai;
     protected final UnitManager unitManager;
-    private boolean finalBossWasAlive = false;
     private boolean finalBossDefeated = false;
     private GameUnit[] inDeathState;
     private final Map<GameUnit, Long> deathAnimVis = new HashMap<>();
@@ -140,48 +139,6 @@ public abstract class Model {
     }
 
     /**
-     * Loads saved data from the JSON save file and applies it to this model.
-     * <p>
-     * Levels must be loaded before this method is called, because saved level
-     * and room data are applied to the already loaded level array.
-     */
-    public void loadGame() {
-        logger.info("MODEL LOAD GAME STARTED");
-        ObjectMapper objectMapper = new ObjectMapper();
-
-        try {
-            GameData gameData = objectMapper.readValue(new File(SAVE_FILE_PATH), GameData.class);
-
-            if (levels == null || levels.length == 0) {
-                logger.error("Cannot load game save because levels are not loaded");
-                return;
-            }
-
-            currentLevelId = gameData.getCurrentLevelId();
-
-            if (currentLevelId < 0 || currentLevelId >= levels.length) {
-                logger.warn("Saved level id {} is invalid, using level 0", currentLevelId);
-                currentLevelId = 0;
-            }
-
-            currentLevel = levels[currentLevelId];
-
-            char roomName = gameData.getCurrentRoomName();
-            if (roomName == 0) {
-                logger.warn("Saved room name is empty, using start room Z");
-                roomName = 'Z';
-            }
-
-            currentLevel.initRoom(roomName, (char) 0);
-            applyGameData(gameData);
-
-            logger.info("Game loaded from {}, level {}, room {}", SAVE_FILE_PATH, currentLevelId, roomName);
-        } catch (IOException e) {
-            logger.error("Failed to load game from {}", SAVE_FILE_PATH, e);
-        }
-    }
-
-    /**
      * Loads level structure from a text file and initializes the first room.
      *
      * @param itemService service used for item creation and item ownership logic
@@ -214,15 +171,6 @@ public abstract class Model {
         }
 
         logger.info("Loaded {} levels from {}", levels.length, fileName);
-    }
-
-    /**
-     * Returns all loaded levels.
-     *
-     * @return loaded levels
-     */
-    public Level[] getLevels() {
-        return levels;
     }
 
     /**
@@ -341,10 +289,6 @@ public abstract class Model {
      * @param now current animation timestamp
      */
     public void updateDeathVisuals(long now) {
-//        for (GameUnit unit : inDeathState) {
-//            deathVisuals.add(new GameItem(unit.posX, unit.posY, unit.imgId));
-//        }
-
         for (GameUnit unit : inDeathState) {
             deathAnimVis.put(unit, now);
         }
@@ -354,7 +298,6 @@ public abstract class Model {
      * Clears stored death animations, usually after changing rooms.
      */
     public void clearDeathVisuals() {
-//        deathVisuals.clear();
         deathAnimVis.clear();
     }
 
@@ -454,24 +397,6 @@ public abstract class Model {
         for (Interactable interactable : current.getInteractables()) {
             if (interactable instanceof Trader trader && trader.canInteractWith(player)) {
                 return trader;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Returns a nearby energy drink machine that can interact with the player.
-     *
-     * @param player player checked for machine interaction
-     * @return available energy drink machine, or {@code null} if no machine is available
-     */
-    public EnergyDrinkMachine getAvailableEnergyDrinkMachine(GameUnit player) {
-        Room current = currentLevel.getCurrentRoom();
-
-        for (Interactable interactable : current.getInteractables()) {
-            if (interactable instanceof EnergyDrinkMachine machine && machine.canInteractWith(player)) {
-                return machine;
             }
         }
 
@@ -623,88 +548,6 @@ public abstract class Model {
         itemData.setOwner(ownerId);
 
         return itemData;
-    }
-
-    private void applyGameData(GameData gameData) {
-        if (gameData == null || gameData.getPlayers() == null) {
-            return;
-        }
-
-        Map<Integer, PlayerData> playerDataById = new HashMap<>();
-
-        for (PlayerData playerData : gameData.getPlayers()) {
-            playerDataById.put(playerData.getId(), playerData);
-        }
-
-        for (GameUnit player : players) {
-            PlayerData playerData = playerDataById.get(player.getId());
-
-            if (playerData == null) {
-                logger.warn("No saved data found for player with id {}", player.getId());
-                continue;
-            }
-
-            applyPlayerData(playerData, player);
-        }
-    }
-
-    private void applyPlayerData(PlayerData playerData, GameUnit unit) {
-        if (playerData == null || unit == null) {
-            return;
-        }
-
-        unit.setPosX(playerData.getPosX());
-        unit.setPosY(playerData.getPosY());
-        applyStatsData(playerData.getStats(), unit);
-        applyItemDataList(playerData.getItems(), unit);
-    }
-
-    private void applyStatsData(StatsData statsData, GameUnit unit) {
-        if (statsData == null || unit == null) {
-            return;
-        }
-
-        unit.setMaxHealth(statsData.getMaxHealth());
-        unit.setHealth(statsData.getHealth());
-
-        unit.setMaxConcentrationPoints(statsData.getMaxConcentrationPoints());
-        unit.setConcentrationPoints(statsData.getConcentrationPoints());
-
-        unit.setCoins(statsData.getCoins());
-
-        unit.setDamageDealt(statsData.getDamageDealt());
-        unit.setReach(statsData.getRange());
-        unit.setSpeed(statsData.getUnitOfSpeed());
-        unit.setManaAccumulated(statsData.getManaAccumulated());
-        unit.setTotalGoldCollected(statsData.getTotalGoldCollected());
-    }
-
-    private void applyItemDataList(List<ItemData> itemDataList, GameUnit unit) {
-        if (itemDataList == null || unit == null) {
-            return;
-        }
-
-        unit.clearInventory();
-
-        for (ItemData itemData : itemDataList) {
-            restoreItem(itemData, unit);
-        }
-    }
-
-    private void restoreItem(ItemData itemData, GameUnit unit) {
-        if (itemData == null || unit == null) {
-            return;
-        }
-
-        ItemType itemType = ItemType.fromCodeName(itemData.getCodeName());
-
-        if (itemType == null) {
-            return;
-        }
-
-        Item item = new Item(itemType, 0);
-        unit.addItemToInventory(item);
-        unit.registerCollectedItem(itemType);
     }
 
     private ImgSrcData getSrcData(GameUnit unit, long now) {
