@@ -193,7 +193,6 @@ public class NRApp extends Application {
             } catch (InterruptedException e) {
                 logger.error("Interrupted while waiting for client connection", e);
                 Thread.currentThread().interrupt();
-                throw new RuntimeException(e);
             }
         }
     }

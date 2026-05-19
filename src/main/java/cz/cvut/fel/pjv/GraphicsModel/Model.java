@@ -693,4 +693,8 @@ public abstract class Model {
         updateState(unit, now);
         return unit.state.getSrcData();
     }
+
+    public EnemyAI getAi() {
+        return ai;
+    }
 }

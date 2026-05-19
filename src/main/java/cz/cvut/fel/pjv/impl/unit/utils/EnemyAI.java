@@ -310,4 +310,21 @@ public class EnemyAI {
         int dir = now % 2_000_000_000 > 1_000_000_000 ? 1 : -1;
         unit.setVx(unit.getSpeed() * dir);
     }
+
+    public boolean isGameOver() {
+        boolean over = true;
+        for (GameUnit unit : bossStageMap.keySet()) {
+            if (bossStageMap.get(unit) == NOT_TRANSFORMED) {
+                over = false;
+                break;
+            }
+        }
+        for (GameUnit boss : controlledBoss) {
+            if (boss.getHealth() > 0) {
+                over = false;
+                break;
+            }
+        }
+        return over;
+    }
 }
