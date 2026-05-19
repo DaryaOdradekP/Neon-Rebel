@@ -201,25 +201,12 @@ public class EnemyAI {
      * @param unit enemy unit to move
      */
     public void moveToEdgeOfAttack(GameUnit unit) {
-        GameUnit target = null;
-        double closestDistance = Double.POSITIVE_INFINITY;
-
-        for (GameUnit player : playerControlledUnits) {
-            if (player.getHealth() <= 0) {
-                continue;
-            }
-
-            double currentDistance = unitManager.unitDistance(player, unit);
-
-            if (currentDistance < closestDistance) {
-                target = player;
-                closestDistance = currentDistance;
-            }
-        }
-
+        GameUnit target = findClosetTarget(unit);
         if (target == null) {
             return;
         }
+
+        double closestDistance = unitManager.unitDistance(unit, target);
 
         if (unit.getReach() < closestDistance) {
             int tolerance = unit.getSpeed() * 2 ;
@@ -278,7 +265,22 @@ public class EnemyAI {
     }
 
     private void attackClosest(GameUnit unit) {
-        GameUnit closest = null;
+        GameUnit closest = findClosetTarget(unit);
+
+        if (closest == null) {
+            return;
+        }
+
+        double angleToClosest = unitManager.angleBetweenUnits(unit, closest);
+        unit.setDirection(angleToClosest);
+
+        if (unit.getAttack() != null && unitManager.unitDistance(closest, unit) < unit.getReach()) {
+            unit.onAttack();
+        }
+    }
+
+    private GameUnit findClosetTarget(GameUnit unit) {
+        GameUnit ret = null;
         double closestDistance = Double.POSITIVE_INFINITY;
         for (GameUnit player : playerControlledUnits) {
             if (player.getHealth() <= 0) {
@@ -288,21 +290,11 @@ public class EnemyAI {
             double currentDistance = unitManager.unitDistance(player, unit);
 
             if (currentDistance < closestDistance) {
-                closest = player;
+                ret = player;
                 closestDistance = currentDistance;
             }
         }
-        if (closest == null) {
-            return;
-        }
-
-
-        double angleToClosest = unitManager.angleBetweenUnits(unit, closest);
-        unit.setDirection(angleToClosest);
-
-        if (unit.getAttack() != null && unitManager.unitDistance(closest, unit) < unit.getReach()) {
-            unit.onAttack();
-        }
+        return ret;
     }
 
     private void moveLeftRight(GameUnit unit, long now) {
