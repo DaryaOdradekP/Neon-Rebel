@@ -178,7 +178,7 @@ public class UnitManager {
             }
         }
 
-        units.removeIf(unit -> unit.getHealth() <= 0);
+        units.removeIf(unit -> unit.getHealth() <= 0  && !unit.isAlly());
         return ret.toArray(new GameUnit[0]);
     }
 
