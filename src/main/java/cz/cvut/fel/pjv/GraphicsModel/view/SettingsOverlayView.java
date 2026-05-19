@@ -38,14 +38,10 @@ public class SettingsOverlayView extends VBox {
                         "-fx-font-size: 44px;" +
                         "-fx-font-weight: bold;"
         );
-
-        Button fullscreenButton = UiButtonFactory.createWideBlueButton("Toggle Fullscreen");
         Button hintsButton = UiButtonFactory.createWideBlueButton(
                 getHintsButtonText(hintsEnabledSupplier.get())
         );
         Button backButton = UiButtonFactory.createWideBlueButton("Back");
-
-        fullscreenButton.setOnAction(event -> stage.setFullScreen(!stage.isFullScreen()));
 
         hintsButton.setOnAction(event -> {
             onToggleHints.run();
@@ -54,7 +50,7 @@ public class SettingsOverlayView extends VBox {
 
         backButton.setOnAction(event -> onBack.run());
 
-        getChildren().addAll(title, fullscreenButton, hintsButton, backButton);
+        getChildren().addAll(title, hintsButton, backButton);
     }
 
     private String getHintsButtonText(boolean enabled) {

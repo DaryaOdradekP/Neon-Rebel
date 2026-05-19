@@ -90,8 +90,6 @@ public class NRApp extends Application {
         );
 
         stage.setTitle("Neon Rebel");
-        stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
-        stage.setFullScreenExitHint("");
 
         menuView.show();
     }

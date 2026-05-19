@@ -40,13 +40,10 @@ public class SettingsView {
                         "-fx-font-weight: bold;"
         );
 
-        Button fullscreenButton = UiButtonFactory.createWideBlueButton("Toggle Fullscreen");
         Button hintsButton = UiButtonFactory.createWideBlueButton(
                 getHintsButtonText(hintsEnabledSupplier.get())
         );
         Button backButton = UiButtonFactory.createWideBlueButton("Back");
-
-        fullscreenButton.setOnAction(event -> stage.setFullScreen(!stage.isFullScreen()));
 
         hintsButton.setOnAction(event -> {
             onToggleHints.run();
@@ -61,7 +58,7 @@ public class SettingsView {
                 "-fx-background-color: linear-gradient(to bottom, #050510, #14001f, #001f2b);"
         );
 
-        root.getChildren().addAll(title, fullscreenButton, hintsButton, backButton);
+        root.getChildren().addAll(title, hintsButton, backButton);
 
         scene = new Scene(root, 800, 600);
     }
