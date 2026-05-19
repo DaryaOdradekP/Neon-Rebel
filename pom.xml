@@ -81,6 +81,7 @@
                             <noHeaderFiles>true</noHeaderFiles>
                             <options>
                                 <option>--enable-native-access=ALL-UNNAMED</option>
+                                <option>-DLOG_LEVEL=${LOG_LEVEL}</option>
                             </options>
                         </configuration>
                     </execution>
