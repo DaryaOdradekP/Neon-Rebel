@@ -28,8 +28,6 @@ import org.slf4j.LoggerFactory;
 import java.util.HashMap;
 import java.util.Map;
 
-import static cz.cvut.fel.pjv.impl.utils.Constants.OBJECT_SIZE;
-
 /**
  * Main JavaFX view for the gameplay screen.
  * <p>
@@ -278,7 +276,13 @@ public class GameView {
             Image image = images.get(d.imgId());
 
             if (image != null) {
-                gc.drawImage(image, d.x() + offsetX, d.y() + offsetY, OBJECT_SIZE, OBJECT_SIZE);
+                gc.drawImage(
+                        image,
+                        d.x() + offsetX,
+                        d.y() + offsetY,
+                        d.imgId().getWidth(),
+                        d.imgId().getHeight()
+                );
             }
 
         }

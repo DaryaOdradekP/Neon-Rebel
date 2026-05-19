@@ -16,7 +16,7 @@ B
 Officer 100 100
 Security 300 300
 Trader 200 200
-Secret 800 10
+Secret 800 20
 
 S
 700 600
