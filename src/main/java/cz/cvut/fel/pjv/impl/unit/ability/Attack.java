@@ -127,6 +127,14 @@ public class Attack {
     }
 
     /**
+     * Sets remaining cooldown timer.
+     *
+     */
+    public void setCDTimer(double CDTimer) {
+        this.CDTimer = CDTimer;
+    }
+
+    /**
      * Executes the attack if it is not on cooldown.
      * <p>
      * The method changes the user's animation state, finds enemy units in the

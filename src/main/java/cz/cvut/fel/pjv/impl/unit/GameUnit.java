@@ -410,7 +410,8 @@ public class GameUnit extends GameItem {
     public void onAttack() {
         if (attack != null) {
             attack.onAttack();
-            if (isDoubleHold()) {
+            if (isDoubleHold() && attack.getCDTimer() <= 0) {
+                attack.setCDTimer(0); // Reload
                 attack.onAttack();
             }
         }
