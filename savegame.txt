@@ -16,7 +16,7 @@ B
 Officer 100 100
 Security 300 300
 Trader 200 200
-Secret 800 100
+Secret 800 20
 
 S
 700 600
@@ -28,5 +28,12 @@ C
 1000 500
 Boss 100 100
 
+T
+1000 600
+Chest 100 100
+Chest 200 200
+Chest 300 300
+Chest 400 400
+
 STR
-ZABC
+ZABTC
