@@ -1,6 +1,6 @@
 package cz.cvut.fel.pjv.impl.items;
 
-import cz.cvut.fel.pjv.GraphicsModel.ImgId;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.ImgId;
 
 /**
  * Defines all item types available in the game.

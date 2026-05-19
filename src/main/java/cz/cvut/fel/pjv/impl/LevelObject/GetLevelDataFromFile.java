@@ -1,7 +1,6 @@
 package cz.cvut.fel.pjv.impl.LevelObject;
 
-import cz.cvut.fel.pjv.GraphicsModel.ImgId;
-import cz.cvut.fel.pjv.impl.GameItem;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.ImgId;
 import cz.cvut.fel.pjv.impl.Interactables.*;
 import cz.cvut.fel.pjv.impl.items.Item;
 import cz.cvut.fel.pjv.impl.items.ItemPickup;
@@ -268,7 +267,7 @@ public class GetLevelDataFromFile {
             LOG.debug("In room '{}' door to previous room '{}' was created", name, prev);
         }
 
-        if (next != 0) {
+        if (next != 0 || name == 'F') {
             doors.add(createDoor(
                     next,
                     Constants.getRoomWidth() - 80,

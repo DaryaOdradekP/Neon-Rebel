@@ -1,10 +1,10 @@
 package cz.cvut.fel.pjv.GraphicsModel.view;
 
-import cz.cvut.fel.pjv.GraphicsModel.Drawable;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.Drawable;
 import cz.cvut.fel.pjv.GraphicsModel.GameSettings;
-import cz.cvut.fel.pjv.GraphicsModel.ImgId;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.ImgId;
 import cz.cvut.fel.pjv.GraphicsModel.Model;
-import cz.cvut.fel.pjv.GraphicsModel.UnitDrawable;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.UnitDrawable;
 import cz.cvut.fel.pjv.GraphicsModel.controller.KbdController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.MouseController;
 import cz.cvut.fel.pjv.GraphicsModel.controller.TimerController;

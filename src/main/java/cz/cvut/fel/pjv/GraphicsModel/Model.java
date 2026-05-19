@@ -2,6 +2,9 @@ package cz.cvut.fel.pjv.GraphicsModel;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.Drawable;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.ImgId;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.UnitDrawable;
 import cz.cvut.fel.pjv.impl.GameItem;
 import cz.cvut.fel.pjv.impl.Interactables.Door;
 import cz.cvut.fel.pjv.impl.Interactables.EnergyDrinkMachine;

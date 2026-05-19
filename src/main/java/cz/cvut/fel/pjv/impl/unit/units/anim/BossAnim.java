@@ -33,7 +33,7 @@ public enum BossAnim implements GetAnimData {
     private final int hitFrameCount = 0;
 
     private final long moveCoolDown = 120_000_000L;
-    private final long shootCoolDown = 120_000_000L;
+    private final long shootCoolDown = 180_000_000L;
     private final long hitCoolDown = 300_000_000L;
 
     /**

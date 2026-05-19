@@ -1,6 +1,9 @@
-package cz.cvut.fel.pjv.GraphicsModel;
+package cz.cvut.fel.pjv.application;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import cz.cvut.fel.pjv.GraphicsModel.GameSettings;
+import cz.cvut.fel.pjv.GraphicsModel.Model;
+import cz.cvut.fel.pjv.GraphicsModel.SinglePlayerModel;
 import cz.cvut.fel.pjv.GraphicsModel.view.GameView;
 import cz.cvut.fel.pjv.GraphicsModel.view.MenuView;
 import cz.cvut.fel.pjv.ServerClient.Client.ClientModel;

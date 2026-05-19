@@ -1,6 +1,6 @@
 package cz.cvut.fel.pjv.impl.unit.units;
 
-import cz.cvut.fel.pjv.GraphicsModel.ImgId;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.ImgId;
 import cz.cvut.fel.pjv.impl.unit.UnitHitBox;
 import cz.cvut.fel.pjv.impl.unit.units.anim.*;
 
@@ -26,28 +26,28 @@ public enum Units {
     ),
 
     SECURITY(
-            10, 10, 10, 100, 100, 5, 111,
+            10, 10, 10, 10, 10, 5, 111,
             new UnitHitBox(30, 64, 64),
             ImgId.SECURITY,
             SecAnim.POS_0
     ),
 
     OFFICER(
-            10, 10, 10, 100, 100, 6, 150,
+            10, 10, 10, 10, 10, 6, 300,
             new UnitHitBox(30, 64, 64),
             ImgId.OFFICER,
             OfficerAnim.POS_0
     ),
 
     CHIEF(
-            30, 10, 10, 100, 100, 10, 60,
+            30, 10, 10, 10, 30, 10, 60,
             new UnitHitBox(30, 64, 64),
             ImgId.CHIEF,
             ChiefAnim.POS_0
     ),
 
     BOSS(
-            50, 10, 10, 100, 100, 10, 500,
+            50, 10, 10, 10, 50, 10, 500,
             new UnitHitBox(30, 64, 64),
             ImgId.BOSS,
             BossAnim.POS_0

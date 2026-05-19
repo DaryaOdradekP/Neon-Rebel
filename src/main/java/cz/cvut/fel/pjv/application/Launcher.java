@@ -1,4 +1,4 @@
-package cz.cvut.fel.pjv.GraphicsModel;
+package cz.cvut.fel.pjv.application;
 
 import javafx.application.Application;
 

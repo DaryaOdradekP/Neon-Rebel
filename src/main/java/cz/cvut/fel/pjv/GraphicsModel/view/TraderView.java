@@ -1,6 +1,6 @@
 package cz.cvut.fel.pjv.GraphicsModel.view;
 
-import cz.cvut.fel.pjv.GraphicsModel.ImgId;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.ImgId;
 import cz.cvut.fel.pjv.impl.items.Item;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;

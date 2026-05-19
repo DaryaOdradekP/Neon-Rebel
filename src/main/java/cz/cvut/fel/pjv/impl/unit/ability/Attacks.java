@@ -11,9 +11,9 @@ public enum Attacks {
     PISTOL_SHOT(12, 5, 180, 0, 0),
     CHAIN_LIGHTNING(9, 5, 180, 3, 0),
     FIRE_BALL(12, 5, 180, 3, 5),
-    SEC_ATTACK(15, 5, 180, 0, 0),
-    OFFICER_SHOT(15, 5, 240, 0, 0),
-    CHIEF_PUNCH(7, 10, 60, 0, 0),
+    SEC_ATTACK(10, 5, 180, 0, 0),
+    OFFICER_SHOT(10, 5, 240, 0, 0),
+    CHIEF_PUNCH(5, 10, 60, 0, 0),
     BOSS_LASER(20, 50, 240, 0, 0);
 
     private final int damage;

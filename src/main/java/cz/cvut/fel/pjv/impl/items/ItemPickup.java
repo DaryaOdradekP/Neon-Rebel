@@ -1,6 +1,6 @@
 package cz.cvut.fel.pjv.impl.items;
 
-import cz.cvut.fel.pjv.GraphicsModel.ImgId;
+import cz.cvut.fel.pjv.GraphicsModel.Graphics.ImgId;
 import cz.cvut.fel.pjv.impl.Interactables.InteractionResult;
 import cz.cvut.fel.pjv.impl.Interactables.IntractableGameItem;
 import cz.cvut.fel.pjv.impl.unit.GameUnit;
