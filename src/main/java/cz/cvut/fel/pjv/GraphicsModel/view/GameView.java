@@ -27,6 +27,7 @@ public class GameView {
     private final GameSettings gameSettings;
     private final UnitManager unitManager;
     private final StackPane root;
+    private final Canvas canvas;
 
     private final ResourceManager resourceManager;
     private final GameRenderer renderer;
@@ -49,7 +50,7 @@ public class GameView {
         this.gameSettings = gameSettings;
         this.unitManager = unitManager;
 
-        Canvas canvas = new Canvas(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
+        canvas = new Canvas(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
         root = new StackPane(canvas);
         root.setStyle("-fx-background-color: black;");
 
@@ -97,6 +98,7 @@ public class GameView {
 
     public void show(Stage stage) {
         stage.setScene(scene);
+        stage.setResizable(false);
         timer.start();
     }
 
