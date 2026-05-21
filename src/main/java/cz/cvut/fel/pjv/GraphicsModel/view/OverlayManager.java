@@ -10,6 +10,9 @@ import javafx.scene.layout.Pane;
 
 /**
  * Manages all gameplay overlays and their visibility states.
+ * This includes menus like Pause, Game Over, Game Won, Inventory,
+ * Trader, Controls, and Settings. It coordinates which overlay is currently
+ * active and manages the application's paused state.
  */
 public class OverlayManager {
     private final Pane root;
@@ -34,12 +37,30 @@ public class OverlayManager {
     private boolean controlsOpen = false;
     private boolean settingsOpen = false;
 
+    /**
+     * Interface for handling high-level application events triggered from within the overlays.
+     */
     public interface Callbacks {
+        /** Transitions the application back to the main menu. */
         void goToMenu();
+
+        /** Triggers a game save operation. */
         void saveGame();
+
+        /** Toggles the game's active/paused state. */
         void onTogglePause();
     }
 
+    /**
+     * Constructs a new {@code OverlayManager} and initializes all UI overlays.
+     *
+     * @param root            The root JavaFX {@link Pane} where all overlays will be attached.
+     * @param resourceManager The {@link ResourceManager} for loading UI assets.
+     * @param gameSettings    The current {@link GameSettings} for toggling preferences.
+     * @param model           The game {@link Model} containing the game state.
+     * @param main            The main {@link GameUnit} representing the player.
+     * @param callbacks       The {@link Callbacks} implementation for handling external UI actions.
+     */
     public OverlayManager(Pane root,
                           ResourceManager resourceManager,
                           GameSettings gameSettings,
@@ -55,6 +76,11 @@ public class OverlayManager {
         createOverlays(callbacks);
     }
 
+    /**
+     * Initializes all individual overlay views and registers their respective callback actions.
+     *
+     * @param callbacks The application-level callbacks to bind to overlay buttons.
+     */
     private void createOverlays(Callbacks callbacks) {
         pauseView = new PauseView(
                 this::togglePause,
@@ -96,12 +122,23 @@ public class OverlayManager {
         setupOverlay(settingsOverlayView);
     }
 
+    /**
+     * Configures default dimensions and visibility for a newly created overlay pane,
+     * then attaches it to the root pane.
+     *
+     * @param pane The overlay {@link Pane} to set up.
+     */
     private void setupOverlay(Pane pane) {
         pane.setPrefSize(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT);
         pane.setVisible(false);
         root.getChildren().add(pane);
     }
 
+    /**
+     * Toggles the main pause menu.
+     * If navigating back from a sub-menu (Controls or Settings), it closes the sub-menu
+     * and returns to the main pause screen instead of unpausing the game.
+     */
     public void togglePause() {
         if (controlsOpen) {
             controlsOpen = false;
@@ -123,8 +160,17 @@ public class OverlayManager {
         pauseView.setVisible(paused);
     }
 
+    /**
+     * Checks if the game is currently paused.
+     *
+     * @return {@code true} if the game is paused, {@code false} otherwise.
+     */
     public boolean isPaused() { return paused; }
 
+    /**
+     * Displays the Game Over screen, updating it with the player's final stats,
+     * and hides all other overlays.
+     */
     public void showGameOver() {
         gameOverView.updateStats(main.getCoins(), main.getInventory().getItems().size());
         gameOverView.setVisible(true);
@@ -141,6 +187,10 @@ public class OverlayManager {
         controlsOpen = false;
     }
 
+    /**
+     * Displays the Game Won (Victory) screen, updating it with the player's final stats,
+     * and hides all other overlays.
+     */
     public void showGameWon() {
         gameWonView.updateStats(main.getCoins(), main.getInventory().getItems().size());
         gameWonView.setVisible(true);
@@ -157,8 +207,17 @@ public class OverlayManager {
         controlsOpen = false;
     }
 
+    /**
+     * Checks if the inventory overlay is currently open.
+     *
+     * @return {@code true} if the inventory is visible, {@code false} otherwise.
+     */
     public boolean isInventoryOpen() { return inventoryOpen; }
 
+    /**
+     * Toggles the inventory overlay.
+     * Will not open if another menu (like trader or pause) is already active.
+     */
     public void toggleInventory() {
         if (!inventoryOpen && (paused || traderOpen || controlsOpen || settingsOpen)) {
             return;
@@ -172,6 +231,9 @@ public class OverlayManager {
         pauseView.setVisible(false);
     }
 
+    /**
+     * Closes the trader UI and resumes the game.
+     */
     public void toggleTrader() {
         traderOpen = false;
         traderView.setVisible(false);
@@ -179,8 +241,19 @@ public class OverlayManager {
         paused = false;
     }
 
+    /**
+     * Checks if the trader UI is currently open.
+     *
+     * @return {@code true} if the trader window is open, {@code false} otherwise.
+     */
     public boolean isTraderOpen() { return traderOpen; }
 
+    /**
+     * Attempts to buy an item from the currently active trader.
+     * Updates the UI with a status message depending on the result of the transaction.
+     *
+     * @param index The index of the item in the trader's inventory to purchase.
+     */
     private void buyTraderItem(int index) {
         if (currentTrader == null) {
             traderView.showMessage("No trader selected");
@@ -203,6 +276,11 @@ public class OverlayManager {
         }
     }
 
+    /**
+     * Attempts to open the trader UI if the player is near an available trader interactable.
+     *
+     * @return {@code true} if a trader was successfully opened, {@code false} otherwise.
+     */
     public boolean openTraderIfAvailable() {
         currentTrader = model.getAvailableTrader(main);
         if (currentTrader == null) return false;
@@ -216,6 +294,9 @@ public class OverlayManager {
         return true;
     }
 
+    /**
+     * Opens the controls overview menu, hiding the standard pause menu.
+     */
     public void openControlsOverlay() {
         controlsOpen = true;
         controlsOverlayView.setVisible(true);
@@ -223,6 +304,9 @@ public class OverlayManager {
         paused = true;
     }
 
+    /**
+     * Returns from the controls overview menu back to the standard pause menu.
+     */
     private void backToPauseFromControls() {
         controlsOpen = false;
         controlsOverlayView.setVisible(false);
@@ -230,8 +314,16 @@ public class OverlayManager {
         paused = true;
     }
 
+    /**
+     * Checks if the controls menu is currently open.
+     *
+     * @return {@code true} if the controls menu is visible, {@code false} otherwise.
+     */
     public boolean isControlsOpen() { return controlsOpen; }
 
+    /**
+     * Opens the game settings menu, hiding the standard pause menu.
+     */
     public void openSettingsOverlay() {
         settingsOpen = true;
         settingsOverlayView.setVisible(true);
@@ -239,6 +331,9 @@ public class OverlayManager {
         paused = true;
     }
 
+    /**
+     * Returns from the game settings menu back to the standard pause menu.
+     */
     private void backToPauseFromSettings() {
         settingsOpen = false;
         settingsOverlayView.setVisible(false);
@@ -246,12 +341,26 @@ public class OverlayManager {
         paused = true;
     }
 
+    /**
+     * Checks if the settings menu is currently open.
+     *
+     * @return {@code true} if the settings menu is visible, {@code false} otherwise.
+     */
     public boolean isSettingsOpen() { return settingsOpen; }
 
+    /**
+     * Determines whether the main game loop should continue updating game logic.
+     *
+     * @return {@code true} if no overlays are active that require pausing the game, {@code false} otherwise.
+     */
     public boolean shouldUpdateGame() {
         return !paused && !inventoryOpen && !traderOpen && !controlsOpen && !settingsOpen;
     }
 
+    /**
+     * Verifies the health status of all player units. If all players have 0 or less health,
+     * triggers the Game Over overlay.
+     */
     public void checkPlayerDeath() {
         if (gameOverView.isVisible()) return;
         GameUnit[] players = model.getPlayers();

@@ -16,7 +16,7 @@ public class GameWonView extends VBox {
     private final Label statsLabel;
 
     /**
-     * Creates the game over overlay.
+     * Creates the game won overlay.
      *
      * @param onMainMenu action used to return to the main menu
      * @param onExit action used to exit the application
@@ -56,7 +56,7 @@ public class GameWonView extends VBox {
     }
 
     /**
-     * Updates final statistics shown on the game over screen.
+     * Updates final statistics shown on the game won screen.
      *
      * @param gold amount of gold collected or currently owned by the player
      * @param itemsCount number of items in the player's inventory
