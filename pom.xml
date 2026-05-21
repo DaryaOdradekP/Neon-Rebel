@@ -12,6 +12,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.12.1</junit.version>
+        <LOG_LEVEL>INFO</LOG_LEVEL>
     </properties>
 
     <dependencies>
@@ -80,6 +81,8 @@
                             <stripDebug>true</stripDebug>
                             <noHeaderFiles>true</noHeaderFiles>
                             <options>
+                                <option>--enable-native-access=javafx.graphics</option>
+                                <option>--sun-misc-unsafe-memory-access=allow</option>
                                 <option>--enable-native-access=ALL-UNNAMED</option>
                                 <option>-DLOG_LEVEL=${LOG_LEVEL}</option>
                             </options>

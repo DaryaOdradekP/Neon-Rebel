@@ -134,6 +134,7 @@ public class ReactiveShield implements Skill, TargetSkill {
      *
      * @return skill cooldown
      */
+    @Override
     public int getCD() {
         return CD;
     }
@@ -184,5 +185,15 @@ public class ReactiveShield implements Skill, TargetSkill {
         }
 
         return null;
+    }
+
+    /**
+     * Returns skill cooldown.
+     *
+     * @return skill Current cooldown
+     */
+    @Override
+    public int getCDTImer() {
+        return CDTimer;
     }
 }

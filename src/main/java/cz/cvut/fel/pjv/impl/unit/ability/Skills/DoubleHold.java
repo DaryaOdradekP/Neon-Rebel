@@ -82,8 +82,19 @@ public class DoubleHold implements Skill {
      *
      * @return skill cooldown
      */
+    @Override
     public int getCD() {
         return CD;
+    }
+
+    /**
+     * Returns skill cooldown.
+     *
+     * @return skill Current cooldown
+     */
+    @Override
+    public int getCDTImer() {
+        return CDTimer;
     }
 
     /**

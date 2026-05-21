@@ -114,4 +114,14 @@ public class Heal implements Skill, TargetSkill {
     public int getCD() {
         return CD;
     }
+
+    /**
+     * Returns skill cooldown.
+     *
+     * @return skill Current cooldown
+     */
+    @Override
+    public int getCDTImer() {
+        return CDTimer;
+    }
 }

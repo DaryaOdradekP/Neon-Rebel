@@ -233,12 +233,6 @@ public abstract class Model {
     public Drawable[] getDrawables() {
         LinkedList<Drawable> drawables = new LinkedList<>();
 
-        drawables.add(new Drawable(
-                currentLevel.getCurrentRoom().getBgr(),
-                Constants.getRoomXmin(),
-                Constants.getRoomYmin()
-        ));
-
         for (Door door : currentLevel.getCurrentRoom().getDoors()) {
             drawables.add(new Drawable(door.imgId, door.getPosX(), door.getPosY()));
         }

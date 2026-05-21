@@ -24,4 +24,8 @@ public interface Skill {
      * Updates the skill cooldown timer.
      */
     void updateCD();
+
+    int getCD();
+
+    int getCDTImer();
 }

@@ -41,14 +41,14 @@ public enum Units {
 
     CHIEF(
             30, 10, 10, 10, 30, 10, 60,
-            new UnitHitBox(30, 64, 64),
+            new UnitHitBox(50, 64, 64),
             ImgId.CHIEF,
             ChiefAnim.POS_0
     ),
 
     BOSS(
             50, 10, 10, 10, 50, 10, 500,
-            new UnitHitBox(30, 64, 64),
+            new UnitHitBox(100, 64, 64),
             ImgId.BOSS,
             BossAnim.POS_0
     ),

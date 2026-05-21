@@ -31,7 +31,7 @@ class UnitManagerTest {
     @Test
     void updateUnitStatus() {
         UnitManager unitManager = new UnitManager();
-        GameUnit main = new GameUnit(100, 100, true, 1, Units.DETECTIVE);
+        GameUnit main = new GameUnit(100, 100, false, 1, Units.DETECTIVE);
         main.setHealth(0);
         unitManager.addUnit(main);
         GameUnit[] units = unitManager.updateUnitStatus();

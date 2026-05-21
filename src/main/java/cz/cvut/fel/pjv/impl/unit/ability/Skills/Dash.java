@@ -89,7 +89,18 @@ public class Dash implements Skill {
      *
      * @return skill cooldown
      */
+    @Override
     public int getCD() {
         return CD;
+    }
+
+    /**
+     * Returns dash cooldown.
+     *
+     * @return skill Current cooldown
+     */
+    @Override
+    public int getCDTImer() {
+        return CDTimer;
     }
 }
